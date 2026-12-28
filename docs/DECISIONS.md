@@ -1,0 +1,73 @@
+# Décisions
+
+Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
+
+## Vie privée
+
+- **Le dépôt est public, par choix.** Aucune donnée réelle du voyage n'y figure : ni dates, ni vols, ni réservations. Les dates se saisissent au premier lancement, dans l'app. Les tests et captures utilisent Alice, Bob et mai 2028.
+- **« Garder uniquement sur ce téléphone »** : ces documents sont dans une table locale (`private_files`) qui n'a aucun chemin vers le serveur.
+
+## Voyage et dates
+
+- **Un seul voyage par espace.** Son identifiant est calculé depuis l'espace : les deux téléphones créent la même ligne, sans doublon.
+- **Quatre dates** : départ de la maison, arrivée à Tahiti, départ de Tahiti, retour à la maison. Partir et arriver ne tombent pas forcément le même jour. Les échéances partent du départ de la maison.
+- **Heures locales en texte** (`2028-05-04T08:15`) avec le fuseau IANA à côté. Les décalages viennent d'une petite table testée, jamais du réglage du téléphone.
+
+## Données et synchro
+
+- **Pas de clé étrangère entre tables `tere_*`.** La file d'envoi regroupe les modifications ; une étape peut arriver après ses éléments. Une clé étrangère les ferait refuser pour de bon.
+- **Parts dans la ligne de la dépense** (JSON) au lieu d'une table `tere_shares`. L'autre téléphone reçoit tout ou rien, et le serveur refuse une répartition dont le total est faux.
+- **Dernière écriture gagnante, ligne par ligne**, à l'heure du serveur. Une modification locale pas encore envoyée n'est jamais écrasée.
+- **Rien n'est jeté en silence** : une modification refusée par le serveur est gardée et peut être renvoyée depuis Réglages.
+- **Hors ligne longtemps** : sans réseau, la session expire au bout d'une heure. Tere garde le compte en mémoire et n'efface ses données que sur une déconnexion demandée.
+- **Pas de synchro en arrière-plan** : elle se fait à l'ouverture, au retour du réseau et en direct. Cela évite une dépendance native et de la batterie.
+- **Le thème reste propre à chaque téléphone** : la colonne `profiles.theme` appartient à Tandem.
+
+## Argent
+
+- **Entiers partout** : centimes d'euro et de dollar, francs pacifiques entiers. Parité fixe 1 000 XPF = 8,38 €.
+- **Aucun taux USD par défaut** : il varie, donc il se saisit. Tere ne l'invente pas.
+- **Le taux du jour de la saisie reste dans la dépense.** Changer le taux plus tard ne réécrit pas les comptes passés.
+- **Prévu, engagé et payé s'emboîtent** : le prévu contient l'engagé, qui contient le payé. Une dépense liée à un élément remplace son prix, elle ne s'ajoute pas.
+- **Un remboursement est une ligne de l'historique**, modifiable et supprimable. L'équilibre se recalcule toujours depuis toutes les lignes, rien n'est « soldé » en cachette.
+
+## Préparatifs et contenu
+
+- **Le contenu de départ n'est écrit en base qu'au premier changement.** Il évolue donc avec l'app, et deux téléphones hors ligne ne créent jamais de doublon (identifiants calculés). Une tâche supprimée ne revient pas.
+- **Une source ou « à vérifier »** : chaque fait renvoie à une page réellement lue, avec sa date (`src/content/sources.ts`). Un conseil sans source le dit.
+- **Air Moana : 23 kg en soute**, sauf tarif Light, d'après le site de la compagnie. Le cahier des charges indiquait 15 kg, d'après un comparatif.
+- **Réseaux sociaux et ESTA** : facultatifs à la dernière information trouvée (mars 2026). La fiche demande de revérifier.
+- **Taxe de séjour** : aucun montant par commune publié trouvé pour 2027. L'app écrit « à vérifier ».
+- **Rappels** : notifications locales sur Android. Sur iPhone, une web app ne peut pas programmer un rappel à l'avance : l'app le dit et propose un fichier d'agenda.
+
+## Carte
+
+- **Dessinée une fois, déplacée ensuite** : pendant un geste, l'image glisse et s'agrandit sans être redessinée. Elle redevient nette quand le geste se termine. C'est ce qui la garde fluide sur un Android moyen.
+- **Les étapes trop proches s'écartent**, avec un trait vers leur vraie place. Les autres îles n'affichent leur nom que s'il y a la place de les toucher.
+- **Un trajet sans transport saisi reste en pointillés légers** : l'app ne devine pas entre avion et bateau.
+- **La pirogue ne part que si le trajet a changé** depuis la dernière ouverture. La baleine saute environ une fois sur huit.
+
+## Documents, météo, souvenirs, mots
+
+- **Une pièce d'identité n'est jamais envoyée par défaut.** L'app la reconnaît à son nom ou au classeur où on la range. Le choix reste modifiable avant l'enregistrement.
+- **Météo** : seul le centre de l'île est envoyé à Open-Meteo, jamais votre adresse. Au-delà de 16 jours, l'app montre des moyennes 1991-2020, avec leur station, et dit que ce n'est pas une prévision. Aucun relevé trouvé pour les Gambier : rien n'est affiché.
+- **Photos libres** : sans licence connue, une image n'est pas proposée. L'auteur et la licence s'affichent sur la photo.
+- **Souvenirs** : une page par personne et par jour, pour écrire en même temps sans s'écraser. Vos propres photos passent devant celles trouvées sur Commons.
+- **Mots du voyage** : repris sans changement du dépôt reo-tahiti. Une phrase adaptée de sa source le dit. Le mot du jour ne vient que des phrases de source officielle.
+
+## Animations et essais
+
+- **Ouverture** : moins d'une seconde, une fois par lancement, et l'écran dessous répond déjà.
+- **Tirer pour actualiser** : Safari ne propose pas ce geste dans une app installée, il est donc suivi à la main sur le web. Android garde le sien, avec la même vague.
+- **Essai Android** : quand une dépendance native change, GitHub construit un APK jetable et l'ouvre dans un émulateur. Il ne contient aucun secret et n'est pas publié.
+- **Fusion** : une pull request par lot pour relire, mais une seule à fusionner (la 8), pour éviter à un débutant de changer les bases une par une.
+
+## Apparence
+
+- **Bricolage Grotesque** (titres) et **Alegreya Sans** (textes), licence OFL, embarquées. La ʻeta (U+02BB) manquait à la première : elle a été dessinée (`scripts/polices.py`). Les polices modifiées portent un autre nom, comme la licence le demande.
+- **Accent hibiscus légèrement assombri** (`#C92A36`) pour tenir le contraste AA.
+
+## Web app iPhone
+
+- **Tous les fichiers sont mis en réserve au premier passage**, même les écrans jamais ouverts (`scripts/precache.mjs`).
+- **Une nouvelle version s'installe à la fermeture complète de l'app**, pour ne jamais casser une page ouverte.

@@ -1,0 +1,31 @@
+{
+  "format": "tere-voyage/1",
+  "etapes": [
+    { "ref": "moorea-1", "ile": "moorea", "lieu": "Baie de Cook", "lat": -17.49, "lng": -149.82, "arrivee": "2028-05-04", "depart": "2028-05-08", "notes": "Exemple fictif" },
+    { "ref": "fakarava-1", "ile": "Fakarava", "lieu": "Rotoava", "lat": null, "lng": null, "arrivee": "2028-05-08", "depart": "2028-05-12", "notes": null }
+  ],
+  "elements": [
+    {
+      "ref": "moorea-pension", "etape": "moorea-1", "type": "hebergement", "titre": "Pension d'exemple", "debut": "2028-05-04", "fin": "2028-05-08", "fuseau": "Pacific/Tahiti", "statut": "choisi",
+      "lieu": "Baie de Cook", "prix": { "montant": 15000, "monnaie": "XPF", "base": "par_nuit" }, "annulation_avant": "2028-04-20",
+      "details": { "repas_inclus": "petit déjeuner" }
+    },
+    {
+      "ref": "moorea-exemple", "etape": "moorea-1", "type": "activite", "titre": "Exemple d'activité", "debut": "2028-05-05T08:00", "fin": "2028-05-05T12:00", "fuseau": "Pacific/Tahiti", "statut": "idee",
+      "lieu": "Exemple", "lat": null, "lng": null, "telephone": null, "url": null,
+      "prix": { "montant": 12000, "monnaie": "XPF", "base": "par_personne" }, "annulation_avant": null,
+      "pourquoi": "Exemple", "aime": ["Exemple"], "critique": ["Exemple"],
+      "avis": [{ "site": "Exemple", "note": 4.5, "sur": 5, "nombre": 100, "url": "https://example.com" }],
+      "sources": [{ "titre": "Exemple", "url": "https://example.com" }], "verifie_le": "2027-12-27", "details": {}
+    },
+    {
+      "ref": "vol-moorea-fakarava", "etape": "fakarava-1", "type": "transport", "titre": "Vol d'exemple Moorea, Fakarava", "debut": "2028-05-08T10:15", "fin": "2028-05-08T12:05", "fuseau": "Pacific/Tahiti", "statut": "choisi",
+      "prix": { "montant": 84.2, "monnaie": "EUR", "base": "par_personne" },
+      "details": { "mode": "avion", "de": "Moorea", "vers": "Fakarava", "compagnie": "Exemple", "numero": "XX 123", "bagages": "23 kg" }
+    },
+    { "ref": "table-exemple", "etape": "fakarava-1", "type": "repas", "titre": "Table d'exemple" }
+  ],
+  "taches": [
+    { "ref": "tache-exemple", "theme": "papiers", "titre": "Exemple", "jours_avant_depart": 90, "qui": "les_deux", "url": null, "sources": [], "verifie_le": "2027-12-27" }
+  ]
+}

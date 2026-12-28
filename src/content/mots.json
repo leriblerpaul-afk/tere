@@ -1,0 +1,1041 @@
+[
+ {
+  "id": "arriver",
+  "titre": "Arriver",
+  "phrases": [
+   {
+    "reo": "Maeva !",
+    "fr": "Bienvenue ! (salut d’honneur, pour une personnalité)",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (mānava ! maeva ! : bienvenue !)"
+     },
+     {
+      "src": "academie-dico",
+      "ref": "article « maeva » (consulté le 05/12/2026)"
+     }
+    ]
+   },
+   {
+    "reo": "Mānava !",
+    "fr": "Bienvenue !",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (mānava ! maeva ! : bienvenue !)"
+     },
+     {
+      "src": "academie-dico",
+      "ref": "article « mānava » (consulté le 05/12/2026)"
+     }
+    ]
+   },
+   {
+    "reo": "Haere mai !",
+    "fr": "Viens ! Venez !",
+    "statut": "secondaire",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (a haere mai ! : viens ! ; haere mai ! : venez !)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻIa ora na ʻoe i teie poʻipoʻi !",
+    "fr": "Bonjour (ce matin) !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, communications sociales courantes, p. 8 (se saluer)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻIa ora na ʻoe i teie avatea !",
+    "fr": "Bonjour (en milieu de journée) !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, communications sociales courantes, p. 8 (se saluer)"
+     }
+    ]
+   },
+   {
+    "reo": "Tē faʻaea nei au i …",
+    "fr": "Je séjourne à … / J'habite à …",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Expression écrite, fiche de renseignements, p. 14 (Tē faʻaea nei au i …)"
+     }
+    ]
+   },
+   {
+    "reo": "E aha te hora ?",
+    "fr": "Quelle heure est-il ?",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 10 (heure, horaires)"
+     }
+    ]
+   },
+   {
+    "reo": "E hora pae tiʻa !",
+    "fr": "Il est cinq heures pile !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 10 (heure)"
+     }
+    ]
+   },
+   {
+    "reo": "E aha te huru o te mahana nō ananahi ?",
+    "fr": "Quel temps fera-t-il demain ?",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 10 (climat)"
+     }
+    ]
+   },
+   {
+    "reo": "E mahana maitaʻi roa.",
+    "fr": "Il fera très beau.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 10 (climat)"
+     }
+    ]
+   },
+   {
+    "reo": "E ua ananahi !",
+    "fr": "Il pleuvra demain !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 10 (climat)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "saluer",
+  "titre": "Saluer",
+  "phrases": [
+   {
+    "reo": "ʻIa ora na",
+    "fr": "Bonjour",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, « se saluer », p. 8"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10 « Locutions courantes et utiles », p. 15 (écrit sans ʻeta : ia ora na)"
+     }
+    ]
+   },
+   {
+    "reo": "E aha tō ʻoe huru ?",
+    "fr": "Comment vas-tu ?",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, « se saluer », p. 8"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (e aha tō ʻoe huru ? : comment vas-tu ?)"
+     }
+    ]
+   },
+   {
+    "reo": "E aha te huru ?",
+    "fr": "Comment ça va ?",
+    "statut": "secondaire",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (e aha te huru ? : comment ça va ?)"
+     }
+    ]
+   },
+   {
+    "reo": "E mea maitaʻi au",
+    "fr": "Je vais bien",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, « se saluer » (réponse à E aha tō ʻoe huru ?), p. 8"
+     }
+    ]
+   },
+   {
+    "reo": "maitaʻi",
+    "fr": "bien, bon",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, « se saluer » : E mea maitaʻi au, p. 8"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (maitaʻi (roa) : (très) bien) ; Leçon 4 (maitaʻi : bon)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻO vai tō ʻoe iʻoa ?",
+    "fr": "Comment t'appelles-tu ?",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, « se présenter » : ʻO vai tō ʻoe iʻoa ? / ʻO … tō ʻu iʻoa / ʻO … vau, p. 8"
+     }
+    ]
+   },
+   {
+    "reo": "Nō hea mai ʻoe ?",
+    "fr": "D'où viens-tu ?",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, « la nationalité » : Nō hea mai ʻoe ? ; prédicat introduit par nō qui marque l'origine, p. 3"
+     }
+    ]
+   },
+   {
+    "reo": "E hoa !",
+    "fr": "Mon ami !",
+    "statut": "secondaire",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (e hoa ! : eh bien ! mon ami !)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻA pārahi !",
+    "fr": "Au revoir ! (à qui reste)",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, « se saluer » et « prendre congé », p. 8"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (pārahi : au revoir)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻA haere !",
+    "fr": "Au revoir ! (à qui part)",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, « prendre congé » : ʻĒ ! ʻA haere !, p. 8"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 3, vocabulaire (haere : aller)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻĀrauaʻe",
+    "fr": "À tout à l’heure !",
+    "statut": "secondaire",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (ārauaʻe : à bientôt)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "remercier",
+  "titre": "Remercier, s’excuser",
+  "phrases": [
+   {
+    "reo": "Māuruuru",
+    "fr": "Merci",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'oral, « à la maison », p. 7 ; Interaction orale, « remercier », p. 8"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (māuruuru : merci)"
+     }
+    ]
+   },
+   {
+    "reo": "Māuruuru maitaʻi !",
+    "fr": "Merci beaucoup !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, communications sociales courantes, p. 9 (complimenter, réponse)"
+     }
+    ]
+   },
+   {
+    "reo": "Māuruuru maitaʻi ia ʻoe nō …",
+    "fr": "Merci beaucoup à toi pour …",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Expression écrite, correspondance, p. 14 (remerciements)"
+     }
+    ]
+   },
+   {
+    "reo": "Tē haʻapoupou atu nei au ia ʻoe nō …",
+    "fr": "Je te félicite pour …",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (complimenter)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻA faʻariʻi mai i tāʻu parau tātarahapa !",
+    "fr": "Accepte mes excuses !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (présenter des excuses)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻEiaha roa atu ʻoe e haʻapeʻapeʻa.",
+    "fr": "Ne t'en fais surtout pas.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (excuses, réponse)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻEiaha ʻoe e ʻinoʻino mai.",
+    "fr": "Ne m'en veux pas.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (téléphoner, réponse)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻAita e peʻapeʻa",
+    "fr": "Ça ne fait rien",
+    "statut": "secondaire",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (ʻaita e peʻapeʻa : ça ne dérange pas, ça ne fait rien)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻAita e fifi !",
+    "fr": "Pas de problème !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (demander de l'aide, réponse)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "marche",
+  "titre": "Au marché",
+  "phrases": [
+   {
+    "reo": "E hia moni ?",
+    "fr": "Combien ça coûte ?",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, recherche d'informations, p. 10 (prix des objets)"
+     }
+    ]
+   },
+   {
+    "reo": "E hia moni tenā … ?",
+    "fr": "Combien coûte ce … (près de toi) ?",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, recherche d'informations, p. 10 (prix des objets)"
+     }
+    ]
+   },
+   {
+    "reo": "E 3000 farāne.",
+    "fr": "3 000 francs.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, recherche d'informations, p. 10 (prix des objets)"
+     }
+    ]
+   },
+   {
+    "reo": "Tē hinaʻaro nei au i te …",
+    "fr": "Je voudrais le / la …",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (formuler des souhaits)"
+     }
+    ]
+   },
+   {
+    "reo": "Hoʻo mai / Hoʻo atu",
+    "fr": "Achat / Vente (annonces, étals)",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'écrit, panneaux et documents usuels, p. 12 (au marché, petites annonces)"
+     }
+    ]
+   },
+   {
+    "reo": "te māʻa hotu",
+    "fr": "les fruits",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'écrit, panneaux et documents usuels, p. 12 (au marché)"
+     }
+    ]
+   },
+   {
+    "reo": "te māʻa tupu",
+    "fr": "les légumes",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'écrit, panneaux et documents usuels, p. 12 (au marché)"
+     }
+    ]
+   },
+   {
+    "reo": "E hia",
+    "fr": "Combien ?",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension, « le temps » : E hia tō ʻoe matahiti ?, p. 4 ; Interaction orale, « se présenter » : ʻAhuru mā piti tōʻu matahiti, p. 8"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 3, vocabulaire et § 16 (ʻehia ? : combien ?)"
+     }
+    ]
+   },
+   {
+    "reo": "hōʻē",
+    "fr": "un (1)",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 3, § 15 « Les nombres cardinaux »"
+     },
+     {
+      "src": "bo-palier1",
+      "ref": "Expression orale, « l'identité » : Hōʻē ʻahuru tōʻu matahiti, p. 5"
+     }
+    ]
+   },
+   {
+    "reo": "piti",
+    "fr": "deux (2)",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 3, § 15 « Les nombres cardinaux »"
+     },
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension, « le temps » : E hia tō ʻoe matahiti ?, p. 4 ; Interaction orale, « se présenter » : ʻAhuru mā piti tōʻu matahiti, p. 8"
+     }
+    ]
+   },
+   {
+    "reo": "toru",
+    "fr": "trois (3)",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 3, § 15 « Les nombres cardinaux »"
+     },
+     {
+      "src": "dcp-200mots",
+      "ref": "Mot n° 1 « Coco – haʻari » : E toru haʻari (il y a trois cocos)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻahuru",
+    "fr": "dix (10), dizaine",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 3, § 15 « Les nombres cardinaux »"
+     },
+     {
+      "src": "bo-palier1",
+      "ref": "Expression orale, « l'identité » : Hōʻē ʻahuru tōʻu matahiti, p. 5"
+     }
+    ]
+   },
+   {
+    "reo": "hānere",
+    "fr": "cent (100)",
+    "statut": "secondaire",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 3, § 15 « Les nombres cardinaux »"
+     }
+    ]
+   },
+   {
+    "reo": "haʻari",
+    "fr": "coco, noix de coco, cocotier",
+    "sources": [
+     {
+      "src": "dcp-200mots",
+      "ref": "Mot n° 1 « Coco – haʻari » : E toru haʻari (il y a trois cocos)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "restaurant",
+  "titre": "Au restaurant",
+  "phrases": [
+   {
+    "reo": "te māʻa tahiti",
+    "fr": "la cuisine tahitienne",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'écrit, panneaux et documents usuels, p. 12 (menus)"
+     }
+    ]
+   },
+   {
+    "reo": "te māʻa popaʻā",
+    "fr": "la cuisine occidentale",
+    "note": "Graphie à confirmer avec le dictionnaire de l'Académie.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'écrit, panneaux et documents usuels, p. 12 (menus ; le BO écrit « papa'ā »)"
+     }
+    ]
+   },
+   {
+    "reo": "te māʻa tinitō",
+    "fr": "la cuisine chinoise",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'écrit, panneaux et documents usuels, p. 12 (menus)"
+     }
+    ]
+   },
+   {
+    "reo": "E mea au ānei nā ʻoe te iʻa ota ?",
+    "fr": "Tu aimes le poisson cru ?",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, recherche d'informations, p. 10 (goûts, préférences)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻĒ ! E mea au nā ʻu te iʻa ota !",
+    "fr": "Oui ! J'aime le poisson cru !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, recherche d'informations, p. 10 (goûts, préférences)"
+     }
+    ]
+   },
+   {
+    "reo": "Eʻita vau e au i te fāfaru.",
+    "fr": "Je n'aime pas le fāfaru.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, recherche d'informations, p. 10 (goûts, préférences)"
+     }
+    ]
+   },
+   {
+    "reo": "Mea au nāʻu te pape haʻari nō te inu.",
+    "fr": "J'aime boire de l'eau de coco.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Expression écrite, descriptions, p. 15"
+     }
+    ]
+   },
+   {
+    "reo": "Manuia !",
+    "fr": "Santé ! (en trinquant)",
+    "statut": "secondaire",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (manuia ! : réussite ! en trinquant)"
+     }
+    ]
+   },
+   {
+    "reo": "Māuruuru",
+    "fr": "Merci",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'oral, « à la maison », p. 7 ; Interaction orale, « remercier », p. 8"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (māuruuru : merci)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "chemin",
+  "titre": "Demander son chemin",
+  "phrases": [
+   {
+    "reo": "Tei hea te fare maʻi ?",
+    "fr": "Où est l'hôpital ?",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (recherche d'informations)"
+     }
+    ]
+   },
+   {
+    "reo": "Nā hea vau e haere atu ai i ʻō ?",
+    "fr": "Par où dois-je passer pour y aller ?",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (recherche d'informations)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻA haere tiʻa noa atu.",
+    "fr": "Va tout droit.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (recherche d'informations, réponse)"
+     }
+    ]
+   },
+   {
+    "reo": "Nā raro",
+    "fr": "À pied",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (« ʻIa nā raro anaʻe ʻoe i te haere atu »)"
+     }
+    ]
+   },
+   {
+    "reo": "Nā niʻa i te pereʻoʻo mataʻeinaʻa",
+    "fr": "En bus",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 10 (moyens de transport)"
+     }
+    ]
+   },
+   {
+    "reo": "fare moni",
+    "fr": "banque",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'écrit, panneaux et documents usuels, p. 12 (édifices et lieux publics)"
+     }
+    ]
+   },
+   {
+    "reo": "fare rāʻau",
+    "fr": "pharmacie",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'écrit, panneaux et documents usuels, p. 12 (édifices et lieux publics)"
+     }
+    ]
+   },
+   {
+    "reo": "fare rata",
+    "fr": "poste",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Expression écrite, invitation, p. 14 (« i muri mai i te fare rata »)"
+     }
+    ]
+   },
+   {
+    "reo": "hea",
+    "fr": "où ?",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10 (tei hea te hotera ? : où est l'hôtel ?) ; Leçon 14 (tei hea ? : où ?)"
+     },
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension, « l'environnement, les lieux » : I hea ʻoe e faʻaea / noho ai ?, Nō hea ?, p. 4"
+     }
+    ]
+   },
+   {
+    "reo": "I hea ʻoe e noho ai ?",
+    "fr": "Où habites-tu ?",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension, « l'environnement, les lieux » : I hea ʻoe e faʻaea / noho ai ?, Nō hea ?, p. 4"
+     },
+     {
+      "src": "bo-palier1",
+      "ref": "Expression orale, « la résidence » : I Papeʻete au e faʻaea / noho ai ; E faʻaea / noho vau i Papeʻete ; Nō Punaʻauia mai ʻōna ; mataʻeinaʻa, ʻoire, fenua, motu, p. 5"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "habitant",
+  "titre": "Chez l’habitant",
+  "phrases": [
+   {
+    "reo": "ʻA tomo mai !",
+    "fr": "Entre !",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'oral, « à la maison », p. 7 (injonctif ʻa)"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 19, vocabulaire (tomo : entrer)"
+     }
+    ]
+   },
+   {
+    "reo": "Haere mai !",
+    "fr": "Viens ! Venez !",
+    "statut": "secondaire",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (a haere mai ! : viens ! ; haere mai ! : venez !)"
+     }
+    ]
+   },
+   {
+    "reo": "E hoa !",
+    "fr": "Mon ami !",
+    "statut": "secondaire",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (e hoa ! : eh bien ! mon ami !)"
+     }
+    ]
+   },
+   {
+    "reo": "Maeva !",
+    "fr": "Bienvenue ! (salut d’honneur, pour une personnalité)",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (mānava ! maeva ! : bienvenue !)"
+     },
+     {
+      "src": "academie-dico",
+      "ref": "article « maeva » (consulté le 05/12/2026)"
+     }
+    ]
+   },
+   {
+    "reo": "E aha tā ʻoe e hinaʻaro ?",
+    "fr": "Qu'est-ce que tu veux ?",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, communications sociales courantes, p. 8 (interpeller, réponse)"
+     }
+    ]
+   },
+   {
+    "reo": "Tīaʻi riʻi nā !",
+    "fr": "Attends un peu !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (faire patienter)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻIa ʻoaʻoa ʻoe i te noera ʻe te matahiti ʻāpī !",
+    "fr": "Joyeux Noël et bonne année !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (formuler des vœux)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻIa maitaʻi ʻoe i tō ʻoe mahana fānauraʻa !",
+    "fr": "Bon anniversaire !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Expression écrite, correspondance, p. 14 (vœux)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻIa manuia tō ʻoutou tere !",
+    "fr": "Bon voyage à vous !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (formuler des vœux)"
+     }
+    ]
+   },
+   {
+    "reo": "E hia tō ʻoe matahiti ?",
+    "fr": "Quel âge as-tu ?",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension, « le temps » : E hia tō ʻoe matahiti ?, p. 4 ; Interaction orale, « se présenter » : ʻAhuru mā piti tōʻu matahiti, p. 8"
+     }
+    ]
+   },
+   {
+    "reo": "ʻA pārahi !",
+    "fr": "Au revoir ! (à qui reste)",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, « se saluer » et « prendre congé », p. 8"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (pārahi : au revoir)"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "probleme",
+  "titre": "En cas de problème",
+  "phrases": [
+   {
+    "reo": "E tiʻa ānei ia ʻoe e tauturu mai ?",
+    "fr": "Peux-tu m'aider ?",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (demander de l'aide)"
+     }
+    ]
+   },
+   {
+    "reo": "Tāpiti ā i tā ʻoe parau !",
+    "fr": "Répète, s'il te plaît !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (demander une reformulation)"
+     }
+    ]
+   },
+   {
+    "reo": "Tei hea te fare maʻi ?",
+    "fr": "Où est l'hôpital ?",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (recherche d'informations)"
+     }
+    ]
+   },
+   {
+    "reo": "Māuiui riʻi tōʻu upoʻo.",
+    "fr": "J'ai un peu mal à la tête.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, recherche d'informations, p. 10 (sentiments, sensations ; le BO écrit « tō 'u »)"
+     }
+    ]
+   },
+   {
+    "reo": "Tānīnītō tōʻu upoʻo.",
+    "fr": "J'ai la tête qui tourne.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, recherche d'informations, p. 10 (sentiments, sensations)"
+     }
+    ]
+   },
+   {
+    "reo": "E fīva tō Māmā !",
+    "fr": "Maman a de la fièvre !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, recherche d'informations, p. 10 (sentiments, sensations)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻA ara !",
+    "fr": "Attention !",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'écrit, panneaux et documents usuels, p. 12 (écriteaux, panneaux)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻUa hape tāʻu nūmera.",
+    "fr": "Je me suis trompé de numéro.",
+    "deduit": true,
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Interaction orale, p. 9 (téléphoner)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻAita",
+    "fr": "Non",
+    "statut": "secondaire",
+    "sources": [
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16 (ʻaita : non)"
+     }
+    ]
+   },
+   {
+    "reo": "ʻĒ",
+    "fr": "Oui",
+    "sources": [
+     {
+      "src": "bo-palier1",
+      "ref": "Compréhension de l'oral, « exprimer l'accord », p. 7"
+     },
+     {
+      "src": "tryon",
+      "ref": "Leçon 1, § 10, p. 16"
+     }
+    ]
+   }
+  ]
+ }
+]

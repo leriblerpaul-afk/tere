@@ -1,0 +1,110 @@
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { Ouverture } from '@/components/Ouverture';
+import { DataProvider } from '@/data/DataProvider';
+import { TripProvider, useTripData } from '@/data/TripProvider';
+import { AlertHost } from '@/lib/alert';
+import { AuthProvider, useAuth } from '@/providers/AuthProvider';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+
+export { ErrorBoundary } from '@/components/ErrorScreen';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function RootStack() {
+  const { theme } = useTheme();
+  const { userId, loading, profile } = useAuth();
+  const { trip, loaded } = useTripData();
+  const signedIn = !!userId;
+  const hasCouple = !!profile?.couple_id;
+  const waiting = loading || !loaded;
+
+  useEffect(() => {
+    if (!waiting) SplashScreen.hideAsync().catch(() => {});
+  }, [waiting]);
+
+  if (waiting) return <View style={{ flex: 1, backgroundColor: theme.colors.background }} />;
+
+  const modal = { presentation: 'modal' as const };
+  return (
+    <>
+      <StatusBar style={theme.dark ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }}>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="connexion" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !hasCouple}>
+          <Stack.Screen name="couple" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && hasCouple && !trip}>
+          <Stack.Screen name="bienvenue" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && hasCouple && !!trip}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="menu" options={modal} />
+          <Stack.Screen name="reglages" />
+          <Stack.Screen name="etape/nouvelle" options={modal} />
+          <Stack.Screen name="etape/ordre" options={{ ...modal, gestureEnabled: false }} />
+          <Stack.Screen name="etape/[id]/index" />
+          <Stack.Screen name="etape/[id]/modifier" options={modal} />
+          <Stack.Screen name="element/[id]/placer" options={modal} />
+          <Stack.Screen name="tache/nouvelle" options={modal} />
+          <Stack.Screen name="tache/[id]" options={modal} />
+          <Stack.Screen name="infos" />
+          <Stack.Screen name="documents" />
+          <Stack.Screen name="pret" />
+          <Stack.Screen name="souvenirs" />
+          <Stack.Screen name="jour/[day]" />
+          <Stack.Screen name="mots" />
+          <Stack.Screen name="photo-libre" options={modal} />
+          <Stack.Screen name="depenses" />
+          <Stack.Screen name="depense/nouvelle" options={modal} />
+          <Stack.Screen name="depense/[id]" options={modal} />
+          <Stack.Screen name="convertisseur" options={modal} />
+          <Stack.Screen name="budget-vise" options={modal} />
+          <Stack.Screen name="importer" options={modal} />
+          <Stack.Screen name="element/nouveau" options={modal} />
+          <Stack.Screen name="element/[id]/index" />
+          <Stack.Screen name="element/[id]/modifier" options={modal} />
+        </Stack.Protected>
+        <Stack.Screen name="auth/callback" />
+      </Stack>
+      {signedIn && hasCouple && trip ? <Ouverture /> : null}
+      <AlertHost />
+    </>
+  );
+}
+
+export default function RootLayout() {
+  const [fonts, fontError] = useFonts({
+    'TereTitre-ExtraBold': require('../../assets/fonts/TereTitre-ExtraBold.ttf'),
+    'TereTitre-SemiBold': require('../../assets/fonts/TereTitre-SemiBold.ttf'),
+    'TereTexte-Regular': require('../../assets/fonts/TereTexte-Regular.ttf'),
+    'TereTexte-Medium': require('../../assets/fonts/TereTexte-Medium.ttf'),
+    'TereTexte-Bold': require('../../assets/fonts/TereTexte-Bold.ttf'),
+    'TereTexte-ExtraBold': require('../../assets/fonts/TereTexte-ExtraBold.ttf'),
+  });
+  if (!fonts && !fontError) return null;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <DataProvider>
+              <TripProvider>
+                <RootStack />
+              </TripProvider>
+            </DataProvider>
+          </AuthProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
