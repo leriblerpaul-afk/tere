@@ -7,6 +7,10 @@ import { Row } from '@/components/ui/Bits';
 import { SubScreen } from '@/components/ui/Screen';
 
 const ENTRIES: { href: string; icon: IconName; title: string; subtitle: string }[] = [
+  { href: '/documents', icon: 'file', title: 'Documents', subtitle: 'Billets, vouchers, assurance' },
+  { href: '/pret', icon: 'check', title: 'Prêt pour le départ', subtitle: 'Tout garder sur ce téléphone' },
+  { href: '/souvenirs', icon: 'photo', title: 'Souvenirs', subtitle: 'Vos photos et vos mots, jour par jour' },
+  { href: '/mots', icon: 'speech', title: 'Mots du voyage', subtitle: 'Saluer, remercier, au marché' },
   { href: '/infos', icon: 'info', title: 'Infos pratiques', subtitle: 'Urgences, argent, santé, savoir-vivre' },
   { href: '/reglages', icon: 'settings', title: 'Réglages', subtitle: 'Dates, thème, sauvegarde, garde-fous' },
 ];

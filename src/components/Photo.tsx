@@ -5,6 +5,7 @@ import { View, type ViewStyle } from 'react-native';
 import type { TripFile } from '@/data/files';
 import { ensureLocal } from '@/data/fileRemote';
 import { localUri } from '@/lib/files';
+import { Text } from '@/components/ui/Text';
 import { useColors } from '@/theme/ThemeProvider';
 
 /** Adresse locale d'un fichier, téléchargé une seule fois. Null tant qu'il n'est pas là. */
@@ -30,5 +31,15 @@ export function Photo({ file, style, label, fallback, contain }: { file: TripFil
   const c = useColors();
   const uri = useLocalFile(file);
   if (!uri) return <View style={[{ backgroundColor: c.surfaceAlt, overflow: 'hidden' }, style]}>{fallback}</View>;
-  return <Image source={{ uri }} style={style as object} contentFit={contain ? 'contain' : 'cover'} transition={150} accessible={!!label} accessibilityLabel={label} alt={label} />;
+  const image = (s: object) => <Image source={{ uri }} style={s} contentFit={contain ? 'contain' : 'cover'} transition={150} accessible={!!label} accessibilityLabel={label} alt={label} />;
+  if (!file.credit || contain) return image(style as object);
+  // Photo de Wikimedia Commons : l'auteur et la licence restent visibles.
+  return (
+    <View style={[{ overflow: 'hidden' }, style]}>
+      {image({ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 })}
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ position: 'absolute', right: 0, bottom: 0, maxWidth: '100%', backgroundColor: '#06121FCC', color: '#FBF6EC', fontSize: 12, lineHeight: 17, paddingHorizontal: 6 }}>
+        {file.credit.auteur}, {file.credit.licence}
+      </Text>
+    </View>
+  );
 }

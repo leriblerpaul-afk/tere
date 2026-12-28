@@ -70,6 +70,8 @@ export function hour(hhmm: string | null | undefined): string {
   const [h, m] = hhmm.split(':').map(Number);
   return m ? `${h} h ${pad(m)}` : `${h} h`;
 }
+/** « de Paul », « d’Alice » */
+export const de = (nom: string) => (/^[aeiouyhàâéèêëîïôöûü]/i.test(nom) ? `d’${nom}` : `de ${nom}`);
 export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${Math.abs(n) > 1 ? many : word}`;
 export const nightsLabel = (n: number) => plural(n, 'nuit');
 export const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));

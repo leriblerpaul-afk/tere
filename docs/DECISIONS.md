@@ -47,6 +47,14 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 - **Un trajet sans transport saisi reste en pointillés légers** : l'app ne devine pas entre avion et bateau.
 - **La pirogue ne part que si le trajet a changé** depuis la dernière ouverture. La baleine saute environ une fois sur huit.
 
+## Documents, météo, souvenirs, mots
+
+- **Une pièce d'identité n'est jamais envoyée par défaut.** L'app la reconnaît à son nom ou au classeur où on la range. Le choix reste modifiable avant l'enregistrement.
+- **Météo** : seul le centre de l'île est envoyé à Open-Meteo, jamais votre adresse. Au-delà de 16 jours, l'app montre des moyennes 1991-2020, avec leur station, et dit que ce n'est pas une prévision. Aucun relevé trouvé pour les Gambier : rien n'est affiché.
+- **Photos libres** : sans licence connue, une image n'est pas proposée. L'auteur et la licence s'affichent sur la photo.
+- **Souvenirs** : une page par personne et par jour, pour écrire en même temps sans s'écraser. Vos propres photos passent devant celles trouvées sur Commons.
+- **Mots du voyage** : repris sans changement du dépôt reo-tahiti. Une phrase adaptée de sa source le dit. Le mot du jour ne vient que des phrases de source officielle.
+
 ## Apparence
 
 - **Bricolage Grotesque** (titres) et **Alegreya Sans** (textes), licence OFL, embarquées. La ʻeta (U+02BB) manquait à la première : elle a été dessinée (`scripts/polices.py`). Les polices modifiées portent un autre nom, comme la licence le demande.

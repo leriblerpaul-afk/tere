@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Modal, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -45,7 +46,7 @@ export function AddPhotoButtons({ onPicked, small = true }: { onPicked: (f: Loca
 }
 
 /** Photos rattachées à un élément, une étape ou une journée. */
-export function PhotoStrip({ kind, id, photos, empty }: { kind: OwnerKind; id: string; photos: TripFile[]; empty?: boolean }) {
+export function PhotoStrip({ kind, id, photos, empty, chercher }: { kind: OwnerKind; id: string; photos: TripFile[]; empty?: boolean; /** Mots proposés pour « Trouver une photo ». */ chercher?: string }) {
   const { store } = useData();
   const { trip } = useTrip();
   const [open, setOpen] = useState<number | null>(null);
@@ -61,6 +62,7 @@ export function PhotoStrip({ kind, id, photos, empty }: { kind: OwnerKind; id: s
         </ScrollView>
       ) : null}
       {empty === false ? null : <AddPhotoButtons onPicked={(f) => attachFiles(store, f, { tripId: trip.id, ownerKind: kind, ownerId: id, kind: 'photo' })} />}
+      {chercher ? <Button title="Trouver une photo" icon="search" kind="secondary" small style={{ alignSelf: 'flex-start' }} onPress={() => router.push({ pathname: '/photo-libre', params: { genre: kind, id, q: chercher } })} /> : null}
       <PhotoViewer photos={photos} index={open} onIndex={setOpen} />
     </View>
   );
@@ -84,7 +86,7 @@ export function PhotoViewer({ photos, index, onIndex }: { photos: TripFile[]; in
             label="Supprimer la photo"
             color={white}
             onPress={() =>
-              Alert.alert('Supprimer cette photo ?', 'Elle disparaîtra de vos deux téléphones.', [
+              Alert.alert('Supprimer cette photo ?', p.private ? 'Elle n’existe que sur ce téléphone.' : 'Elle disparaîtra de vos deux téléphones.', [
                 { text: 'Annuler', style: 'cancel' },
                 {
                   text: 'Supprimer',

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { RefreshControl, ScrollView, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ItemRow } from '@/components/element/ItemRow';
@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { MenuButton } from '@/components/ui/Screen';
 import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
+import { motDuJour } from '@/content/mots';
 import { useData } from '@/data/DataProvider';
 import { useTrip } from '@/data/TripProvider';
 import { checkTrip } from '@/domain/guards';
@@ -95,9 +96,26 @@ export default function ItineraireScreen() {
               {stages.length > 1 ? <Button title="Changer l’ordre" icon="swap" kind="ghost" onPress={() => router.push('/etape/ordre')} /> : null}
             </View>
           ) : null}
+          <MotDuJour day={today} />
         </View>
       </ScrollView>
     </View>
+  );
+}
+
+/** Une ligne discrète, tout en bas. */
+function MotDuJour({ day }: { day: string }) {
+  const c = useColors();
+  const m = motDuJour(day);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`Mot du jour : ${m.reo}, ${m.fr}`} onPress={() => router.push('/mots')} style={{ minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+      <Text variant="caption" tone="muted" center>
+        Mot du jour
+      </Text>
+      <Text center>
+        <Text variant="label" style={{ color: c.primary }}>{m.reo}</Text>  {m.fr}
+      </Text>
+    </Pressable>
   );
 }
 

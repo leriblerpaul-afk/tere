@@ -27,5 +27,7 @@ Règles d'accès : `bash supabase/tests/run.sh <schema.sql de Tandem>`. Parcours
 ## Crédits
 
 - Contours des îles : © les contributeurs d'[OpenStreetMap](https://www.openstreetmap.org/copyright), licence ODbL.
+- Mots du voyage : repris du dépôt reo-tahiti, avec leurs sources (Académie tahitienne, Bulletin officiel, Direction de la culture, D. T. Tryon).
+- Météo : [Open-Meteo](https://open-meteo.com/), CC BY 4.0. Photos libres : Wikimedia Commons, auteur et licence affichés sur chaque photo.
 - Polices : Bricolage Grotesque et Alegreya Sans, licence OFL (`assets/fonts/`), modifiées et renommées.
 - Base technique reprise de [Tandem](https://github.com/leriblerpaul-afk/kea).

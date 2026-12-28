@@ -550,6 +550,118 @@ const parcours = {
     await v.getByText('Rotoava').first().waitFor();
     return [a, p, v];
   },
+
+  async 'documents, météo et souvenirs'(b) {
+    const { u } = await semer();
+    // Ni Open-Meteo ni Wikimedia pendant les essais : des réponses d'exemple au même format.
+    const jours = Array.from({ length: 16 }, (_, k) => `2028-05-${String(7 + k).padStart(2, '0')}`);
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkaPhfDwAEAQH/7yMK/gAAAABJRU5ErkJggg==', 'base64');
+    let photo = png;
+    const reponses = async (p) => {
+      await p.context().route('https://api.open-meteo.com/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { daily: { time: jours, weather_code: jours.map((_, k) => [80, 1, 2, 61, 95, 3][k % 6]), temperature_2m_max: jours.map(() => 28.4), temperature_2m_min: jours.map(() => 23.1), precipitation_probability_max: jours.map((_, k) => (k * 17) % 90) } } }));
+      await p.context().route('https://commons.wikimedia.org/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { query: { pages: Object.fromEntries([1, 2, 3, 4, 5].map((k) => [k, { title: `File:Lagon_d'exemple_${k}.jpg`, index: k, imageinfo: [{ thumburl: `https://upload.wikimedia.org/exemple-${k}.jpg`, descriptionurl: 'https://commons.wikimedia.org/wiki/Exemple', mime: 'image/jpeg', thumbwidth: 640, thumbheight: 420, extmetadata: { Artist: { value: 'Autrice d’exemple' }, LicenseShortName: { value: 'CC BY-SA 4.0' } } }] }])) } } }));
+      await p.context().route('https://upload.wikimedia.org/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'image/png', body: photo }));
+    };
+    const heure = '2028-05-07T20:30:00Z';
+    const a = await ouvrir(b, alice, { heure });
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark', heure });
+    // Une image d'exemple dessinée sur place : aucune vraie photo dans le dépôt.
+    photo = Buffer.from(await a.evaluate(() => {
+      const k = Object.assign(document.createElement('canvas'), { width: 640, height: 420 });
+      const g = k.getContext('2d');
+      for (const [c, y] of [['#9fd8e0', 0], ['#5cc8c2', 190], ['#006d77', 270], ['#f3e7c8', 360]]) { g.fillStyle = c; g.fillRect(0, y, 640, 420); }
+      g.fillStyle = '#2f6b3c'; g.beginPath(); g.moveTo(90, 200); g.lineTo(230, 70); g.lineTo(330, 150); g.lineTo(400, 100); g.lineTo(560, 200); g.fill();
+      return k.toDataURL('image/png').split(',')[1];
+    }), 'base64');
+    for (const x of [a, p]) {
+      await reponses(x);
+      await x.reload();
+    }
+
+    // Le bandeau du jour et la météo de l'étape.
+    await a.getByText('28°, averses, pluie 0 %').waitFor();
+    await capture(a, 'lot7-aujourdhui');
+    await p.getByRole('button', { name: /^Moʻorea, 6 au/ }).click();
+    await p.getByRole('img', { name: /^dimanche 7 mai/ }).waitFor();
+    await capture(p, 'lot7-meteo-nuit');
+    await p.getByRole('button', { name: 'Retour' }).click();
+    await p.getByRole('button', { name: /^Tahiti, 4 au/ }).waitFor();
+
+    // Un billet en PDF, rattaché au vol, que Bob retrouve.
+    const fichier = async (x, bouton, f) => {
+      const [c] = await Promise.all([x.waitForEvent('filechooser'), x.getByRole('button', { name: bouton }).last().click()]);
+      await c.setFiles(f);
+    };
+    const pdf = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF');
+    await a.goto(`${APP}/element/${u(24)}`);
+    await fichier(a, 'Ajouter un document', { name: 'Billet d’exemple.pdf', mimeType: 'application/pdf', buffer: pdf });
+    assert.equal(await a.getByRole('switch', { name: 'Garder uniquement sur ce téléphone' }).getAttribute('aria-checked'), 'false');
+    await a.getByRole('button', { name: 'Enregistrer le document' }).click();
+    await a.getByRole('button', { name: 'Ouvrir Billet d’exemple, Lisible hors ligne' }).waitFor();
+
+    // Une photo libre, avec son auteur.
+    await a.getByRole('button', { name: 'Trouver une photo' }).click();
+    await a.getByRole('button', { name: 'Chercher', exact: true }).click();
+    await a.getByRole('button', { name: /exemple 2, par Autrice/ }).click();
+    await capture(a, 'lot7-photo-libre');
+    await a.getByRole('button', { name: 'Utiliser cette photo' }).click();
+    await a.getByText('Autrice d’exemple, CC BY-SA 4.0').first().waitFor();
+    await jusqua(async () => (await sql(`select 1 from tere_files where credit->>'licence' = 'CC BY-SA 4.0'`)).length === 1, 'photo et crédit envoyés');
+
+    // Une pièce d'identité ne quitte jamais le téléphone.
+    await a.goto(`${APP}/documents`);
+    await fichier(a, 'Ajouter un document', { name: 'Passeport d’exemple.pdf', mimeType: 'application/pdf', buffer: pdf });
+    assert.equal(await a.getByRole('switch', { name: 'Garder uniquement sur ce téléphone' }).getAttribute('aria-checked'), 'true');
+    await a.getByRole('button', { name: 'Enregistrer le document' }).click();
+    await a.getByRole('button', { name: 'Ouvrir Passeport d’exemple, Uniquement sur ce téléphone' }).waitFor();
+    await a.evaluate(() => [...document.querySelectorAll('*')].forEach((e) => e.scrollTop > 0 && (e.scrollTop = 0)));
+    await capture(a, 'lot7-documents');
+    await a.waitForTimeout(600);
+    assert.equal((await sql(`select 1 from tere_files where name ilike '%passeport%'`)).length, 0, 'le passeport reste local');
+    assert.equal((await sql(`select 1 from tere_files where kind = 'document'`)).length, 1);
+
+    // Souvenirs : chacun ses mots, le même jour, en même temps.
+    await a.goto(`${APP}/jour/2028-05-07`);
+    await p.goto(`${APP}/jour/2028-05-07`);
+    await a.getByLabel('Mes mots').fill('L’eau était si claire qu’on voyait nos ombres au fond.');
+    await p.getByLabel('Mes mots').fill('Première raie !');
+    await p.getByText('Les mots de Alice').or(p.getByText('Les mots d’Alice')).waitFor();
+    await a.getByText('Première raie !').waitFor();
+    await fichier(a, 'Ajouter des photos', { name: 'lagon.png', mimeType: 'image/png', buffer: photo });
+    await p.getByRole('button', { name: 'Photo 1 sur 1, agrandir' }).waitFor();
+    await capture(a, 'lot7-souvenirs');
+
+    // Bob télécharge tout, coupe le réseau, et retrouve le billet et la page.
+    await p.goto(`${APP}/pret`);
+    await jusqua(() => p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.active), 'réserve hors ligne prête', 20000);
+    await p.getByRole('button', { name: 'Tout télécharger' }).click();
+    await p.getByText('Tout est sur ce téléphone').waitFor();
+    await capture(p, 'lot7-pret-nuit');
+    await p.context().setOffline(true);
+    await p.goto(`${APP}/documents`);
+    await p.getByRole('button', { name: 'Ouvrir Billet d’exemple, Lisible hors ligne' }).waitFor();
+    assert.equal(await p.getByText('Passeport d’exemple').count(), 0);
+    await p.goto(`${APP}/jour/2028-05-07`);
+    await p.getByLabel('Mes mots').fill('Première raie, et la deuxième !');
+    await p.waitForTimeout(800);
+    await p.reload();
+    await jusqua(async () => (await p.getByLabel('Mes mots').inputValue()) === 'Première raie, et la deuxième !', 'mots gardés hors ligne');
+    await p.context().setOffline(false);
+    await a.getByText('Première raie, et la deuxième !').waitFor();
+
+    // Les mots du voyage, sourcés.
+    await a.goto(`${APP}/mots`);
+    await a.getByText('ʻIa ora na', { exact: true }).click();
+    await a.getByText('Bulletin officiel, programme de tahitien').first().waitFor();
+    await capture(a, 'lot7-mots');
+
+    // Trois mois avant : pas de prévision, seulement ce qui est habituel, dit comme tel.
+    const t = await ouvrir(b, alice, { format: 'petit', heure: '2028-02-01T09:00:00Z' });
+    await t.getByRole('button', { name: /^Moʻorea, 6 au/ }).click();
+    await t.getByText('En mai, d’habitude').waitFor();
+    await capture(t, 'lot7-normales');
+    return [a, p, t];
+  },
 };
 
 const filtre = process.argv[2]?.toLowerCase();

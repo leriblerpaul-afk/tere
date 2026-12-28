@@ -2,7 +2,9 @@ import * as DocumentPicker from 'expo-document-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import { startActivityAsync } from 'expo-intent-launcher';
 import * as Sharing from 'expo-sharing';
+import { Platform } from 'react-native';
 
 import type { LocalFile } from '@/data/files';
 
@@ -133,6 +135,15 @@ export async function pickDocument(): Promise<LocalFile | null> {
 export async function openFile(id: string, mime: string, name: string): Promise<void> {
   const uri = localUri(id, mime);
   if (!uri) throw new Error('Ce document n’est pas encore sur ce téléphone.');
+  if (Platform.OS === 'android') {
+    try {
+      // 1 = FLAG_GRANT_READ_URI_PERMISSION : le lecteur PDF peut lire ce fichier, et lui seul.
+      await startActivityAsync('android.intent.action.VIEW', { data: fileFor(id, mime).contentUri, type: mime, flags: 1 });
+      return;
+    } catch {
+      // aucun lecteur installé : on propose le partage
+    }
+  }
   await Sharing.shareAsync(uri, { mimeType: mime, dialogTitle: name });
 }
 
