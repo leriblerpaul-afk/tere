@@ -49,7 +49,7 @@ export function StorageSection() {
       <Text>
         Tere : {formatBytes(usage.tere_bytes)}, {usage.file_count} fichier{usage.file_count > 1 ? 's' : ''}. Avec Tandem : {formatBytes(usage.project_bytes)} sur 1 Go.
       </Text>
-      <View accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(total) }} style={{ height: 12, borderRadius: radius.pill, backgroundColor: c.surfaceAlt, overflow: 'hidden', flexDirection: 'row' }}>
+      <View accessibilityRole="progressbar" accessibilityLabel="Espace utilisé" accessibilityValue={{ min: 0, max: 100, now: Math.round(total) }} style={{ height: 12, borderRadius: radius.pill, backgroundColor: c.surfaceAlt, overflow: 'hidden', flexDirection: 'row' }}>
         <View style={{ width: `${pct(usage.tere_bytes)}%`, backgroundColor: c.primary }} />
         <View style={{ width: `${Math.max(0, total - pct(usage.tere_bytes))}%`, backgroundColor: total > 85 ? c.danger : c.sun }} />
       </View>

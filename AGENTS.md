@@ -20,6 +20,8 @@ Tere : app Expo (SDK 58) en français pour deux personnes, Android et web app iP
 - Argent : `src/lib/money.ts`, en entiers.
 - Couleurs via `useColors()`, textes via `<Text>`, cibles d'au moins 44 px, animations coupées si « Réduire les animations ».
 - Reanimated avec React Compiler : `valeur.set(…)` et `valeur.get()`, pas `.value`.
+- Un geste ou une animation : `useReducedMotion()` donne un simple fondu, et rien n'attend la fin (`Ouverture`, `Pose`, `Vague`).
+- Services extérieurs : Open-Meteo et Wikimedia Commons seulement, gratuits et sans clé. N'y envoie jamais une adresse, une date précise ou un prénom.
 - Versions web : fichiers `.web.ts(x)`. La web app est la vraie app iPhone, teste-la autant.
 
 ## Avant de dire « fait »
@@ -29,6 +31,8 @@ npm run typecheck && npm run lint && npm test
 bash supabase/tests/run.sh ../kea/supabase/schema.sql
 bash e2e/preparer.sh ../kea/supabase/schema.sql && bash e2e/tout.sh
 ```
+
+Une dépendance native changée déclenche aussi `.github/workflows/android-essai.yml` : regarde son résultat.
 
 Puis regarde les captures une par une, en clair et en sombre.
 `npx expo install` peut être bloqué : les bonnes versions sont dans `node_modules/expo/bundledNativeModules.json`.

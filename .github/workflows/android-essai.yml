@@ -1,0 +1,69 @@
+# Preuve que l'app Android se construit et s'ouvre : APK jetable, lancé dans un émulateur.
+# Sans secret : une clé de signature provisoire et une adresse Supabase d'exemple.
+# Seulement quand quelque chose de natif change, ou à la main.
+name: Essai Android
+
+on:
+  pull_request:
+    paths:
+      - package-lock.json
+      - app.json
+      - app.config.ts
+      - plugins/**
+      - .github/workflows/android-essai.yml
+      - .github/scripts/essai-android.sh
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://exemple.supabase.co
+      EXPO_PUBLIC_SUPABASE_KEY: cle-publique-d-exemple-sans-valeur
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Construire l'APK
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/essai.jks" -storepass provisoire -keypass provisoire -alias essai -keyalg RSA -validity 1 -dname CN=essai
+          cd android
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=x86_64 \
+            -PTERE_STORE_FILE="$RUNNER_TEMP/essai.jks" -PTERE_STORE_PASSWORD=provisoire -PTERE_KEY_ALIAS=essai -PTERE_KEY_PASSWORD=provisoire
+          ls -lh app/build/outputs/apk/release/app-release.apk
+      - name: Autoriser l'accélération de l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Ouvrir l'app dans l'émulateur
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/scripts/essai-android.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: essai-android
+          path: essai/
+          retention-days: 7

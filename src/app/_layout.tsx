@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { Ouverture } from '@/components/Ouverture';
 import { DataProvider } from '@/data/DataProvider';
 import { TripProvider, useTripData } from '@/data/TripProvider';
 import { AlertHost } from '@/lib/alert';
@@ -75,6 +76,7 @@ function RootStack() {
         </Stack.Protected>
         <Stack.Screen name="auth/callback" />
       </Stack>
+      {signedIn && hasCouple && trip ? <Ouverture /> : null}
       <AlertHost />
     </>
   );

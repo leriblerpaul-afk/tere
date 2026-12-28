@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import type { ComponentRef, ReactNode, Ref } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type RefreshControlProps, type ViewStyle } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
@@ -11,6 +11,7 @@ import { spacing } from '@/theme/themes';
 
 import { IconButton } from './Button';
 import { Text } from './Text';
+import { useVague } from './Vague';
 
 /** Largeur de lecture sur tablette et ordinateur. */
 const MAX_WIDTH = 720;
@@ -36,19 +37,19 @@ interface TabScreenProps {
   /** Bouton d'action à gauche de l'avatar. */
   action?: ReactNode;
   footer?: ReactNode;
-  refreshControl?: React.ReactElement<RefreshControlProps>;
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
 }
 
 /** Écran d'onglet : grand titre, avatar, contenu défilant. */
-export function TabScreen({ title, children, action, footer, refreshControl, scrollRef }: TabScreenProps) {
+export function TabScreen({ title, children, action, footer, scrollRef }: TabScreenProps) {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  const { props, vague } = useVague();
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <ScrollView
         ref={scrollRef}
-        refreshControl={refreshControl}
+        {...props}
         contentContainerStyle={{ paddingTop: insets.top + spacing.md, paddingBottom: spacing.xxl * 2, paddingHorizontal: spacing.lg, gap: spacing.xl, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' }}
         keyboardShouldPersistTaps="handled">
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -63,6 +64,7 @@ export function TabScreen({ title, children, action, footer, refreshControl, scr
         </View>
         {children}
       </ScrollView>
+      {vague}
       {footer}
     </View>
   );

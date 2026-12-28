@@ -55,6 +55,13 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 - **Souvenirs** : une page par personne et par jour, pour écrire en même temps sans s'écraser. Vos propres photos passent devant celles trouvées sur Commons.
 - **Mots du voyage** : repris sans changement du dépôt reo-tahiti. Une phrase adaptée de sa source le dit. Le mot du jour ne vient que des phrases de source officielle.
 
+## Animations et essais
+
+- **Ouverture** : moins d'une seconde, une fois par lancement, et l'écran dessous répond déjà.
+- **Tirer pour actualiser** : Safari ne propose pas ce geste dans une app installée, il est donc suivi à la main sur le web. Android garde le sien, avec la même vague.
+- **Essai Android** : quand une dépendance native change, GitHub construit un APK jetable et l'ouvre dans un émulateur. Il ne contient aucun secret et n'est pas publié.
+- **Fusion** : une pull request par lot pour relire, mais une seule à fusionner (la 8), pour éviter à un débutant de changer les bases une par une.
+
 ## Apparence
 
 - **Bricolage Grotesque** (titres) et **Alegreya Sans** (textes), licence OFL, embarquées. La ʻeta (U+02BB) manquait à la première : elle a été dessinée (`scripts/polices.py`). Les polices modifiées portent un autre nom, comme la licence le demande.

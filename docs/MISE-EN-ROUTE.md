@@ -38,8 +38,9 @@ N'utilise jamais la clé `sb_secret_…` ni `service_role`.
 
 ## 3. Mettre la web app en ligne (5 min)
 
-1. Fusionne la pull request du lot 1. La mise en ligne part toute seule (onglet **Actions** › **Web app**).
-2. À la fin du journal, l'étape « Publier » affiche l'adresse, normalement **https://tere-app.pages.dev**.
+1. Ouvre la [pull request 8](https://github.com/leriblerpaul-afk/tere/pull/8) et clique sur **Merge pull request**, puis **Confirm merge**. Elle contient les huit lots : **c'est la seule à fusionner**. Les autres servent à relire lot par lot.
+2. La mise en ligne part toute seule (onglet **Actions** › **Web app**).
+3. À la fin du journal, l'étape « Publier » affiche l'adresse, normalement **https://tere-app.pages.dev**.
 
 ## 4. Autoriser la connexion Google (2 min)
 
@@ -82,6 +83,10 @@ Ensuite :
 3. Télécharge-le sur le téléphone et ouvre-le. Android demande d'autoriser l'installation depuis le navigateur.
 
 Tere et Tandem s'installent côte à côte.
+
+## 7. Vérifier à deux (15 min)
+
+Suis les [dix vérifications sur vos téléphones](VERIFICATIONS-TELEPHONE.md) : ce sont celles que je ne peux pas faire à ta place.
 
 ## En cas de souci
 

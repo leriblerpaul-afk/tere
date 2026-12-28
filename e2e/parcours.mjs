@@ -662,6 +662,52 @@ const parcours = {
     await capture(t, 'lot7-normales');
     return [a, p, t];
   },
+
+  async 'animations'(b) {
+    await semer();
+    const a = await ouvrir(b, alice, { animations: true });
+    await a.getByRole('button', { name: /^Tahiti, 4 au/ }).waitFor();
+    await a.waitForTimeout(1200);
+    const cdp = await a.context().newCDPSession(a);
+    const doigt = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 200, y }] });
+    const synchros = () => a.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.includes('/rest/')).length);
+    const tirer = async () => {
+      await doigt('touchStart', 260);
+      for (let y = 275; y <= 440; y += 15) await doigt('touchMove', y);
+      await a.waitForTimeout(80);
+    };
+    // Tout en haut, tirer lance une synchro. Au milieu de la liste, c'est un défilement ordinaire.
+    const avant = await synchros();
+    await tirer();
+    await capture(a, 'lot8-vague', { controle: false });
+    await doigt('touchEnd');
+    await jusqua(async () => (await synchros()) > avant, 'la vague actualise');
+    await a.waitForTimeout(1200);
+    await a.getByRole('button', { name: 'Changer l’ordre' }).scrollIntoViewIfNeeded();
+    await a.waitForTimeout(300);
+    const milieu = await synchros();
+    await tirer();
+    await doigt('touchEnd');
+    await a.waitForTimeout(900);
+    assert.equal(await synchros(), milieu, 'pas de synchro en remontant la liste');
+
+    // L'étape ajoutée vient se poser sous les yeux.
+    await a.getByRole('button', { name: 'Ajouter une étape' }).click();
+    await a.getByRole('radio', { name: /^Huahine,/ }).click();
+    await a.getByRole('button', { name: 'Ajouter l’étape' }).click();
+    const carte = a.getByRole('button', { name: /^Huahine, / });
+    await carte.waitFor();
+    await jusqua(async () => { const r = await carte.boundingBox(); return r && r.y > 40 && r.y + r.height < 790; }, 'nouvelle étape visible');
+    await jusqua(async () => !a.url().includes('nouvelle='), 'animation terminée');
+    await capture(a, 'lot8-pose');
+
+    // L'ouverture ne bloque rien : on touche un onglet pendant qu'elle joue.
+    await a.reload();
+    await a.getByRole('tab', { name: 'Budget' }).waitFor();
+    await a.getByRole('tab', { name: 'Budget' }).click();
+    await a.getByRole('button', { name: 'Ajouter une dépense' }).waitFor();
+    return [a];
+  },
 };
 
 const filtre = process.argv[2]?.toLowerCase();

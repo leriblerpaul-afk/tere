@@ -11,6 +11,7 @@ Le dépôt est public et ne contient aucune donnée réelle : le voyage vit dans
 
 - Mettre l'app en service : [docs/MISE-EN-ROUTE.md](docs/MISE-EN-ROUTE.md)
 - Préparer un voyage avec Claude et l'importer : [docs/FORMAT-IMPORT.md](docs/FORMAT-IMPORT.md)
+- Vérifier sur les téléphones : [docs/VERIFICATIONS-TELEPHONE.md](docs/VERIFICATIONS-TELEPHONE.md)
 - Comprendre les choix : [docs/PLAN.md](docs/PLAN.md) et [docs/DECISIONS.md](docs/DECISIONS.md)
 
 ## Développer

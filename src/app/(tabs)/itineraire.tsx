@@ -1,12 +1,13 @@
-import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ItemRow } from '@/components/element/ItemRow';
 import { Alertes } from '@/components/itineraire/Alertes';
 import { Carte } from '@/components/carte/Carte';
 import { Entete } from '@/components/itineraire/Entete';
+import { Pose } from '@/components/itineraire/Pose';
 import { EtapeCard } from '@/components/itineraire/EtapeCard';
 import { Button } from '@/components/ui/Button';
 import { Fil } from '@/components/ui/Couture';
@@ -14,8 +15,8 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { MenuButton } from '@/components/ui/Screen';
 import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
+import { useVague } from '@/components/ui/Vague';
 import { motDuJour } from '@/content/mots';
-import { useData } from '@/data/DataProvider';
 import { useTrip } from '@/data/TripProvider';
 import { checkTrip } from '@/domain/guards';
 import { legs, momentOf, ownerOf } from '@/domain/timeline';
@@ -27,11 +28,13 @@ import { spacing } from '@/theme/themes';
 export default function ItineraireScreen() {
   const c = useColors();
   const now = useNow();
-  const { syncNow } = useData();
   const { trip, stages, items } = useTrip();
   const insets = useSafeAreaInsets();
+  const { nouvelle } = useLocalSearchParams<{ nouvelle?: string }>();
+  const { props, vague } = useVague();
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const debut = useRef<ComponentRef<typeof View>>(null);
   const [mode, setMode] = useState<'fil' | 'carte'>('fil');
-  const [refreshing, setRefreshing] = useState(false);
   const { today } = momentOf(trip, now);
   const alerts = useMemo(() => checkTrip(trip, stages, items, today), [trip, stages, items, today]);
   const thread = useMemo(() => legs(stages, items), [stages, items]);
@@ -51,18 +54,10 @@ export default function ItineraireScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <ScrollView
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            tintColor={c.primary}
-            colors={[c.primary]}
-            onRefresh={() => {
-              setRefreshing(true);
-              syncNow().finally(() => setRefreshing(false));
-            }}
-          />
-        }
+        ref={scroll}
+        {...props}
         contentContainerStyle={{ paddingBottom: spacing.xxl * 2 }}>
+        <View ref={debut} collapsable={false} />
         <Entete now={now} />
         <View style={{ padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
           {bascule}
@@ -85,7 +80,14 @@ export default function ItineraireScreen() {
               {thread.map((leg, k) => (
                 <View key={leg.before?.id ?? `fin${k}`}>
                   <Trajet items={leg.items} first={k === 0} last={!leg.before} />
-                  {leg.before ? <EtapeCard stage={leg.before} stages={stages} trip={trip} items={items.filter((i) => ownerOf(i, stages)?.id === leg.before!.id)} /> : null}
+                  {leg.before ? (
+                    <Pose
+                      nouvelle={leg.before.id === nouvelle}
+                      onPlace={(y) => debut.current?.measureInWindow((_x, y0) => scroll.current?.scrollTo({ y: Math.max(0, y - y0 - 170), animated: true }))}
+                      onEnd={() => router.setParams({ nouvelle: undefined })}>
+                      <EtapeCard stage={leg.before} stages={stages} trip={trip} items={items.filter((i) => ownerOf(i, stages)?.id === leg.before!.id)} />
+                    </Pose>
+                  ) : null}
                 </View>
               ))}
             </View>
@@ -99,6 +101,7 @@ export default function ItineraireScreen() {
           <MotDuJour day={today} />
         </View>
       </ScrollView>
+      {vague}
     </View>
   );
 }
