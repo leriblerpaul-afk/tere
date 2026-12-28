@@ -1,0 +1,85 @@
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { DataProvider } from '@/data/DataProvider';
+import { TripProvider, useTripData } from '@/data/TripProvider';
+import { AlertHost } from '@/lib/alert';
+import { AuthProvider, useAuth } from '@/providers/AuthProvider';
+import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
+
+export { ErrorBoundary } from '@/components/ErrorScreen';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+function RootStack() {
+  const { theme } = useTheme();
+  const { userId, loading, profile } = useAuth();
+  const { trip, loaded } = useTripData();
+  const signedIn = !!userId;
+  const hasCouple = !!profile?.couple_id;
+  const waiting = loading || !loaded;
+
+  useEffect(() => {
+    if (!waiting) SplashScreen.hideAsync().catch(() => {});
+  }, [waiting]);
+
+  if (waiting) return <View style={{ flex: 1, backgroundColor: theme.colors.background }} />;
+
+  const modal = { presentation: 'modal' as const };
+  return (
+    <>
+      <StatusBar style={theme.dark ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }}>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="connexion" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && !hasCouple}>
+          <Stack.Screen name="couple" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && hasCouple && !trip}>
+          <Stack.Screen name="bienvenue" />
+        </Stack.Protected>
+        <Stack.Protected guard={signedIn && hasCouple && !!trip}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="menu" options={modal} />
+          <Stack.Screen name="reglages" />
+        </Stack.Protected>
+        <Stack.Screen name="auth/callback" />
+      </Stack>
+      <AlertHost />
+    </>
+  );
+}
+
+export default function RootLayout() {
+  const [fonts, fontError] = useFonts({
+    'TereTitre-ExtraBold': require('../../assets/fonts/TereTitre-ExtraBold.ttf'),
+    'TereTitre-SemiBold': require('../../assets/fonts/TereTitre-SemiBold.ttf'),
+    'TereTexte-Regular': require('../../assets/fonts/TereTexte-Regular.ttf'),
+    'TereTexte-Medium': require('../../assets/fonts/TereTexte-Medium.ttf'),
+    'TereTexte-Bold': require('../../assets/fonts/TereTexte-Bold.ttf'),
+    'TereTexte-ExtraBold': require('../../assets/fonts/TereTexte-ExtraBold.ttf'),
+  });
+  if (!fonts && !fontError) return null;
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <AuthProvider>
+            <DataProvider>
+              <TripProvider>
+                <RootStack />
+              </TripProvider>
+            </DataProvider>
+          </AuthProvider>
+        </ThemeProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
