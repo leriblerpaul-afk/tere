@@ -60,6 +60,7 @@ function RootStack() {
           <Stack.Screen name="infos" />
           <Stack.Screen name="documents" />
           <Stack.Screen name="pret" />
+          <Stack.Screen name="explorer" />
           <Stack.Screen name="souvenirs" />
           <Stack.Screen name="jour/[day]" />
           <Stack.Screen name="mots" />

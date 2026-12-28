@@ -1,0 +1,19 @@
+[
+{"id":"n1038487926","genre":"utile","sorte":"ferry_terminal","nom":"Tubuai","lat":-23.341664,"lng":-149.476014},
+{"id":"n12755499475","genre":"faire","sorte":"archaeological_site","nom":"Marae Taputapuatea","lat":-23.386424,"lng":-149.452848},
+{"id":"n12999950701","genre":"dormir","sorte":"chalet","nom":"Mara'ai le spot Tubuai","lat":-23.385298,"lng":-149.443276},
+{"id":"n2305136581","genre":"faire","sorte":"peak","nom":"Pahatu","lat":-23.375756,"lng":-149.514602},
+{"id":"n8627686449","genre":"faire","sorte":"peak","nom":"Mont Taitaʼa","lat":-23.368157,"lng":-149.468104,"altitude":422},
+{"id":"r19105355","genre":"dormir","sorte":"hotel","nom":"Tavaetu Guesthouse Tubuai","lat":-23.400278,"lng":-149.509269,"site":"https://tubuaiplongee.pf/hebergement"},
+{"id":"w1384806493","genre":"dormir","sorte":"hotel","nom":"'OA'OA i Tupua'i","lat":-23.371627,"lng":-149.496408,"tel":"+689 87 77 10 12","site":"https://www.oaoaitupuai.com/"},
+{"id":"w288063662","genre":"utile","sorte":"aerodrome","nom":"Tubuai – Mataura Airport","lat":-23.364297,"lng":-149.522673,"altitude":5},
+{"id":"w734654260","genre":"manger","sorte":"restaurant","nom":"Restaurant Nani","lat":-23.342952,"lng":-149.469432},
+{"id":"w734662993","genre":"utile","sorte":"convenience","nom":"Magasin OPARU Tubuai","lat":-23.394006,"lng":-149.477301},
+{"id":"w736379549","genre":"utile","sorte":"convenience","nom":"L.S Tien Hing","lat":-23.346978,"lng":-149.488816},
+{"id":"w736381892","genre":"utile","sorte":"police","nom":"Gendarmerie nationale","lat":-23.348329,"lng":-149.486694,"tel":"+689 40 93 22 05","horaires":"Mo 09:00-12:00,14:00-17:00; Tu-Fr 07:00-12:00,14:00-17:00; Sa 08:00-12:00,14:00-17:00; Su 09:00-12:00,15:00-17:00; PH 09"},
+{"id":"w736383420","genre":"utile","sorte":"bank","nom":"Socredo","lat":-23.346588,"lng":-149.486008,"tel":"+689 40 95 04 86","horaires":"Mo-Fr 08:00-12:00,13:30-16:00","adresse":"Tubuai"},
+{"id":"w736387515","genre":"manger","sorte":"restaurant","nom":"Fish'n Eat","lat":-23.343397,"lng":-149.462324,"site":"https://www.mubu.travel/fishneat-tubuai","cuisine":"fish;fish_and_chips"},
+{"id":"w737450917","genre":"utile","sorte":"fuel","nom":"station mila","lat":-23.344098,"lng":-149.474028},
+{"id":"w737457265","genre":"dormir","sorte":"hotel","nom":"Pension Taitaa Tubuai","lat":-23.35287,"lng":-149.482939,"tel":"+689 87 22 22 32","site":"http://www.pension-taitaa.com/"},
+{"id":"w916670987","genre":"faire","sorte":"dive_centre","nom":"Tubai Diving","lat":-23.343199,"lng":-149.475091,"tel":"+689 87 275 251","site":"https://www.tubuaiplongee.pf/accueil","adresse":"Tubuai"}
+]

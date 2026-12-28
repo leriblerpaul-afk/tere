@@ -7,14 +7,18 @@ import { Couture } from '@/components/ui/Couture';
 import { Button } from '@/components/ui/Button';
 import { SubScreen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
+import type { Stage } from '@/data/tables';
 import { useData, useSyncState } from '@/data/DataProvider';
 import { ensureLocal } from '@/data/fileRemote';
 import { allFiles, type TripFile } from '@/data/files';
+import { ile } from '@/content/iles';
 import { useTrip } from '@/data/TripProvider';
+import { aUneCarte } from '@/domain/explorer';
 import { momentOf } from '@/domain/timeline';
 import { previsible } from '@/domain/meteo';
 import { dayOf, longDate, plural } from '@/lib/dates';
 import { localUri } from '@/lib/files';
+import { CARTE_POSSIBLE, cartesAbsentes, telechargerCarte } from '@/lib/carteDetail';
 import { appHorsLigne } from '@/lib/horsLigne';
 import { Storage } from '@/lib/kv';
 import { chargerMeteo } from '@/lib/meteo';
@@ -24,6 +28,7 @@ import { useColors } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/themes';
 
 const CLE = 'tere.pret';
+const ilesDuVoyage = (stages: Stage[]) => [...new Set(stages.map((s) => s.island))].filter(aUneCarte);
 const absents = (files: TripFile[]) => files.filter((f) => !localUri(f.id, f.mime));
 /** `_tour` force un nouveau contrôle après chaque téléchargement. */
 const manquants = (files: TripFile[], _tour: number) => absents(files);
@@ -33,6 +38,8 @@ interface Bilan {
   app: boolean;
   conseil: string | null;
   meteo: 'oui' | 'non' | 'trop-tot';
+  /** Îles du voyage dont la carte détaillée manque. */
+  cartes: string[];
 }
 
 /** Tout ramener sur ce téléphone avant de perdre le réseau, et dire clairement ce qui manque. */
@@ -73,18 +80,21 @@ export default function PretScreen() {
     const { today } = momentOf(trip, new Date());
     const iles = [...new Set(stages.filter((s) => previsible(s.arrive_on, s.depart_on, today)).map((s) => s.island))];
     const meteo = iles.length ? ((await Promise.all(iles.map((x) => chargerMeteo(x, true).then(Boolean, () => false)))).every(Boolean) ? 'oui' : 'non') : 'trop-tot';
+    const cartes = ilesDuVoyage(stages);
+    for (const x of await cartesAbsentes(cartes)) await telechargerCarte(x).catch(() => {});
+    const cartesManquantes = await cartesAbsentes(cartes);
     const app = await appHorsLigne();
     setTour((t) => t + 1);
     setAvance(null);
-    setBilan({ synchro, app: app.pret, conseil: app.conseil, meteo });
-    if (absents(liste).length === 0 && app.pret) {
+    setBilan({ synchro, app: app.pret, conseil: app.conseil, meteo, cartes: cartesManquantes });
+    if (absents(liste).length === 0 && app.pret && !cartesManquantes.length) {
       const at = new Date().toISOString();
       Storage.setItemSync(CLE, at);
       setDernier(at);
     }
   }
 
-  const pret = !!bilan && bilan.app && !photosAbsentes && !docsAbsents;
+  const pret = !!bilan && bilan.app && !bilan.cartes.length && !photosAbsentes && !docsAbsents;
   const compte = (total: number, absents: number, mot: string) => (total === 0 ? `Pas de ${mot} pour l’instant` : absents ? `${total - absents} sur ${total}, il en manque ${absents}` : `${plural(total, mot)}, sur ce téléphone`);
   const lignes: { titre: string; detail: string; ok: boolean | null }[] = [
     { titre: 'Voyage, budget et préparatifs', detail: `${plural(stages.length, 'étape')}, ${plural(items.length, 'élément')}`, ok: true },
@@ -94,6 +104,7 @@ export default function PretScreen() {
     ...(bilan
       ? [
           { titre: 'Ouverture sans réseau', detail: bilan.app ? 'L’app s’ouvre hors ligne' : 'Pas encore en réserve : recharge la page avec du réseau, puis recommence', ok: bilan.app },
+          ...(CARTE_POSSIBLE && stages.length ? [{ titre: 'Cartes détaillées de vos îles', detail: bilan.cartes.length ? `Il manque ${bilan.cartes.map((x) => ile(x).nom).join(', ')}` : 'Rues, sentiers et lieux, sur ce téléphone', ok: !bilan.cartes.length }] : []),
           { titre: 'Météo', detail: bilan.meteo === 'oui' ? 'Dernière prévision gardée' : bilan.meteo === 'non' ? 'Pas de réseau pour la relever' : 'Trop tôt : la prévision existe deux semaines avant', ok: bilan.meteo === 'oui' ? true : bilan.meteo === 'non' ? false : null },
         ]
       : []),

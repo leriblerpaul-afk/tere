@@ -10,3 +10,8 @@ export function openMaps(p: { lat: number | null; lng: number | null; label: str
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(at ?? p.label)}`;
   Linking.openURL(url).catch(() => {});
 }
+
+/** Page Google Maps d'un lieu public, avec ses avis et ses photos. On n'en garde rien : Google l'interdit. */
+export function openAvis(nom: string, ile: string) {
+  Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nom}, ${ile}, Polynésie française`)}`).catch(() => {});
+}

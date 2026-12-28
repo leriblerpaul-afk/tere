@@ -16,6 +16,7 @@ import { ile } from '@/content/iles';
 import { useData } from '@/data/DataProvider';
 import { moveStages, removeStage } from '@/data/tripActions';
 import { useTrip } from '@/data/TripProvider';
+import { aUneCarte } from '@/domain/explorer';
 import { checkTrip } from '@/domain/guards';
 import { ideasOf } from '@/domain/ideas';
 import { isBooked, lodgingOfNight } from '@/domain/items';
@@ -135,6 +136,8 @@ export default function EtapeScreen() {
           </View>
         </Section>
       ) : null}
+
+      {aUneCarte(stage.island) ? <Button title={`Explorer ${i.nom} sur la carte`} icon="map" kind="secondary" onPress={() => router.push({ pathname: '/explorer', params: { ile: stage.island } })} /> : null}
 
       <Section title="Photos de l’étape">
         <PhotoStrip kind="stage" id={stage.id} photos={photos} chercher={i.nom} />

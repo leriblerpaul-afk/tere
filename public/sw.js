@@ -2,6 +2,7 @@
  * - Au premier passage, tous les fichiers de l'app sont mis en réserve, même les écrans jamais ouverts.
  * - Pages : réseau d'abord (pour recevoir les mises à jour), réserve si hors ligne.
  * - Fichiers de l'app (noms avec empreinte) : réserve d'abord.
+ * - Cartes détaillées (/carte/) : réserve à part, gardée d'une version à l'autre.
  * - Supabase, photos et météo (autres domaines) : jamais interceptés.
  * VERSION et FICHIERS sont remplis à la construction par scripts/precache.mjs. */
 const VERSION = 'dev';
@@ -32,6 +33,8 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  // Cartes détaillées : l'app gère elle-même leur réserve (src/lib/carteDetail.web.ts).
+  if (url.pathname.startsWith('/carte/')) return;
 
   if (req.mode === 'navigate') {
     event.respondWith(

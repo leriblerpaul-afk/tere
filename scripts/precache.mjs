@@ -6,7 +6,7 @@ const dist = process.argv[2] ?? 'dist';
 const files = readdirSync(dist, { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile())
   .map((f) => `${f.parentPath}/${f.name}`.slice(dist.length))
-  .filter((f) => /^\/(_expo|assets)\//.test(f) && !/\.map$|sitemap|unmatched/.test(f))
+  .filter((f) => /^\/(_expo|assets|maplibre)\//.test(f) && !/\.map$|sitemap|unmatched|LICENSE/.test(f))
   .sort();
 const hash = createHash('sha256');
 for (const f of ['/index.html', '/sw.js', ...files]) hash.update(f).update(readFileSync(dist + f));
