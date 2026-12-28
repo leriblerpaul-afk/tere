@@ -1,0 +1,36 @@
+# Récupère les contours des îles (OpenStreetMap) et les ajoute au dépôt.
+# À relancer à la main si le script change ; l'app, elle, ne dépend d'aucun service en ligne.
+name: Contours OpenStreetMap
+
+on:
+  push:
+    paths:
+      - scripts/carte-osm.mjs
+      - .github/workflows/carte-osm.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carte-osm-${{ github.ref }}
+
+jobs:
+  contours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/carte-osm.mjs
+      - name: Ajouter les contours au dépôt
+        run: |
+          git add src/content/carte/contours.json
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898332+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Carte : contours OpenStreetMap des îles"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push
