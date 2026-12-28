@@ -59,6 +59,9 @@ async function appel(params: Record<string, string>): Promise<unknown> {
 /** Deux tailles demandées à l'API plutôt que fabriquées : Wikimedia refuse les largeurs hors de sa liste. */
 export const chercherPhotos = async (mots: string) => lireCommons(await appel({ generator: 'search', gsrsearch: `${mots} filetype:bitmap`, gsrnamespace: '6', gsrlimit: '24', iiurlwidth: '330' }));
 
+/** Photos prises à moins de 400 m d'un lieu public, les plus proches d'abord. */
+export const photosAutour = async (lat: number, lng: number) => lireCommons(await appel({ generator: 'geosearch', ggscoord: `${lat}|${lng}`, ggsradius: '400', ggsnamespace: '6', ggslimit: '24', iiurlwidth: '330' }));
+
 export async function grandeTaille(titre: string): Promise<{ url: string; width: number; height: number }> {
   const [p] = lireCommons(await appel({ titles: titre, iiurlwidth: '1280' }));
   if (!p) throw new Error('Cette photo n’est plus disponible.');

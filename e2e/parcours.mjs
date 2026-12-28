@@ -312,6 +312,7 @@ const parcours = {
     await capture(a, 'lot3-placer');
     await a.getByRole('button', { name: 'Placer le lundi 8 mai' }).click();
     await a.getByRole('button', { name: /^Activité : Pique-nique sur un motu, Choisi/ }).waitFor();
+    await jusqua(async () => (await sql(`select 1 from tere_items where title like 'Pique%' and starts_at is not null`)).length === 1, 'jour envoyé au serveur');
     const [i] = await sql(`select starts_at, status, url, notes from tere_items where title like 'Pique%'`);
     assert.deepEqual(i, { starts_at: '2028-05-08', status: 'choisi', url: 'https://exemple.test/motu', notes: 'En kayak depuis la plage, avec des fruits du bord de route.' });
     await jusqua(async () => (await p.getByRole('button', { name: /^Pique-nique/ }).count()) === 0, 'elle quitte les idées chez Bob');
@@ -661,6 +662,109 @@ const parcours = {
     await t.getByText('En mai, d’habitude').waitFor();
     await capture(t, 'lot7-normales');
     return [a, p, t];
+  },
+
+  async 'explorer une île'(b) {
+    const { u } = await semer();
+    let photo;
+    const commons = async (x) => {
+      await x.context().route('https://commons.wikimedia.org/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { query: { pages: Object.fromEntries([1, 2, 3, 4].map((k) => [k, { title: `File:Exemple_${k}.jpg`, index: k, imageinfo: [{ thumburl: `https://upload.wikimedia.org/exemple-${k}.jpg`, descriptionurl: 'https://commons.wikimedia.org/wiki/Exemple', mime: 'image/jpeg', thumbwidth: 640, thumbheight: 440, extmetadata: { Artist: { value: 'Autrice d’exemple' }, LicenseShortName: { value: 'CC BY-SA 4.0' } } }] }])) } } }));
+      await x.context().route('https://upload.wikimedia.org/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'image/jpeg', body: photo }));
+    };
+    photo = await imageFictive(b);
+    const a = await ouvrir(b, alice);
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
+    await commons(a);
+    await commons(p);
+    const prete = (x) => x.getByLabel('Chargement de la carte').waitFor({ state: 'detached' });
+
+    // Depuis la carte illustrée : l'île s'ouvre avec ses rues et ses lieux.
+    await a.getByRole('radio', { name: 'Carte' }).click();
+    await capture(a, 'lot9-carte');
+    await a.getByRole('button', { name: 'Explorer', exact: true }).click();
+    await a.getByRole('radio', { name: 'Moʻorea' }).click();
+    await prete(a);
+    await a.waitForTimeout(1200);
+    await capture(a, 'lot9-explorer');
+
+    await a.getByRole('radio', { name: 'Tahiti' }).click();
+    await prete(a);
+    await a.waitForTimeout(1500);
+    await capture(a, 'lot9-tahiti');
+    await a.getByRole('radio', { name: 'Moʻorea' }).click();
+    await prete(a);
+
+    // Chercher sans accent, ouvrir la fiche, garder une photo, choisir le jour.
+    await a.getByRole('button', { name: 'Chercher' }).click();
+    await a.getByRole('radio', { name: 'Manger' }).click();
+    await a.getByLabel('Chercher un lieu').fill('pizza');
+    await a.getByRole('button', { name: /pizza/i }).first().waitFor();
+    await capture(a, 'lot9-chercher');
+    await a.getByRole('button', { name: /pizza/i }).first().click();
+    await a.getByRole('checkbox', { name: /^Exemple 2/ }).click();
+    await a.waitForTimeout(900);
+    await capture(a, 'lot9-fiche');
+    const titre = await a.getByRole('heading').last().innerText();
+    await a.getByRole('button', { name: 'Choisir le jour' }).click();
+    await a.getByRole('button', { name: 'Placer le lundi 8 mai' }).first().click();
+    await jusqua(async () => (await sql(`select 1 from tere_items where title = $1 and type = 'repas' and starts_at = '2028-05-08' and stage_id = $2 and lat is not null and details->>'osm' is not null`, [titre, u(11)])).length === 1, 'restaurant placé dans l’étape');
+    await jusqua(async () => (await sql(`select 1 from tere_files where owner_kind = 'item' and credit is not null`)).length === 1, 'photo gardée avec son auteur');
+
+    // Chez Bob, de nuit : le lieu a son cœur sur la carte, et le toucher ouvre sa fiche.
+    await p.goto(`${APP}/etape/${u(11)}`);
+    await p.getByRole('button', { name: 'Explorer Moʻorea sur la carte' }).click();
+    await prete(p);
+    await p.waitForTimeout(1200);
+    await capture(p, 'lot9-explorer-nuit');
+
+    // Toucher une pastille sur la carte, puis un appui long pour un lieu qui manque.
+    await p.getByRole('button', { name: 'Chercher' }).click();
+    await p.getByLabel('Chercher un lieu').fill('aeroport');
+    await p.getByRole('button', { name: /Aéroport/ }).first().click();
+    await p.waitForTimeout(900);
+    const zone = await p.locator('.maplibregl-canvas').boundingBox();
+    const cible = { x: zone.x + zone.width / 2, y: zone.y + zone.height * 0.26 };
+    await p.getByRole('button', { name: 'Fermer' }).click();
+    await p.getByRole('button', { name: 'Avis et photos Google' }).waitFor({ state: 'detached' });
+    await p.touchscreen.tap(cible.x, cible.y);
+    await p.getByRole('button', { name: 'Avis et photos Google' }).waitFor();
+    await p.getByRole('button', { name: 'Fermer' }).click();
+    const doigt = await p.context().newCDPSession(p);
+    await doigt.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 90, y: zone.y + 330 }] });
+    await p.waitForTimeout(750);
+    await doigt.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await p.getByText('Ajouter ce lieu').waitFor();
+    await p.waitForTimeout(700);
+    await p.getByText('Ajouter ce lieu').waitFor();
+    await p.getByRole('button', { name: 'Garder l’idée' }).click();
+    await p.getByText('Donne-lui un nom.').waitFor();
+    await p.getByRole('textbox', { name: 'Nom' }).fill('Notre plage d’exemple');
+    await capture(p, 'lot9-ajouter-nuit');
+    await p.getByRole('button', { name: 'Garder l’idée' }).click();
+    await jusqua(async () => (await sql(`select 1 from tere_items where title = 'Notre plage d’exemple' and starts_at is null and status = 'idee' and lat between -17.62 and -17.45`)).length === 1, 'lieu posé à la main');
+
+    // Une carte déjà ouverte marche sans réseau ; une autre le dit, puis « Tout télécharger » la ramène.
+    await p.context().setOffline(true);
+    await p.getByRole('radio', { name: 'Fakarava' }).click();
+    await p.getByText('Carte pas encore sur ce téléphone').waitFor();
+    await p.getByRole('radio', { name: 'Moʻorea' }).click();
+    await prete(p);
+    await p.getByRole('button', { name: 'Zoomer', exact: true }).waitFor();
+    await p.context().setOffline(false);
+    await p.goto(`${APP}/pret`);
+    await p.getByRole('button', { name: 'Tout télécharger' }).click();
+    await p.getByText('Rues, sentiers et lieux, sur ce téléphone').waitFor();
+    await p.context().setOffline(true);
+    await p.goto(`${APP}/explorer?ile=fakarava`).catch(() => {});
+    await prete(p);
+    await p.waitForTimeout(1500);
+    await capture(p, 'lot9-atoll-nuit');
+    await p.getByRole('button', { name: 'Chercher' }).click();
+    await p.getByText(/^\d\d lieux/).waitFor();
+    await p.getByRole('button', { name: 'Carte' }).click();
+    assert.equal(await p.getByText('Carte pas encore sur ce téléphone').count(), 0);
+    await p.context().setOffline(false);
+    return [a, p];
   },
 
   async 'animations'(b) {

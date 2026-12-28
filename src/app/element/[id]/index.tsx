@@ -24,7 +24,7 @@ import { momentOf } from '@/domain/timeline';
 import { Alert } from '@/lib/alert';
 import { longDate, nightsLabel, shortDate, timeOf } from '@/lib/dates';
 import { eur, priceEurCents } from '@/lib/money';
-import { openMaps } from '@/lib/maps';
+import { openAvis, openMaps } from '@/lib/maps';
 import { durationLabel, durationMinutes, zoneLabel } from '@/lib/tz';
 import { useNow } from '@/lib/useNow';
 import { useColors } from '@/theme/ThemeProvider';
@@ -52,6 +52,7 @@ export default function ElementScreen() {
   const cents = priceEurCents(item, pricedNights(item, stages), trip.usd_rate_micro);
   const showTotal = cents !== null && cents > 0 && !(item.price_currency === 'EUR' && (item.price_basis ?? 'total') === 'total');
   const spent = expenses.filter((e) => e.item_id === item.id);
+  const avis = !!island && (item.type === 'hebergement' || item.type === 'repas' || item.type === 'activite');
   const alerts = checkTrip(trip, stages, items, today).filter((a) => a.itemId === item.id);
   const old = priceIsOld(item, today);
   const timed = timeOf(item.starts_at) && timeOf(item.ends_at);
@@ -140,8 +141,9 @@ export default function ElementScreen() {
         </Section>
       ) : null}
 
-      {item.place || item.lat !== null || item.phone || item.url ? <View style={{ gap: spacing.sm, flexDirection: 'row', flexWrap: 'wrap' }}>
+      {avis || item.place || item.lat !== null || item.phone || item.url ? <View style={{ gap: spacing.sm, flexDirection: 'row', flexWrap: 'wrap' }}>
         {item.place || (item.lat !== null && item.lng !== null) ? <Button title="Y aller" icon="pin" kind="secondary" small onPress={() => openMaps({ lat: item.lat, lng: item.lng, label: [item.place ?? item.title, island ? ile(island).nom : ''].filter(Boolean).join(', ') })} /> : null}
+        {avis ? <Button title="Avis et photos Google" icon="search" kind="secondary" small onPress={() => openAvis(item.title, ile(island).nom)} /> : null}
         {item.phone ? <Button title="Appeler" icon="phone" kind="secondary" small onPress={() => openUrl(`tel:${item.phone!.replace(/[^\d+]/g, '')}`)} /> : null}
         {item.url ? <Button title="Voir le site" icon="link" kind="secondary" small onPress={() => openUrl(item.url!)} /> : null}
       </View> : null}

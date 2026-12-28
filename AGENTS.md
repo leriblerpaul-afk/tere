@@ -21,7 +21,7 @@ Tere : app Expo (SDK 58) en français pour deux personnes, Android et web app iP
 - Couleurs via `useColors()`, textes via `<Text>`, cibles d'au moins 44 px, animations coupées si « Réduire les animations ».
 - Reanimated avec React Compiler : `valeur.set(…)` et `valeur.get()`, pas `.value`.
 - Un geste ou une animation : `useReducedMotion()` donne un simple fondu, et rien n'attend la fin (`Ouverture`, `Pose`, `Vague`).
-- Services extérieurs : Open-Meteo et Wikimedia Commons seulement, gratuits et sans clé. N'y envoie jamais une adresse, une date précise ou un prénom.
+- Services extérieurs : Open-Meteo et Wikimedia Commons seulement, gratuits et sans clé. N'y envoie jamais une adresse, une date précise ou un prénom. Seule exception : les coordonnées d'un lieu public ouvert dans « Explorer », vers Commons.
 - Versions web : fichiers `.web.ts(x)`. La web app est la vraie app iPhone, teste-la autant.
 
 ## Avant de dire « fait »

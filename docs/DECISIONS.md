@@ -47,6 +47,17 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 - **Un trajet sans transport saisi reste en pointillés légers** : l'app ne devine pas entre avion et bateau.
 - **La pirogue ne part que si le trajet a changé** depuis la dernière ouverture. La baleine saute environ une fois sur huit.
 
+## Explorer (carte détaillée)
+
+- **Pas de Google Maps** : le propriétaire a choisi une carte sans Google. Google interdit de garder ses avis et ses photos, et demande une facturation. Un bouton ouvre la page Google Maps du lieu, rien n'en est repris.
+- **Une île, un fichier** : `scripts/carte-detail.mjs` extrait chaque île des cartes Protomaps (rues, sentiers, bâtiments) et relève ses lieux dans OpenStreetMap. Le tout est versionné dans `public/carte/`, moins de 6 Mo par île. Pour rafraîchir : lancer « Carte détaillée » dans GitHub Actions.
+- **Hors ligne** : une île ouverte une fois reste sur le téléphone, dans une réserve séparée de celle du service worker, pour survivre aux mises à jour. « Prêt pour le départ » ramène toutes les îles du voyage.
+- **MapLibre est servi depuis `public/maplibre/`** (version de `package.json`, à recopier si elle change) et chargé à la première ouverture. Les noms sont dessinés avec nos polices : aucun serveur de polices.
+- **Photos** : Wikimedia Commons, à moins de 400 m du lieu, puis par nom. Seules les coordonnées d'un lieu public partent, quand on ouvre sa fiche.
+- **Horaires** : traduits d'OpenStreetMap et marqués « à vérifier ». Une notation inconnue est cachée.
+- **Pas de vue aérienne** : l'IGN ne sert pas la Polynésie dans son service libre (essayé en décembre 2026 sur huit lieux).
+- **Android natif** : pas de carte détaillée, l'écran renvoie vers la version web.
+
 ## Documents, météo, souvenirs, mots
 
 - **Une pièce d'identité n'est jamais envoyée par défaut.** L'app la reconnaît à son nom ou au classeur où on la range. Le choix reste modifiable avant l'enregistrement.

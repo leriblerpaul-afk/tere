@@ -18,6 +18,7 @@ import { ile } from '@/content/iles';
 import type { Item, Stage } from '@/data/tables';
 import { useTrip } from '@/data/TripProvider';
 import { boiteIle, borner, cadrer, courbe, formes, K_MAX, K_MIN, marques, projeter, REGIONS, touche, troncons, versEcran, vueDuVoyage, type Forme, type Vue } from '@/domain/carte';
+import { aUneCarte } from '@/domain/explorer';
 import { nightsLabel, daysBetween } from '@/lib/dates';
 import { tick } from '@/lib/haptics';
 import { Storage } from '@/lib/kv';
@@ -268,6 +269,7 @@ function Scene({ w, h, stages, items, mer }: { w: number; h: number; stages: Sta
         <IconButton icon="plus" label="Zoomer" bg={c.surface} style={bord} onPress={() => zoomer(2)} />
         <IconButton icon="minus" label="Dézoomer" bg={c.surface} style={bord} onPress={() => zoomer(0.5)} />
       </View>
+      <Button title="Explorer" icon="map" kind="accent" small style={{ position: 'absolute', left: spacing.md, bottom: 44, borderWidth: 2, borderColor: mer.trait }} onPress={() => router.push('/explorer')} />
       <Pressable accessibilityRole="link" accessibilityLabel="© les contributeurs d’OpenStreetMap" onPress={() => openUrl('https://www.openstreetmap.org/copyright')} style={{ position: 'absolute', left: spacing.md, bottom: 0, minHeight: 44, justifyContent: 'center' }}>
         <Text variant="caption" style={{ color: mer.encre, backgroundColor: mer.mer, borderRadius: radius.sm, paddingHorizontal: 4, fontSize: 13, lineHeight: 17 }}>
           © les contributeurs d’OpenStreetMap
@@ -304,6 +306,18 @@ function Scene({ w, h, stages, items, mer }: { w: number; h: number; stages: Sta
             />
           )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+            {aUneCarte(sel.ile.id) ? (
+              <Button
+                title="Explorer cette île"
+                icon="map"
+                kind={sel.etapes.length ? 'accent' : 'secondary'}
+                small
+                onPress={() => {
+                  setChoix(null);
+                  router.push({ pathname: '/explorer', params: { ile: sel.ile.id } });
+                }}
+              />
+            ) : null}
             <Button
               title="Voir de près"
               icon="search"
