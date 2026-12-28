@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { DepenseRow } from '@/components/budget/DepenseRow';
+import { Documents } from '@/components/documents/Documents';
 import { priceLabel, StatusTag, timeLabel } from '@/components/element/ItemRow';
 import { CoeurButton } from '@/components/idees/CoeurButton';
 import { Alertes } from '@/components/itineraire/Alertes';
@@ -146,8 +147,14 @@ export default function ElementScreen() {
       </View> : null}
 
       <Section title="Photos">
-        <PhotoStrip kind="item" id={item.id} photos={photos} />
+        <PhotoStrip kind="item" id={item.id} photos={photos} chercher={[item.type === 'activite' || !island ? item.title : '', island ? ile(island).nom : ''].filter(Boolean).join(' ')} />
       </Section>
+
+      {item.type === 'note' ? null : (
+        <Section title="Documents">
+          <Documents kind="item" id={item.id} />
+        </Section>
+      )}
 
       {facts.length ? (
         <View>

@@ -9,11 +9,14 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { itemIcon } from '@/components/element/ItemRow';
 import { Icon } from '@/components/Icon';
 import { Motif } from '@/components/Motif';
+import { Photo } from '@/components/Photo';
+import { PhotoViewer } from '@/components/PhotoStrip';
 import { Chips, openUrl } from '@/components/ui/Bits';
 import { Button, IconButton } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
 import { ile } from '@/content/iles';
 import type { Item, Stage } from '@/data/tables';
+import { useTrip } from '@/data/TripProvider';
 import { boiteIle, borner, cadrer, courbe, formes, K_MAX, K_MIN, marques, projeter, REGIONS, touche, troncons, versEcran, vueDuVoyage, type Forme, type Vue } from '@/domain/carte';
 import { nightsLabel, daysBetween } from '@/lib/dates';
 import { tick } from '@/lib/haptics';
@@ -289,6 +292,7 @@ function Scene({ w, h, stages, items, mer }: { w: number; h: number; stages: Sta
           {sel.etapes.map((s) => (
             <Button key={s.id} title={`Étape du ${s.arrive_on.slice(8).replace(/^0/, '')}, ${nightsLabel(daysBetween(s.arrive_on, s.depart_on))}`} kind="secondary" onPress={() => router.push({ pathname: '/etape/[id]', params: { id: s.id } })} />
           ))}
+          {sel.etapes.length ? <Vignettes etapes={sel.etapes} /> : null}
           {sel.etapes.length ? null : (
             <Button
               title="Ajouter au voyage"
@@ -314,6 +318,26 @@ function Scene({ w, h, stages, items, mer }: { w: number; h: number; stages: Sta
           </View>
         </View>
       ) : null}
+    </>
+  );
+}
+
+/** Vos photos prises sur cette île. */
+function Vignettes({ etapes }: { etapes: Stage[] }) {
+  const { files } = useTrip();
+  const [voir, setVoir] = useState<number | null>(null);
+  const photos = files.filter((f) => f.kind === 'photo' && etapes.some((s) => f.owner_id === s.id || (f.owner_kind === 'day' && f.owner_id >= s.arrive_on && f.owner_id <= s.depart_on)));
+  if (!photos.length) return null;
+  return (
+    <>
+      <View style={{ flexDirection: 'row', gap: spacing.xs }}>
+        {photos.slice(0, 4).map((p, n) => (
+          <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Photo ${n + 1} sur ${photos.length}, agrandir`} onPress={() => setVoir(n)} style={{ flex: 1, maxWidth: 120 }}>
+            <Photo file={p} style={{ height: 72, borderRadius: radius.md }} />
+          </Pressable>
+        ))}
+      </View>
+      <PhotoViewer photos={photos} index={voir} onIndex={setVoir} />
     </>
   );
 }

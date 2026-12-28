@@ -147,6 +147,9 @@ async function shareBlob(blob: Blob, name: string) {
 }
 
 export async function openFile(id: string, mime: string, name: string): Promise<void> {
+  // Ordinateur : le PDF s'ouvre dans un onglet. Téléphone : la feuille de partage sait l'afficher hors ligne.
+  const uri = localUri(id, mime);
+  if (uri && !window.matchMedia?.('(pointer: coarse)').matches && window.open(uri, '_blank')) return;
   const blob = await readLocal(id, mime).catch(() => null);
   if (!blob) throw new Error('Ce document n’est pas encore sur ce téléphone.');
   await shareBlob(blob, /\.\w{3,4}$/.test(name) ? name : `${name || 'document'}.${mime === 'application/pdf' ? 'pdf' : 'jpg'}`);

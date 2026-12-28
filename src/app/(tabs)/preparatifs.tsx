@@ -54,6 +54,7 @@ export default function PreparatifsScreen() {
         </>
       ) : (
         <>
+          {list === 'depart' ? <Button title="Prêt pour le départ ?" icon="download" onPress={() => router.push('/pret')} /> : null}
           <Lignes tasks={mine} today={today} />
           <Button title="Ajouter" icon="plus" kind="secondary" small style={{ alignSelf: 'flex-start' }} onPress={() => add()} />
         </>

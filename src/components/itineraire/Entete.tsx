@@ -4,6 +4,7 @@ import { Pressable } from 'react-native';
 import { itemIcon, timeLabel } from '@/components/element/ItemRow';
 import { Icon } from '@/components/Icon';
 import { SyncBadge } from '@/components/SyncBadge';
+import { MeteoDuJour } from '@/components/meteo/Meteo';
 import { MenuButton } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { ile } from '@/content/iles';
@@ -61,7 +62,7 @@ export function Entete({ now }: { now: Date }) {
   }
 
   if (m.moment === 'apres') {
-    const photos = files.filter((f) => f.kind === 'photo').length;
+    const photos = files.filter((f) => f.kind === 'photo' && !f.credit).length;
     const spent = expenses.filter((e) => e.kind === 'depense').length;
     const islands = new Set(stages.map((s) => s.island)).size;
     return (
@@ -110,6 +111,12 @@ export function Entete({ now }: { now: Date }) {
           {program.length === 0 ? <Text style={{ color: ink }}>Rien de prévu, la journée est à vous.</Text> : null}
           {bed ? <Ligne item={bed} ink={ink} text={`Ce soir : ${[bed.title, bed.place].filter(Boolean).join(', ')}`} /> : null}
           {next && !program.includes(next) ? <Ligne item={next} ink={ink} text={`Prochain trajet : ${detail(next, 'vers') || next.title}, ${shortDate(next.starts_at!)}${timeOf(next.starts_at) ? ` à ${hour(timeOf(next.starts_at))}` : ''}`} /> : null}
+          <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/jour/[day]', params: { day: m.today } })} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <Icon name="camera" color={ink} size={21} />
+            <Text variant="label" style={{ color: ink, flex: 1 }}>
+              Raconter la journée
+            </Text>
+          </Pressable>
         </>
       )}>
       {(ink) => (
@@ -124,6 +131,7 @@ export function Entete({ now }: { now: Date }) {
           <Text variant="caption" style={{ color: ink }}>
             {nowMin < sun.lever ? `Lever du soleil à ${hour(hhmm(sun.lever))}` : `Coucher du soleil à ${hour(hhmm(sun.coucher))}`}
           </Text>
+          <MeteoDuJour island={place.id} day={m.today} ink={ink} />
           <SyncBadge color={ink} />
         </>
       )}

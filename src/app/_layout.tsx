@@ -57,6 +57,12 @@ function RootStack() {
           <Stack.Screen name="tache/nouvelle" options={modal} />
           <Stack.Screen name="tache/[id]" options={modal} />
           <Stack.Screen name="infos" />
+          <Stack.Screen name="documents" />
+          <Stack.Screen name="pret" />
+          <Stack.Screen name="souvenirs" />
+          <Stack.Screen name="jour/[day]" />
+          <Stack.Screen name="mots" />
+          <Stack.Screen name="photo-libre" options={modal} />
           <Stack.Screen name="depenses" />
           <Stack.Screen name="depense/nouvelle" options={modal} />
           <Stack.Screen name="depense/[id]" options={modal} />

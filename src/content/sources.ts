@@ -45,6 +45,7 @@ export const SRC = {
   fakarava: s('Service du tourisme, Fakarava', 'https://www.service-public.pf/sdt/wp-content/uploads/sites/40/2026/01/Brief-Fakarava-FR-2025.pdf'),
   corail: s('Anses, filtres UV et coraux', 'https://www.anses.fr/fr/content/filtres-uv-metaux-pesticides-les-recifs-coralliens-au-defi-de-la-pollution-chimique'),
   urgences: s('Tahiti Tourisme et État, consignes de sécurité', 'https://tahititourisme.pf/app/uploads/tahiti/2025/02/Maquette-PIMS-Francais-1.pdf'),
+  climat: s('Climates to Travel, normales 1991-2020', 'https://climatestotravel.com/climate/french-polynesia'),
   ecole: s('Calendrier scolaire polynésien 2026-2029', 'https://vacances-scolaires.com/actualites/2026/03/21/calendrier-scolaire-triennal-2026-2029-devoile-en-polynesie-francaise-rentree-2027-fixee-au-23-aout/'),
 } satisfies Record<string, Source>;
 

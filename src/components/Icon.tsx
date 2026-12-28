@@ -51,7 +51,11 @@ export type IconName =
   | 'camera'
   | 'lock'
   | 'map'
-  | 'refresh';
+  | 'refresh'
+  | 'sun'
+  | 'cloud'
+  | 'rain'
+  | 'storm';
 
 interface IconProps {
   name: IconName;
@@ -208,6 +212,15 @@ export function Icon({ name, size = 24, color, strokeWidth = 2 }: IconProps) {
       {name === 'lock' && <Path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" {...p} />}
       {name === 'map' && <Path d="M3 6l6-2.5 6 2.5 6-2.500V18l-6 2.500L9 18l-6 2.500zM9 3.500V18M15 6v14.5" {...p} />}
       {name === 'refresh' && <Path d="M20 12a8 8 0 1 1-2.5-5.800M20 3v4.500h-4.5" {...p} />}
+      {name === 'sun' && (
+        <>
+          <Circle cx="12" cy="12" r="4.5" {...p} />
+          <Path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400" {...p} />
+        </>
+      )}
+      {(name === 'cloud' || name === 'rain' || name === 'storm') && <Path d={`M7 ${name === 'cloud' ? 19 : 15}h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.300-1A4.500 4.500 0 0 0 7 ${name === 'cloud' ? 19 : 15}z`} {...p} />}
+      {name === 'rain' && <Path d="M8 18l-1 3M12.500 18l-1 3M17 18l-1 3" {...p} />}
+      {name === 'storm' && <Path d="M13 14l-3 4h4l-3 4" {...p} />}
     </Svg>
   );
 }

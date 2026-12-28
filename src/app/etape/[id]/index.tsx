@@ -4,6 +4,8 @@ import { View } from 'react-native';
 import { itemIcon, ItemRow, priceLabel } from '@/components/element/ItemRow';
 import { Alertes } from '@/components/itineraire/Alertes';
 import { PhotoStrip, useFilesOf } from '@/components/PhotoStrip';
+import { MeteoEtape } from '@/components/meteo/Meteo';
+import { SouvenirsJour } from '@/components/souvenirs/Souvenirs';
 import { Tissu } from '@/components/Tissu';
 import { Row, Section, Stepper } from '@/components/ui/Bits';
 import { Button, IconButton } from '@/components/ui/Button';
@@ -32,7 +34,8 @@ export default function EtapeScreen() {
   const { store } = useData();
   const { trip, stages, items, likes } = useTrip();
   const photos = useFilesOf('stage', id);
-  const { today } = momentOf(trip, useNow());
+  const now = useNow();
+  const { today } = momentOf(trip, now);
   const stage = stages.find((s) => s.id === id);
   if (!stage)
     return (
@@ -84,6 +87,8 @@ export default function EtapeScreen() {
         </View>
       </View>
 
+      <MeteoEtape island={stage.island} from={stage.arrive_on} to={stage.depart_on} now={now} />
+
       <Alertes alerts={alerts.map((a) => ({ ...a, stageId: undefined }))} />
 
       {stage.notes ? <Text selectable>{stage.notes}</Text> : null}
@@ -105,6 +110,7 @@ export default function EtapeScreen() {
             ) : (
               <Text tone="muted">{last ? 'Jour du départ.' : 'Journée libre.'}</Text>
             )}
+            {day <= today ? <SouvenirsJour day={day} /> : null}
             {!last && !lodgingOfNight(items, day).length && k === 0 ? <Button title="Ajouter l’hébergement" icon="bed" kind="secondary" small style={{ alignSelf: 'flex-start' }} onPress={() => add(day, 'hebergement')} /> : null}
           </Section>
         );
@@ -131,7 +137,7 @@ export default function EtapeScreen() {
       ) : null}
 
       <Section title="Photos de l’étape">
-        <PhotoStrip kind="stage" id={stage.id} photos={photos} />
+        <PhotoStrip kind="stage" id={stage.id} photos={photos} chercher={i.nom} />
       </Section>
       <Button title="Retirer cette étape" icon="trash" kind="ghost" onPress={remove} />
     </SubScreen>
