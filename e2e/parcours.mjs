@@ -94,7 +94,7 @@ const parcours = {
     await a.close({ runBeforeUnload: true });
     const a2 = await a.context().newPage();
     a2.erreurs = [];
-    await a2.goto(process.env.APP ?? 'http://localhost:8099/reglages');
+    await a2.goto(`${APP}/reglages`);
     await a2.getByText(/Retour à la maison : jeudi 25 mai/).waitFor();
     assert.equal((await sql('select home_on from tere_trips'))[0].home_on, '2028-05-24', 'rien n’est parti sans réseau');
     await a2.context().setOffline(false);
@@ -317,13 +317,97 @@ const parcours = {
     await jusqua(async () => (await p.getByRole('button', { name: /^Pique-nique/ }).count()) === 0, 'elle quitte les idées chez Bob');
     return [a, p];
   },
+
+  async 'partager une dépense'(b) {
+    const { u } = await semer();
+    await sql(`update tere_trips set budget_cents = 600000, budget_by_category = '{"hebergement":100000,"repas":60000}' where id = $1`, [u(1)]);
+    const a = await ouvrir(b, alice);
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
+    for (const x of [a, p]) await x.getByRole('tab', { name: 'Budget' }).click();
+    await a.getByText('Vous êtes à l’équilibre').waitFor();
+
+    // Une dépense en francs, partagée moitié-moitié.
+    const ajouter = async (page, montant, titre, reste = async () => {}) => {
+      await page.getByRole('button', { name: 'Ajouter une dépense' }).click();
+      await page.getByLabel('Montant', { exact: true }).fill(montant);
+      await page.getByLabel('C’était quoi ?').fill(titre);
+      await reste();
+      await page.getByRole('button', { name: 'Enregistrer' }).click();
+      await page.getByRole('button', { name: 'Ajouter une dépense' }).waitFor();
+    };
+    await ajouter(a, '12 000', 'Dîner à la roulotte', async () => {
+      await a.getByText('Soit 100,56 €').waitFor();
+      await capture(a, 'lot4-depense');
+    });
+    await p.getByText('Bob doit 50,28 € à Alice').waitFor();
+    // Bob paie à son tour, en parts, avec un reçu.
+    const photo = await imageFictive(b);
+    await ajouter(p, '30', 'Courses du marché', async () => {
+      await p.getByRole('radio', { name: 'EUR' }).click();
+      await p.getByRole('radio', { name: 'Courses' }).click();
+      await p.getByRole('radio', { name: 'En parts' }).click();
+      await p.getByRole('button', { name: 'Parts de Alice : plus' }).click();
+      const [chooser] = await Promise.all([p.waitForEvent('filechooser'), p.getByRole('button', { name: 'Photo du reçu' }).click()]);
+      await chooser.setFiles({ name: 'recu.jpg', mimeType: 'image/jpeg', buffer: photo });
+      await p.getByLabel('Reçu').waitFor();
+      await capture(p, 'lot4-parts-nuit');
+    });
+    await a.getByText('Bob doit 30,28 € à Alice').waitFor();
+
+    // Un élément payé propose la dépense, sans compter deux fois.
+    await a.getByRole('tab', { name: 'Itinéraire' }).click();
+    await a.getByRole('button', { name: /^Moʻorea, / }).click();
+    await a.getByRole('button', { name: /^Hébergement : Pension/ }).first().click();
+    await a.getByRole('radio', { name: 'Payé' }).click();
+    await a.getByRole('button', { name: 'Noter la dépense' }).click();
+    assert.equal(await a.getByLabel('Montant', { exact: true }).inputValue(), '58000');
+    await a.getByRole('button', { name: 'Enregistrer' }).click();
+    await a.getByText('Dépenses liées').waitFor();
+    await a.getByRole('button', { name: 'Retour' }).last().click();
+    await a.getByRole('button', { name: 'Retour' }).last().click();
+    await a.getByRole('tab', { name: 'Budget' }).click();
+    await a.getByText('Bob doit 273,30 € à Alice').waitFor();
+    await capture(a, 'lot4-budget');
+    await p.getByText('Bob doit 273,30 € à Alice').waitFor();
+    await capture(p, 'lot4-budget-nuit');
+
+    // Le tableau exporté contient les trois dépenses et leurs parts.
+    await a.getByRole('button', { name: /^Voir les/ }).click();
+    await capture(a, 'lot4-depenses');
+    const [fichier] = await Promise.all([a.waitForEvent('download'), a.getByRole('button', { name: /^Exporter en tableau/ }).click()]);
+    const csv = readFileSync(await fichier.path(), 'utf8');
+    assert.equal(csv.trim().split('\r\n').length, 4);
+    assert.match(csv, /12000;XPF;100,56;Alice;50,28;50,28/);
+    await a.getByRole('button', { name: 'Retour' }).last().click();
+
+    // Convertisseur en un geste, puis remboursement : retour à l'équilibre des deux côtés.
+    await a.getByRole('button', { name: 'Convertir des francs pacifiques' }).click();
+    await a.getByLabel('Montant', { exact: true }).fill('4500');
+    await a.getByText('37,71 €').waitFor();
+    await capture(a, 'lot4-convertir');
+    await a.getByRole('button', { name: /^(Fermer|Retour)$/ }).last().click();
+    await p.getByRole('button', { name: 'C’est remboursé' }).click();
+    await capture(p, 'lot4-remboursement-nuit');
+    await p.getByRole('button', { name: 'Enregistrer' }).click();
+    for (const x of [a, p]) await x.getByText('Vous êtes à l’équilibre').waitFor();
+
+    await a.getByRole('button', { name: 'Modifier le budget visé' }).click();
+    await capture(a, 'lot4-budget-vise');
+    await a.getByRole('button', { name: 'Enregistrer' }).click();
+    const [t] = await sql('select budget_cents::int, budget_by_category from tere_trips');
+    assert.deepEqual(t, { budget_cents: 600000, budget_by_category: { hebergement: 100000, repas: 60000 } });
+    return [a, p];
+  },
 };
 
 const filtre = process.argv[2]?.toLowerCase();
 await demarrer();
 const browser = await chromium.launch();
 let echecs = 0;
-for (const [nom, jouer] of Object.entries(parcours)) {
+// « FILE=1/3 » joue un parcours sur trois : voir e2e/tout.sh.
+const [rang, total] = (process.env.FILE ?? '0/1').split('/').map(Number);
+for (const [n, [nom, jouer]] of Object.entries(parcours).entries()) {
+  if (n % total !== rang) continue;
   if (filtre && !nom.includes(filtre)) continue;
   await vider();
   const debut = Date.now();
@@ -334,7 +418,7 @@ for (const [nom, jouer] of Object.entries(parcours)) {
   } catch (e) {
     echecs++;
     console.log(`✗ ${nom} : ${e.message}`);
-    for (const c of browser.contexts()) for (const p of c.pages()) await p.screenshot({ path: `/tmp/echec-${nom.replaceAll(' ', '-')}-${c.pages().indexOf(p)}.png` }).catch(() => {});
+    for (const [n, c] of browser.contexts().entries()) for (const p of c.pages()) await p.screenshot({ path: `/tmp/echec-${nom.replaceAll(' ', '-')}-${n}.png` }).catch(() => {});
   }
   for (const c of browser.contexts()) await c.close();
 }

@@ -21,6 +21,7 @@ export const FORMATS = { petit: { width: 360, height: 800 }, iphone: { width: 39
 /** Ouvre l'app comme une personne déjà connectée, sur un écran donné. */
 export async function ouvrir(browser, personne, { format = 'iphone', theme = 'light', animations = false, scale = 2, heure } = {}) {
   const ctx = await browser.newContext({ viewport: FORMATS[format], colorScheme: theme, deviceScaleFactor: scale, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris', reducedMotion: animations ? 'no-preference' : 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+  ctx.setDefaultTimeout(12000);
   await ctx.addInitScript((s) => {
     if (!localStorage.getItem('sb-localhost-auth-token')) localStorage.setItem('sb-localhost-auth-token', s);
   }, JSON.stringify(session(personne.id, personne.prenom)));

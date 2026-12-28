@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import { DepenseRow } from '@/components/budget/DepenseRow';
 import { priceLabel, StatusTag, timeLabel } from '@/components/element/ItemRow';
 import { CoeurButton } from '@/components/idees/CoeurButton';
 import { Alertes } from '@/components/itineraire/Alertes';
@@ -13,6 +14,7 @@ import { goBack, SubScreen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { ile } from '@/content/iles';
 import { useData } from '@/data/DataProvider';
+import type { ItemStatus } from '@/data/tables';
 import { useTrip } from '@/data/TripProvider';
 import { checkTrip } from '@/domain/guards';
 import { PRIX_ANCIEN, priceIsOld, toCheck } from '@/domain/ideas';
@@ -32,7 +34,7 @@ export default function ElementScreen() {
   const c = useColors();
   const now = useNow();
   const { store } = useData();
-  const { trip, stages, items, likes } = useTrip();
+  const { trip, stages, items, likes, expenses } = useTrip();
   const item = items.find((i) => i.id === id);
   const photos = useFilesOf('item', id);
   if (!item)
@@ -48,6 +50,7 @@ export default function ElementScreen() {
   const nights = itemNights(item);
   const cents = priceEurCents(item, pricedNights(item, stages), trip.usd_rate_micro);
   const showTotal = cents !== null && cents > 0 && !(item.price_currency === 'EUR' && (item.price_basis ?? 'total') === 'total');
+  const spent = expenses.filter((e) => e.item_id === item.id);
   const alerts = checkTrip(trip, stages, items, today).filter((a) => a.itemId === item.id);
   const old = priceIsOld(item, today);
   const timed = timeOf(item.starts_at) && timeOf(item.ends_at);
@@ -58,6 +61,16 @@ export default function ElementScreen() {
     ...(item.cancel_before ? [['Annulation gratuite jusqu’au', longDate(item.cancel_before)] as [string, string]] : []),
     ...(item.booking_ref ? [['Référence', item.booking_ref] as [string, string]] : []),
   ];
+
+  async function setStatus(status: ItemStatus) {
+    await store.save('tere_items', [{ id: item!.id, status }]);
+    // Payé sans dépense : on propose de la noter. Le budget compte alors la dépense, pas le prix en plus.
+    if (status === 'paye' && item!.price_minor && !expenses.some((e) => e.item_id === item!.id))
+      Alert.alert('Noter la dépense ?', 'Elle entrera dans vos comptes et dans l’équilibre. Le prix ne sera pas compté deux fois.', [
+        { text: 'Plus tard', style: 'cancel' },
+        { text: 'Noter la dépense', onPress: () => router.push({ pathname: '/depense/nouvelle', params: { element: item!.id } }) },
+      ]);
+  }
 
   const remove = () =>
     Alert.alert(`Supprimer « ${item.title} » ?`, 'Il disparaîtra de vos deux téléphones.', [
@@ -111,7 +124,7 @@ export default function ElementScreen() {
 
       {item.type === 'note' || !item.starts_at ? null : (
         <Section title="Où en est-on ?">
-          <Chips label="Statut" wrap value={item.status} onChange={(s) => s && s !== item.status && store.save('tere_items', [{ id: item.id, status: s }])} options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
+          <Chips label="Statut" wrap value={item.status} onChange={(s) => s && s !== item.status && setStatus(s)} options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
         </Section>
       )}
 
@@ -142,6 +155,16 @@ export default function ElementScreen() {
             <Row key={k} title={k} subtitle={v} last={i === facts.length - 1} />
           ))}
         </View>
+      ) : null}
+
+      {spent.length ? (
+        <Section title="Dépenses liées">
+          <View>
+            {spent.map((e, n) => (
+              <DepenseRow key={e.id} e={e} last={n === spent.length - 1} />
+            ))}
+          </View>
+        </Section>
       ) : null}
 
       {item.loved?.length ? <Points title="Ce que les voyageurs aiment" list={item.loved} color={c.leaf} /> : null}

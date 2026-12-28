@@ -245,7 +245,10 @@ const web = http.createServer((req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   let file = join(DIST, path);
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(DIST, 'index.html');
-  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' }).end(readFileSync(file));
+  let corps = readFileSync(file);
+  // L'adresse de l'API est écrite dans le build : chaque file de parcours a la sienne.
+  if (API !== 54321 && file.endsWith('.js')) corps = corps.toString('utf8').replaceAll('localhost:54321', `localhost:${API}`);
+  res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream', 'cache-control': 'no-cache' }).end(corps);
 });
 
 export async function demarrer() {

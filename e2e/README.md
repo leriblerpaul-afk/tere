@@ -6,7 +6,7 @@ avec le schéma de Tandem, `tere.sql` et les vraies règles d'accès. Alice et B
 ```bash
 export PGHOST=localhost PGUSER=postgres PGPASSWORD=postgres   # Postgres 16
 bash e2e/preparer.sh ../kea/supabase/schema.sql               # base + construction de la web app
-node e2e/parcours.mjs                                         # tous les parcours
+bash e2e/tout.sh                                              # tous les parcours, sur trois files (environ 30 s)
 node e2e/parcours.mjs etape                                   # seulement ceux dont le nom contient « etape »
 ```
 

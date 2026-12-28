@@ -54,6 +54,11 @@ function RootStack() {
           <Stack.Screen name="etape/[id]/index" />
           <Stack.Screen name="etape/[id]/modifier" options={modal} />
           <Stack.Screen name="element/[id]/placer" options={modal} />
+          <Stack.Screen name="depenses" />
+          <Stack.Screen name="depense/nouvelle" options={modal} />
+          <Stack.Screen name="depense/[id]" options={modal} />
+          <Stack.Screen name="convertisseur" options={modal} />
+          <Stack.Screen name="budget-vise" options={modal} />
           <Stack.Screen name="importer" options={modal} />
           <Stack.Screen name="element/nouveau" options={modal} />
           <Stack.Screen name="element/[id]/index" />

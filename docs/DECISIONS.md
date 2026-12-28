@@ -27,6 +27,9 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 
 - **Entiers partout** : centimes d'euro et de dollar, francs pacifiques entiers. Parité fixe 1 000 XPF = 8,38 €.
 - **Aucun taux USD par défaut** : il varie, donc il se saisit. Tere ne l'invente pas.
+- **Le taux du jour de la saisie reste dans la dépense.** Changer le taux plus tard ne réécrit pas les comptes passés.
+- **Prévu, engagé et payé s'emboîtent** : le prévu contient l'engagé, qui contient le payé. Une dépense liée à un élément remplace son prix, elle ne s'ajoute pas.
+- **Un remboursement est une ligne de l'historique**, modifiable et supprimable. L'équilibre se recalcule toujours depuis toutes les lignes, rien n'est « soldé » en cachette.
 
 ## Apparence
 

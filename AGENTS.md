@@ -27,7 +27,7 @@ Tere : app Expo (SDK 58) en français pour deux personnes, Android et web app iP
 ```bash
 npm run typecheck && npm run lint && npm test
 bash supabase/tests/run.sh ../kea/supabase/schema.sql
-bash e2e/preparer.sh ../kea/supabase/schema.sql && node e2e/parcours.mjs
+bash e2e/preparer.sh ../kea/supabase/schema.sql && bash e2e/tout.sh
 ```
 
 Puis regarde les captures une par une, en clair et en sombre.
