@@ -52,7 +52,12 @@ export default function ItineraireScreen() {
               title="Par où commence-t-on ?"
               message={`Vous arrivez le ${longDate(trip.start_on)}. Choisis une première île et un nombre de nuits, les dates se calculent toutes seules.`}
               motif="uru"
-              action={<Button title="Ajouter une étape" icon="plus" onPress={() => router.push('/etape/nouvelle')} />}
+              action={
+                <>
+                  <Button title="Ajouter une étape" icon="plus" onPress={() => router.push('/etape/nouvelle')} />
+                  <Button title="Importer depuis Claude" icon="download" kind="secondary" onPress={() => router.push('/importer')} />
+                </>
+              }
             />
           ) : null}
           {stages.length || items.some((i) => i.starts_at) ? (

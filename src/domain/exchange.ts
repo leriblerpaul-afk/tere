@@ -1,6 +1,6 @@
 import { estConnue, ile, ileId } from '@/content/iles';
 import type { Currency, Item, ItemStatus, ItemType, Stage, Task, Theme, Trip } from '@/data/tables';
-import { isLocal } from '@/lib/dates';
+import { hour, isLocal, rangeLabel, shortDate, timeOf } from '@/lib/dates';
 import { majorToMinor, minorToMajor } from '@/lib/money';
 import { isKnownZone, TAHITI } from '@/lib/tz';
 import { uuid5 } from '@/lib/uuid5';
@@ -254,7 +254,7 @@ export function previewImport(text: string, existing: Existing, ctx: Context): P
     const prev = existing.stages.find((s) => s.id === id);
     stageByRef.set(ref, id);
     const name = estConnue(island) ? ile(island).nom : rawIsland;
-    push('tere_stages', id, ref, name, `${arrive} → ${depart}`, { ...fields, island, name, arrive_on: arrive, depart_on: depart }, {}, prev);
+    push('tere_stages', id, ref, name, rangeLabel(arrive, depart), { ...fields, island, name, arrive_on: arrive, depart_on: depart }, {}, prev);
   });
 
   // ---------- éléments ----------
@@ -326,7 +326,7 @@ export function previewImport(text: string, existing: Existing, ctx: Context): P
     const id = existing.items.find((x) => x.ref === ref || x.id === ref)?.id ?? itemIdFor(ctx.tripId, ref);
     const prev = existing.items.find((x) => x.id === id);
     const status = (f.status as ItemStatus | undefined) ?? 'idee';
-    const sub = [TYPE_LABEL[type], f.starts_at ? String(f.starts_at).replace('T', ' ') : 'dans Idées', STATUS_LABEL[status]].join(', ');
+    const sub = [TYPE_LABEL[type], f.starts_at ? [shortDate(String(f.starts_at)), hour(timeOf(String(f.starts_at)))].filter(Boolean).join(' à ') : 'dans Idées', status === 'idee' ? null : STATUS_LABEL[status].toLowerCase()].filter(Boolean).join(', ');
     push('tere_items', id, ref, title, sub, f, { status: 'idee', tz: TAHITI }, prev);
   });
 

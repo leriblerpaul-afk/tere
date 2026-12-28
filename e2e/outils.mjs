@@ -60,7 +60,9 @@ export async function capture(page, nom, { controle = true } = {}) {
       if (!el.textContent?.trim() || el.children.length) continue;
       const r = visible(el);
       if (!r) continue;
-      if (r.right > vw + 1 && !el.closest('[data-defile]')) out.push(`texte hors écran : ${el.textContent.slice(0, 40)}`);
+      let defile = el.parentElement;
+      while (defile && !/auto|scroll/.test(getComputedStyle(defile).overflowX)) defile = defile.parentElement;
+      if (r.right > vw + 1 && !(defile && defile.scrollWidth > defile.clientWidth)) out.push(`texte hors écran : ${el.textContent.slice(0, 40)}`);
       const s = getComputedStyle(el);
       if (s.overflow === 'hidden' && el.scrollWidth > el.clientWidth + 1 && s.textOverflow !== 'ellipsis') out.push(`texte coupé : ${el.textContent.slice(0, 40)}`);
     }

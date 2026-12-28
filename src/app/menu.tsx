@@ -1,6 +1,7 @@
 import { router, type Href } from 'expo-router';
 import { View } from 'react-native';
 
+import { CopierPourClaude } from '@/components/ExportClaude';
 import type { IconName } from '@/components/Icon';
 import { Row } from '@/components/ui/Bits';
 import { SubScreen } from '@/components/ui/Screen';
@@ -13,6 +14,8 @@ export default function MenuScreen() {
   return (
     <SubScreen title="Tere" modal>
       <View>
+        <Row icon="download" title="Importer depuis Claude" subtitle="Coller un voyage, des idées ou des tâches" onPress={() => router.replace('/importer')} />
+        <CopierPourClaude />
         {ENTRIES.map((e, i) => (
           <Row key={e.href} icon={e.icon} title={e.title} subtitle={e.subtitle} last={i === ENTRIES.length - 1} onPress={() => router.replace(e.href as Href)} />
         ))}

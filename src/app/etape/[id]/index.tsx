@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
-import { ItemRow } from '@/components/element/ItemRow';
+import { itemIcon, ItemRow, priceLabel } from '@/components/element/ItemRow';
 import { Alertes } from '@/components/itineraire/Alertes';
 import { PhotoStrip, useFilesOf } from '@/components/PhotoStrip';
 import { Tissu } from '@/components/Tissu';
-import { Section, Stepper } from '@/components/ui/Bits';
+import { Row, Section, Stepper } from '@/components/ui/Bits';
 import { Button, IconButton } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { goBack, SubScreen } from '@/components/ui/Screen';
@@ -15,6 +15,7 @@ import { useData } from '@/data/DataProvider';
 import { moveStages, removeStage } from '@/data/tripActions';
 import { useTrip } from '@/data/TripProvider';
 import { checkTrip } from '@/domain/guards';
+import { ideasOf } from '@/domain/ideas';
 import { isBooked, lodgingOfNight } from '@/domain/items';
 import { lockedStageIds, nightsOf, resize } from '@/domain/stages';
 import { momentOf, stageDays } from '@/domain/timeline';
@@ -29,7 +30,7 @@ import { spacing } from '@/theme/themes';
 export default function EtapeScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { store } = useData();
-  const { trip, stages, items } = useTrip();
+  const { trip, stages, items, likes } = useTrip();
   const photos = useFilesOf('stage', id);
   const { today } = momentOf(trip, useNow());
   const stage = stages.find((s) => s.id === id);
@@ -40,6 +41,7 @@ export default function EtapeScreen() {
       </SubScreen>
     );
   const i = ile(stage.island);
+  const ideas = ideasOf(items, likes, stages, trip).filter((x) => x.island === stage.island);
   const { days, outside } = stageDays(stage, stages, items);
   const alerts = checkTrip(trip, stages, items, today).filter((a) => a.stageId === stage.id || (a.day && a.day >= stage.arrive_on && a.day < stage.depart_on));
   const sun = sunTimes(stage.arrive_on, i, offsetAt(i.tz, toUtcMinutes(stage.arrive_on, i.tz)));
@@ -113,6 +115,16 @@ export default function EtapeScreen() {
           <View>
             {outside.map((x, n) => (
               <ItemRow key={x.id} item={x} last={n === outside.length - 1} day={shortDate(x.starts_at!)} />
+            ))}
+          </View>
+        </Section>
+      ) : null}
+
+      {ideas.length ? (
+        <Section title={`Vos idées à ${i.nom}`}>
+          <View>
+            {ideas.map((x, n) => (
+              <Row key={x.item.id} icon={itemIcon(x.item)} title={x.item.title} subtitle={[x.hearts.length === 2 ? 'Double coup de cœur' : null, priceLabel(x.item)].filter(Boolean).join(', ') || null} last={n === ideas.length - 1} onPress={() => router.push({ pathname: '/element/[id]/placer', params: { id: x.item.id } })} />
             ))}
           </View>
         </Section>

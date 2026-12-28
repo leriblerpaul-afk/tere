@@ -53,6 +53,8 @@ function RootStack() {
           <Stack.Screen name="etape/ordre" options={{ ...modal, gestureEnabled: false }} />
           <Stack.Screen name="etape/[id]/index" />
           <Stack.Screen name="etape/[id]/modifier" options={modal} />
+          <Stack.Screen name="element/[id]/placer" options={modal} />
+          <Stack.Screen name="importer" options={modal} />
           <Stack.Screen name="element/nouveau" options={modal} />
           <Stack.Screen name="element/[id]/index" />
           <Stack.Screen name="element/[id]/modifier" options={modal} />

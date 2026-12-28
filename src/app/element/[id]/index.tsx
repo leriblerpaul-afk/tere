@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
 import { priceLabel, StatusTag, timeLabel } from '@/components/element/ItemRow';
+import { CoeurButton } from '@/components/idees/CoeurButton';
 import { Alertes } from '@/components/itineraire/Alertes';
 import { PhotoStrip, useFilesOf } from '@/components/PhotoStrip';
 import { Tissu } from '@/components/Tissu';
@@ -14,10 +15,11 @@ import { ile } from '@/content/iles';
 import { useData } from '@/data/DataProvider';
 import { useTrip } from '@/data/TripProvider';
 import { checkTrip } from '@/domain/guards';
+import { PRIX_ANCIEN, priceIsOld, toCheck } from '@/domain/ideas';
 import { detail, islandOf, itemNights, pricedNights, STATUS_LABEL, STATUSES, TYPE_FIELDS, TYPE_LABEL } from '@/domain/items';
 import { momentOf } from '@/domain/timeline';
 import { Alert } from '@/lib/alert';
-import { daysBetween, longDate, nightsLabel, shortDate, timeOf } from '@/lib/dates';
+import { longDate, nightsLabel, shortDate, timeOf } from '@/lib/dates';
 import { eur, priceEurCents } from '@/lib/money';
 import { openMaps } from '@/lib/maps';
 import { durationLabel, durationMinutes, zoneLabel } from '@/lib/tz';
@@ -25,14 +27,12 @@ import { useNow } from '@/lib/useNow';
 import { useColors } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/themes';
 
-const PRIX_ANCIEN = 90;
-
 export default function ElementScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const c = useColors();
   const now = useNow();
   const { store } = useData();
-  const { trip, stages, items } = useTrip();
+  const { trip, stages, items, likes } = useTrip();
   const item = items.find((i) => i.id === id);
   const photos = useFilesOf('item', id);
   if (!item)
@@ -49,7 +49,7 @@ export default function ElementScreen() {
   const cents = priceEurCents(item, pricedNights(item, stages), trip.usd_rate_micro);
   const showTotal = cents !== null && cents > 0 && !(item.price_currency === 'EUR' && (item.price_basis ?? 'total') === 'total');
   const alerts = checkTrip(trip, stages, items, today).filter((a) => a.itemId === item.id);
-  const old = item.checked_on && item.price_minor !== null ? daysBetween(item.checked_on, today) > PRIX_ANCIEN : false;
+  const old = priceIsOld(item, today);
   const timed = timeOf(item.starts_at) && timeOf(item.ends_at);
   const facts: [string, string][] = [
     ...(detail(item, 'de') || detail(item, 'vers') ? [['Trajet', [detail(item, 'de'), detail(item, 'vers')].filter(Boolean).join(' vers ')] as [string, string]] : []),
@@ -78,10 +78,11 @@ export default function ElementScreen() {
         <Text variant="title" accessibilityRole="header" style={{ fontSize: 29, lineHeight: 33 }}>
           {item.title}
         </Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm }}>
           <StatusTag status={item.status} />
           {island && photos.length ? <Tag text={ile(island).nom} /> : null}
-          {!item.sources?.length && item.ref ? <Tag text="À vérifier" bg={c.sun} fg={c.onSun} /> : null}
+          {toCheck(item) ? <Tag text="À vérifier" bg={c.sun} fg={c.onSun} /> : null}
+          {!item.starts_at ? <View style={{ marginLeft: 'auto' }}><CoeurButton itemId={item.id} hearts={likes.filter((l) => l.item_id === item.id).map((l) => l.user_id)} title={item.title} /></View> : null}
         </View>
         {item.starts_at ? (
           <View>
@@ -106,7 +107,9 @@ export default function ElementScreen() {
 
       <Alertes alerts={alerts.map((a) => ({ ...a, itemId: undefined }))} open />
 
-      {item.type === 'note' ? null : (
+      {item.starts_at ? null : <Button title="Mettre dans l’itinéraire" icon="calendar" onPress={() => router.push({ pathname: '/element/[id]/placer', params: { id: item.id } })} />}
+
+      {item.type === 'note' || !item.starts_at ? null : (
         <Section title="Où en est-on ?">
           <Chips label="Statut" wrap value={item.status} onChange={(s) => s && s !== item.status && store.save('tere_items', [{ id: item.id, status: s }])} options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
         </Section>

@@ -40,7 +40,7 @@ export function Entete({ now }: { now: Date }) {
               {m.days === 1 ? 'C’est demain !' : `Dans ${m.days} jours`}
             </Text>
             <Text style={{ color: ink }}>{rangeLabel(trip.leave_on ?? trip.start_on, trip.home_on ?? trip.end_on)}</Text>
-            <SyncBadge />
+            <SyncBadge color={ink} />
           </>
         )}
       </Bandeau>
@@ -66,7 +66,7 @@ export function Entete({ now }: { now: Date }) {
               Quel voyage !
             </Text>
             <Text style={{ color: ink }}>{rangeLabel(trip.start_on, trip.end_on)}</Text>
-            <SyncBadge />
+            <SyncBadge color={ink} />
           </>
         )}
       </Bandeau>
@@ -111,7 +111,7 @@ export function Entete({ now }: { now: Date }) {
           <Text variant="caption" style={{ color: ink }}>
             {nowMin < sun.lever ? `Lever du soleil à ${hour(hhmm(sun.lever))}` : `Coucher du soleil à ${hour(hhmm(sun.coucher))}`}
           </Text>
-          <SyncBadge />
+          <SyncBadge color={ink} />
         </>
       )}
     </Bandeau>

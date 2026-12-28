@@ -1,7 +1,8 @@
 /** Parcours complets dans un vrai navigateur. Voir e2e/README.md. */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
-import { capture, choisirDate, chromium, ouvrir } from './outils.mjs';
+import { APP, capture, choisirDate, chromium, ouvrir } from './outils.mjs';
 import { arreter, demarrer, PERSONNES, sql, vider } from './serveur.mjs';
 
 const { alice, bob } = PERSONNES;
@@ -31,6 +32,15 @@ async function ajouterEtape(page, ile, ecart, image) {
   if (image) await capture(page, image);
   await page.getByRole('button', { name: 'Ajouter l’étape' }).click();
   await page.getByRole('button', { name: new RegExp(`^${ile}, `) }).waitFor();
+}
+
+/** Une fausse photo de lagon, dessinée sur place : aucune image réelle dans les tests. */
+async function imageFictive(b) {
+  const page = await b.newPage({ viewport: { width: 1600, height: 1100 } });
+  await page.setContent(`<body style="margin:0;height:100vh;background:linear-gradient(#8fd3e8 0 42%,#0b7f96 42% 47%,#2bb3b8 47% 66%,#8fe0d0 66% 78%,#f4e3bd 78%)"><svg viewBox="0 0 1600 1100"><path d="M-20 470 260 250 420 330 610 170 860 400 1050 470Z" fill="#2c6b45"/><ellipse cx="1240" cy="520" rx="240" ry="34" fill="#f4e3bd"/><path d="M1040 510q200-120 400 0Z" fill="#3a8a4d"/><path d="M620 760q120 60 300 0l-40 44h-220Z" fill="#c92a36"/></svg>`);
+  const buffer = await page.screenshot({ type: 'jpeg', quality: 92 });
+  await page.close();
+  return buffer;
 }
 
 /** Voyage fictif déjà rempli, écrit comme le ferait l'app. */
@@ -192,6 +202,120 @@ const parcours = {
     const fin = await ouvrir(b, bob, { heure: '2028-06-01T10:00:00Z' });
     await fin.getByText('Quel voyage !').waitFor();
     return [...pages, fin];
+  },
+
+  async 'importer un voyage'(b) {
+    const a = await ouvrir(b, alice);
+    await creerVoyage(a);
+    const exemple = readFileSync('src/domain/exemple-import.json', 'utf8');
+    const reponse = 'Voici votre voyage :\n```json\n' + exemple.replace('"notes": "Exemple fictif"', '"notes": "Exemple fictif", "humeur": "ravie"') + '\n```\nBon voyage !';
+    await a.getByRole('button', { name: 'Importer depuis Claude' }).click();
+    await a.evaluate((t) => navigator.clipboard.writeText(t), reponse);
+    await a.getByRole('button', { name: 'Coller', exact: true }).click();
+    await a.getByText('7 nouveautés').waitFor();
+    await a.getByText(/humeur/).waitFor(); // champ inconnu : un avertissement, pas un blocage
+    await capture(a, 'lot3-apercu');
+    await a.getByRole('button', { name: 'Enregistrer 7 lignes' }).click();
+    await a.getByText('7 lignes enregistrées').waitFor();
+    await a.getByRole('button', { name: 'Voir l’itinéraire' }).click();
+    await a.getByRole('button', { name: /^Moʻorea, 4 au 8 mai/ }).waitFor();
+    await capture(a, 'lot3-itineraire-importe');
+
+    // Bob importe la même chose de son côté : aucun doublon.
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
+    await p.getByRole('button', { name: /^Moʻorea, 4 au 8 mai/ }).waitFor();
+    await p.goto(`${APP}/importer`);
+    await p.getByLabel('Ou colle le texte ici').fill(exemple);
+    await p.getByRole('button', { name: 'Voir l’aperçu' }).click();
+    await p.getByText('7 sans changement', { exact: true }).waitFor();
+    // Une ligne changée à la main est décochée à l'import suivant.
+    await sql(`update tere_items set title = 'Notre pension' where ref = 'moorea-pension'`);
+    await p.goto(`${APP}/importer`);
+    await jusqua(async () => {
+      await p.goto(`${APP}/importer`);
+      await p.getByLabel('Ou colle le texte ici').fill(exemple);
+      await p.getByRole('button', { name: 'Voir l’aperçu' }).click();
+      return p.getByText('Modifié à la main depuis le dernier import').isVisible();
+    }, 'modification à la main reconnue');
+    await capture(p, 'lot3-reimport-nuit');
+    assert.equal(await p.getByRole('button', { name: 'Rien à enregistrer' }).isDisabled(), true);
+    assert.equal((await sql('select count(*)::int n from tere_items'))[0].n, 4);
+
+    // Un élément supprimé ne revient pas tout seul.
+    await sql(`update tere_items set deleted_at = now() where ref = 'table-exemple'`);
+    await jusqua(async () => {
+      await p.goto(`${APP}/importer`);
+      await p.getByLabel('Ou colle le texte ici').fill(exemple);
+      await p.getByRole('button', { name: 'Voir l’aperçu' }).click();
+      return p.getByText(/supprimé dans l’app/).isVisible();
+    }, 'suppression reconnue');
+    assert.equal(await p.getByRole('button', { name: 'Rien à enregistrer' }).isDisabled(), true);
+    await sql(`update tere_items set deleted_at = null where ref = 'table-exemple'`);
+
+    // Copier pour Claude : même format, sans référence de réservation.
+    await sql(`update tere_items set booking_ref = 'SECRET1' where ref = 'moorea-pension'`);
+    await a.goto(`${APP}/menu`);
+    await a.getByRole('button', { name: /^Copier pour Claude/ }).click();
+    await a.getByText('Copié, colle-le dans Claude').waitFor();
+    const copie = await a.evaluate(() => navigator.clipboard.readText());
+    assert.equal(JSON.parse(copie).elements.length, 4);
+    assert.ok(!copie.includes('SECRET1'));
+    await capture(a, 'lot3-menu');
+    return [a, p];
+  },
+
+  async 'idées à la main'(b) {
+    await semer();
+    const a = await ouvrir(b, alice);
+    await a.getByRole('tab', { name: 'Idées' }).click();
+    await a.getByText('Qu’est-ce qui vous fait envie ?').waitFor();
+    await capture(a, 'lot3-idees-vide');
+    const photo = await imageFictive(b);
+    const nouvelle = async (titre, ile, extra = {}) => {
+      await a.getByRole('button', { name: 'Ajouter une idée' }).click();
+      await a.getByLabel('Titre').fill(titre);
+      if (extra.type) await a.getByRole('radio', { name: extra.type }).click();
+      await a.getByRole('radio', { name: ile, exact: true }).click();
+      if (extra.description) await a.getByLabel('Description').fill(extra.description);
+      if (extra.lien) await a.getByLabel('Lien').fill(extra.lien);
+      if (extra.prix) await a.getByLabel('Prix').fill(extra.prix);
+      if (extra.photo) {
+        const [chooser] = await Promise.all([a.waitForEvent('filechooser'), a.getByRole('button', { name: 'Ajouter des photos' }).click()]);
+        await chooser.setFiles({ name: 'lagon.jpg', mimeType: 'image/jpeg', buffer: photo });
+        await a.getByRole('button', { name: 'Retirer cette photo' }).waitFor();
+        await capture(a, 'lot3-nouvelle-idee');
+      }
+      await a.getByRole('button', { name: 'Ajouter aux idées' }).click();
+      await a.getByRole('button', { name: 'Mettre dans l’itinéraire' }).waitFor();
+    };
+    await nouvelle('Marché aux fleurs', 'Tahiti', { description: 'Y aller tôt, avant la chaleur.' });
+    await a.getByRole('button', { name: 'Retour' }).click();
+    await nouvelle('Pique-nique sur un motu', 'Moʻorea', { description: 'En kayak depuis la plage, avec des fruits du bord de route.', lien: 'exemple.test/motu', prix: '4000', photo: true });
+    await capture(a, 'lot3-idee');
+    await a.getByRole('button', { name: 'Retour' }).click();
+
+    // L'idée, sa photo et le lien arrivent chez Bob ; deux cœurs la font remonter.
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
+    await p.getByRole('tab', { name: 'Idées' }).click();
+    await p.getByRole('switch', { name: 'Coup de cœur pour Marché aux fleurs' }).click();
+    await a.getByRole('switch', { name: 'Coup de cœur pour Marché aux fleurs, Bob aime déjà' }).click();
+    await jusqua(async () => (await p.locator('[role=switch]').first().getAttribute('aria-label')).includes('Marché aux fleurs, Alice aime déjà'), 'double cœur en tête chez Bob');
+    await jusqua(() => p.evaluate(() => [...document.images].some((i) => i.src.startsWith('blob:') && i.naturalWidth > 0)), 'photo reçue chez Bob');
+    await capture(p, 'lot3-idees-nuit');
+    await a.getByRole('button', { name: /^Filtrer/ }).click();
+    await a.getByRole('radio', { name: 'Moins de 50 €' }).click();
+    assert.equal(await a.getByRole('button', { name: /^Marché aux fleurs/ }).count(), 0);
+    await capture(a, 'lot3-idees-filtre');
+
+    // Un geste la place dans une journée, elle garde tout.
+    await a.getByRole('button', { name: 'Mettre dans l’itinéraire' }).click();
+    await capture(a, 'lot3-placer');
+    await a.getByRole('button', { name: 'Placer le lundi 8 mai' }).click();
+    await a.getByRole('button', { name: /^Activité : Pique-nique sur un motu, Choisi/ }).waitFor();
+    const [i] = await sql(`select starts_at, status, url, notes from tere_items where title like 'Pique%'`);
+    assert.deepEqual(i, { starts_at: '2028-05-08', status: 'choisi', url: 'https://exemple.test/motu', notes: 'En kayak depuis la plage, avec des fruits du bord de route.' });
+    await jusqua(async () => (await p.getByRole('button', { name: /^Pique-nique/ }).count()) === 0, 'elle quitte les idées chez Bob');
+    return [a, p];
   },
 };
 
