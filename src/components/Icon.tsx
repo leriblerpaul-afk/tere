@@ -39,6 +39,8 @@ export type IconName =
   | 'up'
   | 'down'
   | 'warning'
+  | 'chevron-up'
+  | 'chevron-down'
   | 'file'
   | 'info'
   | 'speech'
@@ -182,6 +184,8 @@ export function Icon({ name, size = 24, color, strokeWidth = 2 }: IconProps) {
       {name === 'phone' && <Path d="M6 3.500h3l1.5 4.5-2 1.500a12 12 0 0 0 6 6l1.5-2 4.5 1.500v3a2 2 0 0 1-2 2C11 20 4 13 4 5.500a2 2 0 0 1 2-2z" {...p} />}
       {name === 'up' && <Path d="M12 20V4M5 11l7-7 7 7" {...p} />}
       {name === 'down' && <Path d="M12 4v16M5 13l7 7 7-7" {...p} />}
+      {name === 'chevron-up' && <Path d="M5 15l7-7 7 7" {...p} />}
+      {name === 'chevron-down' && <Path d="M5 9l7 7 7-7" {...p} />}
       {name === 'warning' && <Path d="M12 4l9 16H3zM12 10v4.500M12 17.300v.1" {...p} />}
       {name === 'file' && <Path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" {...p} />}
       {name === 'info' && (

@@ -62,7 +62,7 @@ Cet exemple est fictif. Il est relu et importé à chaque vérification automati
   `base` `total`, `par_personne` ou `par_nuit`.
 - **`qui`** : `moi` (la personne qui importe), `partenaire`, `les_deux`.
 - **`details`** : libre. L'app affiche `mode` (`avion`, `ferry`, `voiture`, `navette`), `de`, `vers`, `compagnie`, `numero`,
-  `bagages`, `repas_inclus`, `contact`, `acces`, `duree`, `prestataire`, `niveau`, `a_apporter`, `cuisine`, `reservation`, `specialite`.
+  `bagages`, `repas_inclus`, `contact`, `acces`, `duree`, `prestataire`, `niveau`, `a_apporter`, `cuisine`, `reservation`, `specialite`, et `ile` pour une idée sans étape.
 - **`sources`** et **`verifie_le`** : sans source, la fiche porte l'étiquette « à vérifier » ; un prix vérifié il y a plus de 90 jours est signalé.
 
 ## Ce que fait l'import

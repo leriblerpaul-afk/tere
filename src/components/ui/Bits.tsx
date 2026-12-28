@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Linking, Pressable, ScrollView, Switch, View, type ViewStyle } from 'react-native';
+import { Linking, Pressable, ScrollView, View, type ViewStyle } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { tick } from '@/lib/haptics';
@@ -15,7 +15,7 @@ export function Section({ title, right, children, style }: { title?: string; rig
   return (
     <View style={[{ gap: spacing.sm }, style]}>
       {title ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 32 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 34 }}>
           <Text variant="heading" accessibilityRole="header" style={{ flex: 1 }}>
             {title}
           </Text>
@@ -129,25 +129,29 @@ export function Stepper({ value, onChange, min = 0, max = 60, format, label }: {
   );
 }
 
+/** Réglage oui / non : toute la ligne se touche. */
 export function SwitchRow({ title, subtitle, value, onChange, last }: { title: string; subtitle?: string; value: boolean; onChange: (v: boolean) => void; last?: boolean }) {
   const c = useColors();
   return (
-    <Row
-      title={title}
-      subtitle={subtitle}
-      last={last}
-      right={
-        <Switch
-          accessibilityLabel={title}
-          value={value}
-          onValueChange={onChange}
-          trackColor={{ true: c.primary, false: c.border }}
-          thumbColor={c.surface}
-          // Web : couleurs de react-native-web
-          {...({ activeThumbColor: c.surface } as object)}
-        />
-      }
-    />
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={title}
+      accessibilityState={{ checked: value }}
+      onPress={() => {
+        tick();
+        onChange(!value);
+      }}>
+      <Row
+        title={title}
+        subtitle={subtitle}
+        last={last}
+        right={
+          <View style={{ width: 50, height: 30, borderRadius: 15, padding: 3, backgroundColor: value ? c.primary : c.border, alignItems: value ? 'flex-end' : 'flex-start' }}>
+            <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: c.surface }} />
+          </View>
+        }
+      />
+    </Pressable>
   );
 }
 

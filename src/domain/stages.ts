@@ -58,3 +58,20 @@ export function shiftedItems(items: Item[], stageId: string, days: number): Pick
     .filter((i) => i.stage_id === stageId && i.starts_at && i.status !== 'reserve' && i.status !== 'paye')
     .map((i) => ({ id: i.id, starts_at: shiftLocal(i.starts_at!, days), ends_at: i.ends_at ? shiftLocal(i.ends_at, days) : null }));
 }
+
+/**
+ * Change le nombre de nuits d'une étape : les suivantes se décalent d'autant, jusqu'à la première
+ * étape réservée, qui ne bouge jamais. `conflict` : étape réservée que l'on vient chevaucher.
+ */
+export function resize(stages: StageDates[], id: string, nights: number, locked: Set<string>): { stages: StageDates[]; conflict: StageDates | null } {
+  const list = byArrival(stages);
+  const at = list.findIndex((s) => s.id === id);
+  if (at < 0) return { stages: [], conflict: null };
+  const delta = nights - nightsOf(list[at]);
+  const changed: StageDates[] = [{ ...list[at], depart_on: addDays(list[at].arrive_on, nights) }];
+  for (const s of list.slice(at + 1)) {
+    if (locked.has(s.id)) return { stages: changed, conflict: changed[changed.length - 1].depart_on > s.arrive_on ? s : null };
+    changed.push({ ...s, arrive_on: addDays(s.arrive_on, delta), depart_on: addDays(s.depart_on, delta) });
+  }
+  return { stages: changed, conflict: null };
+}
