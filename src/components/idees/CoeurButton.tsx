@@ -20,7 +20,7 @@ export function CoeurButton({ itemId, hearts, title }: { itemId: string; hearts:
   return (
     <Pressable
       accessibilityRole="switch"
-      accessibilityState={{ checked: mine }}
+      aria-checked={mine}
       accessibilityLabel={`Coup de cœur pour ${title}${theirs ? `, ${name(partnerId)} aime déjà` : ''}`}
       onPress={() => {
         tick();

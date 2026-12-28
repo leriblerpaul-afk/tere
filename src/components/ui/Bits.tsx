@@ -88,7 +88,7 @@ export function Chips<T extends string>({ options, value, onChange, label, wrap,
       <Pressable
         key={o.value}
         accessibilityRole="radio"
-        accessibilityState={{ checked: on }}
+        aria-checked={on}
         accessibilityLabel={o.label}
         onPress={() => {
           tick();
@@ -136,7 +136,7 @@ export function SwitchRow({ title, subtitle, value, onChange, last }: { title: s
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={title}
-      accessibilityState={{ checked: value }}
+      aria-checked={value}
       onPress={() => {
         tick();
         onChange(!value);

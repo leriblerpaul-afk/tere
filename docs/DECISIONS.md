@@ -31,6 +31,15 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 - **Prévu, engagé et payé s'emboîtent** : le prévu contient l'engagé, qui contient le payé. Une dépense liée à un élément remplace son prix, elle ne s'ajoute pas.
 - **Un remboursement est une ligne de l'historique**, modifiable et supprimable. L'équilibre se recalcule toujours depuis toutes les lignes, rien n'est « soldé » en cachette.
 
+## Préparatifs et contenu
+
+- **Le contenu de départ n'est écrit en base qu'au premier changement.** Il évolue donc avec l'app, et deux téléphones hors ligne ne créent jamais de doublon (identifiants calculés). Une tâche supprimée ne revient pas.
+- **Une source ou « à vérifier »** : chaque fait renvoie à une page réellement lue, avec sa date (`src/content/sources.ts`). Un conseil sans source le dit.
+- **Air Moana : 23 kg en soute**, sauf tarif Light, d'après le site de la compagnie. Le cahier des charges indiquait 15 kg, d'après un comparatif.
+- **Réseaux sociaux et ESTA** : facultatifs à la dernière information trouvée (mars 2026). La fiche demande de revérifier.
+- **Taxe de séjour** : aucun montant par commune publié trouvé pour 2027. L'app écrit « à vérifier ».
+- **Rappels** : notifications locales sur Android. Sur iPhone, une web app ne peut pas programmer un rappel à l'avance : l'app le dit et propose un fichier d'agenda.
+
 ## Apparence
 
 - **Bricolage Grotesque** (titres) et **Alegreya Sans** (textes), licence OFL, embarquées. La ʻeta (U+02BB) manquait à la première : elle a été dessinée (`scripts/polices.py`). Les polices modifiées portent un autre nom, comme la licence le demande.

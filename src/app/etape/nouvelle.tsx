@@ -73,7 +73,7 @@ export default function NouvelleEtape() {
           return (
             <Pressable
               accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
+              aria-checked={on}
               accessibilityLabel={`${i.nom}, ${i.archipel}`}
               onPress={() => setIsland(i.id)}
               style={{ flex: 1, maxWidth: '32%', gap: 4 }}>

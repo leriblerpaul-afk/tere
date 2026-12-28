@@ -38,7 +38,7 @@ export function Button({ title, kind = 'primary', loading, icon, style, small, d
     <AnimatedPressable
       accessibilityRole="button"
       accessibilityLabel={title}
-      accessibilityState={{ disabled: !!disabled, busy: !!loading }}
+      aria-disabled={!!disabled} aria-busy={!!loading}
       disabled={disabled || loading}
       onPressIn={() => scale.set(withTiming(0.97, { duration: 80 }))}
       onPressOut={() => scale.set(withTiming(1, { duration: 140 }))}
@@ -84,7 +84,7 @@ export function IconButton({ icon, label, onPress, color, bg, size = 24, disable
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: !!disabled }}
+      aria-disabled={!!disabled}
       disabled={disabled}
       onPress={() => {
         tick();

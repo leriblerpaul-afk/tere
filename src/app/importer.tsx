@@ -12,8 +12,10 @@ import { SubScreen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { useData } from '@/data/DataProvider';
+import { useTasks } from '@/data/useTasks';
 import { useTrip } from '@/data/TripProvider';
 import { batchesFor, previewImport, type Existing, type Preview, type PreviewRow } from '@/domain/exchange';
+import { taskRow, type AnyTask } from '@/domain/tasks';
 import { plural } from '@/lib/dates';
 import { pickText } from '@/lib/files';
 import { usePeople } from '@/providers/AuthProvider';
@@ -27,11 +29,18 @@ const GROUPS = [
 ] as const;
 
 /** Import d'un voyage préparé avec Claude : coller, vérifier, enregistrer. Rien n'est écrit avant l'aperçu. */
+/** Une tâche du contenu de départ modifiée par l'import s'enregistre en entier. */
+function completeTask(known: AnyTask[], row: Record<string, unknown> & { id: string }) {
+  const t = known.find((x) => x.id === row.id);
+  return t ? (taskRow(t, row) as Record<string, unknown> & { id: string }) : row;
+}
+
 export default function ImporterScreen() {
   const c = useColors();
   const { store } = useData();
   const { trip } = useTrip();
   const { me, partnerId } = usePeople();
+  const known = useTasks();
   const [text, setText] = useState('');
   const [preview, setPreview] = useState<Preview | null>(null);
   const [checked, setChecked] = useState<Set<string>>(new Set());
@@ -42,7 +51,10 @@ export default function ImporterScreen() {
   async function read(t: string) {
     setText(t);
     const [stages, items, tasks] = await Promise.all([store.queryAll('tere_stages'), store.queryAll('tere_items'), store.queryAll('tere_tasks')]);
-    const p = previewImport(t, { stages, items, tasks } as unknown as Existing, { tripId: trip.id, me, partner: partnerId });
+    // Le contenu de départ compte aussi : réimporter l'export de Tere ne le présente pas comme nouveau.
+    const seen = new Set(tasks.map((x) => x.id));
+    const all = [...tasks, ...known.filter((x) => !seen.has(x.id))];
+    const p = previewImport(t, { stages, items, tasks: all } as unknown as Existing, { tripId: trip.id, me, partner: partnerId });
     if (p.error) {
       setError(p.error);
       return;
@@ -132,7 +144,7 @@ export default function ImporterScreen() {
             disabled={checked.size === 0}
             onPress={async () => {
               try {
-                await store.saveAll(batchesFor(preview.rows, checked));
+                await store.saveAll(batchesFor(preview.rows, checked).map((b) => (b.table === 'tere_tasks' ? { ...b, rows: b.rows.map((r) => completeTask(known, r)) } : b)));
                 setDone(checked.size);
               } catch (e) {
                 showError(e);
@@ -167,7 +179,7 @@ export default function ImporterScreen() {
             <View>
               {rows.map((r, i) => (
                 <View key={r.id}>
-                  <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: checked.has(r.id) }} accessibilityLabel={`${r.title}, ${r.state === 'nouveau' ? 'nouveau' : 'modifié'}`} onPress={() => toggle(r.id)} style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center', minHeight: 60, paddingVertical: spacing.sm }}>
+                  <Pressable accessibilityRole="checkbox" aria-checked={checked.has(r.id)} accessibilityLabel={`${r.title}, ${r.state === 'nouveau' ? 'nouveau' : 'modifié'}`} onPress={() => toggle(r.id)} style={{ flexDirection: 'row', gap: spacing.md, alignItems: 'center', minHeight: 60, paddingVertical: spacing.sm }}>
                     <Check on={checked.has(r.id)} />
                     <View style={{ flex: 1 }}>
                       <Text variant="label">{r.title}</Text>
