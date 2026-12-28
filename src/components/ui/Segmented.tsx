@@ -17,14 +17,14 @@ interface SegmentedProps<T extends string> {
 export function Segmented<T extends string>({ options, value, onChange, label }: SegmentedProps<T>) {
   const c = useColors();
   return (
-    <View accessibilityRole="tablist" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: c.surfaceAlt, borderRadius: radius.pill, padding: 3 }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', backgroundColor: c.surfaceAlt, borderRadius: radius.pill, padding: 3 }}>
       {options.map((o) => {
         const on = o.value === value;
         return (
           <Pressable
             key={o.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
             onPress={() => {
               if (!on) tick();
               onChange(o.value);
