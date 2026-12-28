@@ -11,19 +11,20 @@ export interface TripData {
   stages: Stage[];
   items: Item[];
   expenses: Expense[];
-  tasks: Task[];
+  /** Toutes les lignes, supprimées comprises. Les écrans passent par `useTasks()`. */
+  taskRows: Task[];
   likes: Like[];
   journal: Journal[];
   files: TripFile[];
 }
 
-const EMPTY: TripData = { trip: null, stages: [], items: [], expenses: [], tasks: [], likes: [], journal: [], files: [] };
+const EMPTY: TripData = { trip: null, stages: [], items: [], expenses: [], taskRows: [], likes: [], journal: [], files: [] };
 const KEY: Record<TableName, keyof TripData> = {
   tere_trips: 'trip',
   tere_stages: 'stages',
   tere_items: 'items',
   tere_expenses: 'expenses',
-  tere_tasks: 'tasks',
+  tere_tasks: 'taskRows',
   tere_likes: 'likes',
   tere_journal: 'journal',
   tere_files: 'files',
@@ -52,6 +53,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
     const versions = new Map<TableName, number>();
     const read = async (t: TableName) => {
       if (t === 'tere_files') return allFiles(store);
+      if (t === 'tere_tasks') return store.queryAll(t);
       const rows = await store.query(t);
       return t === 'tere_trips' ? (rows[0] ?? null) : t === 'tere_stages' ? byArrival(rows as unknown as Stage[]) : rows;
     };

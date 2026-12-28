@@ -23,7 +23,16 @@ Dépôt **tere** › **Settings** › **Secrets and variables** › **Actions** 
 | `SUPABASE_URL` | Supabase › bouton **Connect** en haut : `https://….supabase.co` |
 | `SUPABASE_PUBLISHABLE_KEY` | Supabase › **Project Settings** › **API Keys** : la clé `sb_publishable_…` |
 | `CLOUDFLARE_ACCOUNT_ID` | la suite de 32 caractères après `dash.cloudflare.com/` |
-| `CLOUDFLARE_API_TOKEN` | Cloudflare › **My Profile** › **API Tokens** › **Create Token** › **Custom token**, permission **Account · Cloudflare Pages · Edit** |
+| `CLOUDFLARE_API_TOKEN` | à créer dans Cloudflare, étapes juste en dessous |
+
+**Créer le token Cloudflare** (écran de décembre 2026, [documentation](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/)) :
+
+1. Icône de profil › **Settings** › **API credentials** › **API tokens** › **Create token**.
+2. **Token name** : `Tere GitHub`.
+3. **Policies** › **Start from scratch** › **Start with an Account policy**.
+4. Cherche `Cloudflare Pages` et coche **Edit**, rien d'autre.
+5. **Token expiration** : **No expiration**. Laisse le filtre d'adresses IP vide.
+6. **Continue to summary** › **Create token**, puis copie le code : il n'est affiché qu'une fois.
 
 N'utilise jamais la clé `sb_secret_…` ni `service_role`.
 

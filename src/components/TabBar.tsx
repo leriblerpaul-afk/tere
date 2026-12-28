@@ -32,7 +32,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
               key={route.key}
               accessibilityRole="tab"
               accessibilityLabel={meta.label}
-              accessibilityState={{ selected: on }}
+              aria-selected={on}
               onPress={() => {
                 if (on) return;
                 tick();

@@ -24,7 +24,7 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
           <Pressable
             key={o.value}
             accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
+            aria-checked={on}
             onPress={() => {
               if (!on) tick();
               onChange(o.value);

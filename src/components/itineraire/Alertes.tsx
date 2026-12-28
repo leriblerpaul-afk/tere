@@ -17,7 +17,7 @@ export function Alertes({ alerts, open: start = false }: { alerts: Alert[]; open
   if (alerts.length === 0) return null;
   return (
     <View style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.lg, paddingHorizontal: spacing.lg }}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+      <Pressable accessibilityRole="button" aria-expanded={open} onPress={() => setOpen(!open)} style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
         <Icon name="warning" color={c.text} size={22} />
         <Text variant="label" style={{ flex: 1 }}>
           {plural(alerts.length, 'point')} à vérifier

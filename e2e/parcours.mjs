@@ -398,6 +398,81 @@ const parcours = {
     assert.deepEqual(t, { budget_cents: 600000, budget_by_category: { hebergement: 100000, repas: 60000 } });
     return [a, p];
   },
+
+  async 'cocher une tâche'(b) {
+    const { u } = await semer();
+    const a = await ouvrir(b, alice);
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
+    for (const x of [a, p]) await x.getByRole('tab', { name: 'Préparatifs' }).click();
+    await a.getByText('Bientôt').waitFor();
+    // Rien n'est écrit en base tant que personne n'a rien touché.
+    assert.equal((await sql('select 1 from tere_tasks')).length, 0);
+
+    // Alice coche, Bob voit qui l'a fait.
+    await a.getByRole('checkbox', { name: 'Vérifier les deux passeports' }).first().click();
+    await p.getByRole('button', { name: 'Papiers, 1 sur 5' }).click();
+    await p.getByText('Fait par Alice').waitFor();
+    await capture(a, 'lot5-a-faire');
+    await capture(p, 'lot5-themes-nuit');
+
+    // Une fiche sourcée, confiée à Bob, avec une autre échéance.
+    await a.getByRole('button', { name: 'Papiers, 1 sur 5' }).click();
+    await a.getByRole('button', { name: /^Ouvrir Demander un ESTA chacun/ }).last().click();
+    await a.getByText(/^Vérifié le/).waitFor();
+    await capture(a, 'lot5-esta');
+    await a.getByRole('radio', { name: 'Bob' }).click();
+    await choisirDate(a, 'À faire avant le', '2028-02-01');
+    await a.getByRole('button', { name: 'Enregistrer' }).click();
+    await p.getByText('Avant le 1er févr. 2028, pour toi').first().waitFor();
+
+    // Changer le départ décale les échéances.
+    await sql(`update tere_trips set leave_on = '2028-05-04' where id = $1`, [u(1)]);
+    await sql(`update tere_items set details = details || '{"compagnie":"Air Tahiti"}' where id = $1`, [u(24)]);
+    for (const x of [a, p]) await x.reload();
+    await p.getByRole('button', { name: 'Papiers, 1 sur 5' }).click();
+    await p.getByText('Avant le 2 févr. 2028, pour toi').first().waitFor();
+
+    // Valises : la limite vient du transport le plus strict, un ajout se partage, une suppression tient.
+    await a.getByRole('radio', { name: 'Valises' }).click();
+    await a.getByText('23 kg en soute, 5 kg en cabine', { exact: true }).waitFor();
+    await capture(a, 'lot5-valises');
+    await a.getByRole('button', { name: 'Ajouter pour vous deux' }).click();
+    await a.getByLabel('Tâche').fill('Jeu de cartes');
+    await a.getByRole('button', { name: 'Enregistrer' }).click();
+    await p.getByRole('radio', { name: 'Valises' }).click();
+    await p.getByRole('checkbox', { name: 'Jeu de cartes' }).waitFor();
+    await p.getByRole('button', { name: /^Ouvrir Une multiprise/ }).click();
+    await p.getByRole('button', { name: 'Supprimer' }).click();
+    await p.getByRole('button', { name: 'Supprimer' }).last().click();
+    await jusqua(async () => (await a.getByRole('checkbox', { name: 'Une multiprise' }).count()) === 0, 'multiprise supprimée chez Alice');
+
+    // Hors ligne : cocher, fermer, rouvrir, reconnecter.
+    await jusqua(() => a.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.active), 'réserve hors ligne prête', 20000);
+    await a.reload();
+    await a.getByRole('radio', { name: 'Juste avant' }).click();
+    await a.context().setOffline(true);
+    await a.getByRole('checkbox', { name: 'Peser les valises' }).click();
+    await a.waitForTimeout(400);
+    await a.reload();
+    await a.getByRole('radio', { name: 'Juste avant' }).click();
+    assert.equal(await a.getByRole('checkbox', { name: 'Peser les valises' }).getAttribute('aria-checked'), 'true');
+    await a.context().setOffline(false);
+    await jusqua(async () => (await sql(`select 1 from tere_tasks where title = 'Peser les valises' and done_at is not null`)).length === 1, 'tâche cochée hors ligne envoyée');
+
+    // L'agenda, puis les infos pratiques.
+    await a.getByRole('radio', { name: 'À faire' }).click();
+    await a.getByText(/ne peut pas envoyer de rappel/).waitFor();
+    const [f] = await Promise.all([a.waitForEvent('download'), a.getByRole('button', { name: 'Ajouter à mon agenda' }).click()]);
+    assert.match(readFileSync(await f.path(), 'utf8'), /^BEGIN:VCALENDAR[\s\S]+SUMMARY:[\s\S]+END:VCALENDAR/);
+    await a.getByRole('tab', { name: 'Itinéraire' }).click();
+    await capture(a, 'lot5-bandeau');
+    await a.getByLabel(/^Documents, infos/).first().click();
+    await a.getByText('Infos pratiques').click();
+    await capture(a, 'lot5-urgences');
+    await a.getByRole('button', { name: 'Marae' }).click();
+    await capture(a, 'lot5-infos');
+    return [a, p];
+  },
 };
 
 const filtre = process.argv[2]?.toLowerCase();

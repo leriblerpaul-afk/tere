@@ -8,7 +8,9 @@ import { MenuButton } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { ile } from '@/content/iles';
 import type { Item } from '@/data/tables';
+import { useTasks } from '@/data/useTasks';
 import { useTrip } from '@/data/TripProvider';
+import { dueLabel, upcoming } from '@/domain/tasks';
 import { detail, itemsOfDay, lodgingOfNight, stageOfDay } from '@/domain/items';
 import { bookings, momentOf, tripKm } from '@/domain/timeline';
 import { hhmm, hour, longDate, minutesOf, nightsLabel, daysBetween, plural, rangeLabel, shortDate, timeOf } from '@/lib/dates';
@@ -20,19 +22,30 @@ import { Bandeau } from './Bandeau';
 /** Bandeau d'accueil : compte à rebours, puis « Aujourd'hui », puis le récapitulatif. */
 export function Entete({ now }: { now: Date }) {
   const { trip, stages, items, files, expenses } = useTrip();
+  const tasks = useTasks();
   const m = momentOf(trip, now);
   const right = () => <MenuButton />;
 
   if (m.moment === 'avant') {
     const b = bookings(items);
+    const due = upcoming(tasks, trip)[0];
     return (
       <Bandeau
         now={now}
         right={right}
         lagoon={(ink) => (
+          <>
           <Text variant="label" style={{ color: ink }}>
             {b.total ? `${plural(b.done, 'réservation faite', 'réservations faites')} sur ${b.total}` : `${nightsLabel(daysBetween(trip.start_on, trip.end_on))} à imaginer ensemble`}
           </Text>
+          {due ? (
+            <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/tache/[id]', params: { id: due.task.id } })} style={{ minHeight: 44, justifyContent: 'center' }}>
+              <Text style={{ color: ink }}>
+                {due.task.title}, {due.due < m.today ? 'en retard' : `avant le ${dueLabel(due.due, m.today)}`}
+              </Text>
+            </Pressable>
+          ) : null}
+          </>
         )}>
         {(ink) => (
           <>

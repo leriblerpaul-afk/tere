@@ -54,6 +54,9 @@ function RootStack() {
           <Stack.Screen name="etape/[id]/index" />
           <Stack.Screen name="etape/[id]/modifier" options={modal} />
           <Stack.Screen name="element/[id]/placer" options={modal} />
+          <Stack.Screen name="tache/nouvelle" options={modal} />
+          <Stack.Screen name="tache/[id]" options={modal} />
+          <Stack.Screen name="infos" />
           <Stack.Screen name="depenses" />
           <Stack.Screen name="depense/nouvelle" options={modal} />
           <Stack.Screen name="depense/[id]" options={modal} />

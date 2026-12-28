@@ -7,6 +7,7 @@ import { Row } from '@/components/ui/Bits';
 import { SubScreen } from '@/components/ui/Screen';
 
 const ENTRIES: { href: string; icon: IconName; title: string; subtitle: string }[] = [
+  { href: '/infos', icon: 'info', title: 'Infos pratiques', subtitle: 'Urgences, argent, santé, savoir-vivre' },
   { href: '/reglages', icon: 'settings', title: 'Réglages', subtitle: 'Dates, thème, sauvegarde, garde-fous' },
 ];
 
