@@ -6,7 +6,7 @@ import { SignOutButton } from '@/components/SignOutButton';
 import { StorageSection } from '@/components/StorageSection';
 import { SyncSection } from '@/components/SyncSection';
 import { TripDatesForm, type DatesDraft } from '@/components/TripDatesForm';
-import { Panel, Section } from '@/components/ui/Bits';
+import { Panel, Section, SwitchRow } from '@/components/ui/Bits';
 import { Button } from '@/components/ui/Button';
 import { SubScreen } from '@/components/ui/Screen';
 import { Segmented } from '@/components/ui/Segmented';
@@ -14,6 +14,7 @@ import { Text } from '@/components/ui/Text';
 import { useData } from '@/data/DataProvider';
 import { datesProblem, updateTrip } from '@/data/tripActions';
 import { useTrip } from '@/data/TripProvider';
+import { GUARDS } from '@/domain/guards';
 import { longDate } from '@/lib/dates';
 import { useAuth } from '@/providers/AuthProvider';
 import { useTheme } from '@/theme/ThemeProvider';
@@ -90,6 +91,24 @@ export default function ReglagesScreen() {
             { value: 'nuit', label: 'Nuit' },
           ]}
         />
+      </Section>
+
+      <Section title="Garde-fous">
+        <Text tone="muted">Tere signale ce qui cloche dans l’itinéraire. Coupe ce qui te gêne, pour vous deux.</Text>
+        <View>
+          {GUARDS.map((g, i) => {
+            const off = trip.guards_off ?? [];
+            return (
+              <SwitchRow
+                key={g.kind}
+                title={g.label}
+                last={i === GUARDS.length - 1}
+                value={!off.includes(g.kind)}
+                onChange={(on) => updateTrip(store, trip, { guards_off: on ? off.filter((k) => k !== g.kind) : [...off, g.kind] })}
+              />
+            );
+          })}
+        </View>
       </Section>
 
       <SyncSection />

@@ -54,3 +54,42 @@ export const detail = (i: Pick<Item, 'details'>, key: string): string => {
   const v = i.details?.[key];
   return typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '';
 };
+
+/** Île d'un élément : celle de son étape, sinon celle notée sur l'idée. */
+export function islandOf(i: Item, stages: Stage[]): string | null {
+  return stageOfItem(i, stages)?.island ?? (detail(i, 'ile') || null);
+}
+
+export interface FieldDef {
+  key: string;
+  label: string;
+  placeholder?: string;
+  multiline?: boolean;
+}
+/** Champs propres à chaque type, rangés dans `details`. */
+export const TYPE_FIELDS: Record<ItemType, FieldDef[]> = {
+  hebergement: [
+    { key: 'repas_inclus', label: 'Repas inclus', placeholder: 'Petit déjeuner, demi-pension…' },
+    { key: 'contact', label: 'Contact' },
+    { key: 'acces', label: 'Consignes d’accès', multiline: true },
+  ],
+  transport: [
+    { key: 'de', label: 'De' },
+    { key: 'vers', label: 'Vers' },
+    { key: 'compagnie', label: 'Compagnie' },
+    { key: 'numero', label: 'Numéro', placeholder: 'Vol ou traversée' },
+    { key: 'bagages', label: 'Franchise bagages', placeholder: '23 kg' },
+  ],
+  activite: [
+    { key: 'duree', label: 'Durée', placeholder: '3 h' },
+    { key: 'prestataire', label: 'Prestataire' },
+    { key: 'niveau', label: 'Niveau' },
+    { key: 'a_apporter', label: 'À apporter', multiline: true },
+  ],
+  repas: [
+    { key: 'cuisine', label: 'Type de cuisine' },
+    { key: 'reservation', label: 'Réservation' },
+    { key: 'specialite', label: 'Spécialité' },
+  ],
+  note: [],
+};

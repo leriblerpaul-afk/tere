@@ -49,6 +49,13 @@ function RootStack() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="menu" options={modal} />
           <Stack.Screen name="reglages" />
+          <Stack.Screen name="etape/nouvelle" options={modal} />
+          <Stack.Screen name="etape/ordre" options={{ ...modal, gestureEnabled: false }} />
+          <Stack.Screen name="etape/[id]/index" />
+          <Stack.Screen name="etape/[id]/modifier" options={modal} />
+          <Stack.Screen name="element/nouveau" options={modal} />
+          <Stack.Screen name="element/[id]/index" />
+          <Stack.Screen name="element/[id]/modifier" options={modal} />
         </Stack.Protected>
         <Stack.Screen name="auth/callback" />
       </Stack>
