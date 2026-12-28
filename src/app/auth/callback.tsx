@@ -1,6 +1,6 @@
 import { Redirect, useGlobalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 
 import { completeSignInFromUrl } from '@/lib/auth';
 import { useColors } from '@/theme/ThemeProvider';
@@ -21,7 +21,11 @@ export default function AuthCallback() {
       .join('&');
     completeSignInFromUrl(`tere://auth/callback?${query}`)
       .catch(() => {})
-      .finally(() => setDone(true));
+      .finally(() => {
+        // Web : on repart d'une page neuve. Celle qui revient de Google reste parfois figée dans l'app de l'écran d'accueil (iPhone).
+        if (Platform.OS === 'web') window.location.replace('/');
+        else setDone(true);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

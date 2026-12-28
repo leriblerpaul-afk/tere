@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { APP, capture, choisirDate, chromium, ouvrir } from './outils.mjs';
-import { arreter, demarrer, PERSONNES, sql, vider } from './serveur.mjs';
+import { APP, capture, choisirDate, chromium, FORMATS, ouvrir } from './outils.mjs';
+import { arreter, demarrer, PERSONNES, session, sql, vider } from './serveur.mjs';
 
 const { alice, bob } = PERSONNES;
 const VOYAGE = { 'Départ de la maison': '2028-05-03', 'Arrivée à Tahiti': '2028-05-04', 'Départ de Tahiti': '2028-05-22', 'Retour à la maison': '2028-05-24' };
@@ -74,6 +74,47 @@ const parcours = {
     await p.getByText('jeudi 4 mai 2028').waitFor();
     await capture(p, 'lot1-reglages-nuit');
     return [a, p];
+  },
+
+  /** Premier retour de Google dans une app vide, y compris quand le téléphone répond mal. */
+  async 'connexion google'(b) {
+    await semer();
+    const cas = {
+      normal: async () => {},
+      lent: (ctx) => ctx.route('**/rest/v1/**', async (r) => (await new Promise((k) => setTimeout(k, 1200)), r.continue().catch(() => {}))),
+      // App web à peine revenue de Google sur iPhone : les animations ne tournent pas.
+      'animations figées': (ctx) => ctx.addInitScript(() => void (window.requestAnimationFrame = () => 0)),
+      // Bug connu de Safari : la base du navigateur ne répond jamais.
+      'stockage muet': (ctx) => ctx.addInitScript(() => void (IDBFactory.prototype.open = () => ({}))),
+      'police muette': (ctx) => ctx.route('**/*.ttf', () => {}),
+      'serveur muet': (ctx) => ctx.route('**/rest/v1/**', () => {}),
+    };
+    return Promise.all(
+      Object.entries(cas).map(async ([nom, prepare]) => {
+        const ctx = await b.newContext({ viewport: FORMATS.iphone, colorScheme: 'dark', isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris' });
+        ctx.setDefaultTimeout(25000);
+        await prepare(ctx);
+        await ctx.route('**/auth/v1/authorize**', (r) => {
+          const retour = new URL(new URL(r.request().url()).searchParams.get('redirect_to'));
+          retour.searchParams.set('code', 'exemple');
+          return r.fulfill({ status: 302, headers: { location: retour.href } });
+        });
+        await ctx.route('**/auth/v1/token?grant_type=pkce**', (r) => r.fulfill({ json: session(alice.id, 'Alice'), headers: { 'access-control-allow-origin': '*' } }));
+        const p = await ctx.newPage();
+        p.erreurs = [];
+        p.on('pageerror', (e) => p.erreurs.push(`${nom} : ${e.message}`));
+        await p.goto(APP);
+        await p.getByRole('button', { name: 'Continuer avec Google' }).click();
+        if (nom === 'serveur muet') await p.getByRole('button', { name: 'Réessayer' }).waitFor();
+        else {
+          await p.getByRole('tab', { name: 'Itinéraire' }).waitFor();
+          // Rien ne doit rester posé par-dessus l'écran.
+          await jusqua(async () => p.getByRole('tab', { name: 'Budget' }).click({ timeout: 1500 }).then(() => true, () => false), `écran libre (${nom})`, 10000);
+          await p.getByText('Ajouter une dépense').waitFor();
+        }
+        return p;
+      }),
+    );
   },
 
   async 'hors ligne'(b) {
@@ -325,7 +366,7 @@ const parcours = {
     const a = await ouvrir(b, alice);
     const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
     for (const x of [a, p]) await x.getByRole('tab', { name: 'Budget' }).click();
-    await a.getByText('Vous êtes à l’équilibre').waitFor();
+    await a.getByText('Rien à partager pour l’instant').waitFor();
 
     // Une dépense en francs, partagée moitié-moitié.
     const ajouter = async (page, montant, titre, reste = async () => {}) => {
@@ -355,21 +396,38 @@ const parcours = {
     });
     await a.getByText('Bob doit 30,28 € à Alice').waitFor();
 
-    // Un élément payé propose la dépense, sans compter deux fois.
+    // Un prix de l'itinéraire : dire qui paie suffit, l'équilibre suit sur les deux téléphones.
+    await a.getByRole('radio', { name: 'Chacun sa part' }).click();
+    await a.getByText('Ferry d’exemple').first().waitFor();
+    await capture(a, 'lot10-qui-paie');
     await a.getByRole('tab', { name: 'Itinéraire' }).click();
     await a.getByRole('button', { name: /^Moʻorea, / }).click();
     await a.getByRole('button', { name: /^Hébergement : Pension/ }).first().click();
     await a.getByRole('radio', { name: 'Payé' }).click();
-    await a.getByRole('button', { name: 'Noter la dépense' }).click();
-    assert.equal(await a.getByLabel('Montant', { exact: true }).inputValue(), '58000');
-    await a.getByRole('button', { name: 'Enregistrer' }).click();
-    await a.getByText('Dépenses liées').waitFor();
+    await a.getByText('Qui a payé ?').waitFor();
+    await a.getByRole('button', { name: 'Alice', exact: true }).click();
+    await a.getByRole('radio', { name: 'Pour nous deux' }).waitFor();
+    await capture(a, 'lot10-element');
+    await p.getByText('Bob doit 273,30 € à Alice').waitFor();
+    // À la création aussi : Bob va payer 10 000 francs pour deux, rien d'autre à saisir.
     await a.getByRole('button', { name: 'Retour' }).last().click();
+    await a.getByRole('button', { name: 'Ajouter le 7 mai' }).first().click();
+    await a.getByLabel('Titre').fill('Sortie d’exemple');
+    await a.getByLabel('Prix').fill('10000');
+    await a.getByRole('radio', { name: 'Bob' }).click();
+    await capture(a, 'lot10-formulaire');
+    await a.getByRole('button', { name: 'Ajouter', exact: true }).last().click();
+    await p.getByText('Bob doit 231,40 € à Alice').waitFor();
+    await p.getByText('En comptant 83,80 € encore à payer.').waitFor();
+    await sql(`update tere_items set deleted_at = now() where title = 'Sortie d’exemple'`);
+    await a.reload();
     await a.getByRole('button', { name: 'Retour' }).last().click();
     await a.getByRole('tab', { name: 'Budget' }).click();
     await a.getByText('Bob doit 273,30 € à Alice').waitFor();
-    await capture(a, 'lot4-budget');
+    await p.reload();
+    await p.getByRole('tab', { name: 'Budget' }).click();
     await p.getByText('Bob doit 273,30 € à Alice').waitFor();
+    await capture(a, 'lot4-budget');
     await capture(p, 'lot4-budget-nuit');
 
     // Le tableau exporté contient les trois dépenses et leurs parts.
@@ -411,13 +469,18 @@ const parcours = {
 
     // Alice coche, Bob voit qui l'a fait.
     await a.getByRole('checkbox', { name: 'Vérifier les deux passeports' }).first().click();
-    await p.getByRole('button', { name: 'Papiers, 1 sur 5' }).click();
+    await p.getByRole('button', { name: /^Administratif, 1 sur/ }).click();
     await p.getByText('Fait par Alice').waitFor();
     await capture(a, 'lot5-a-faire');
     await capture(p, 'lot5-themes-nuit');
+    await a.getByText('Tout ce qu’il y a à faire').scrollIntoViewIfNeeded();
+    await a.mouse.wheel(0, 500);
+    await capture(a, 'lot10-familles');
+    await jusqua(async () => (await sql(`select 1 from events where title = '🌺 Demander un ESTA chacun' and deleted_at is null and reminders = '1440,7200' and all_day`)).length === 1, 'échéance dans Tandem');
+    await jusqua(async () => (await sql(`select 1 from events where title like '%passeports%' and deleted_at is null`)).length === 0, 'tâche faite, retirée de Tandem');
 
     // Une fiche sourcée, confiée à Bob, avec une autre échéance.
-    await a.getByRole('button', { name: 'Papiers, 1 sur 5' }).click();
+    await a.getByRole('button', { name: /^Administratif, 1 sur/ }).click();
     await a.getByRole('button', { name: /^Ouvrir Demander un ESTA chacun/ }).last().click();
     await a.getByText(/^Vérifié le/).waitFor();
     await capture(a, 'lot5-esta');
@@ -426,11 +489,13 @@ const parcours = {
     await a.getByRole('button', { name: 'Enregistrer' }).click();
     await p.getByText('Avant le 1er févr. 2028, pour toi').first().waitFor();
 
+    await jusqua(async () => (await sql(`select 1 from events where title = '🌺 Demander un ESTA chacun' and start_at = '2028-01-31T23:00Z' and notes like 'Pour Bob%'`)).length === 1, 'date suivie dans Tandem');
+
     // Changer le départ décale les échéances.
     await sql(`update tere_trips set leave_on = '2028-05-04' where id = $1`, [u(1)]);
     await sql(`update tere_items set details = details || '{"compagnie":"Air Tahiti"}' where id = $1`, [u(24)]);
     for (const x of [a, p]) await x.reload();
-    await p.getByRole('button', { name: 'Papiers, 1 sur 5' }).click();
+    await p.getByRole('button', { name: /^Administratif, 1 sur/ }).click();
     await p.getByText('Avant le 2 févr. 2028, pour toi').first().waitFor();
 
     // Valises : la limite vient du transport le plus strict, un ajout se partage, une suppression tient.
@@ -462,7 +527,7 @@ const parcours = {
 
     // L'agenda, puis les infos pratiques.
     await a.getByRole('radio', { name: 'À faire' }).click();
-    await a.getByText(/ne peut pas envoyer de rappel/).waitFor();
+    await a.getByText(/dans le calendrier de Tandem/).waitFor();
     const [f] = await Promise.all([a.waitForEvent('download'), a.getByRole('button', { name: 'Ajouter à mon agenda' }).click()]);
     assert.match(readFileSync(await f.path(), 'utf8'), /^BEGIN:VCALENDAR[\s\S]+SUMMARY:[\s\S]+END:VCALENDAR/);
     await a.getByRole('tab', { name: 'Itinéraire' }).click();
@@ -666,16 +731,8 @@ const parcours = {
 
   async 'explorer une île'(b) {
     const { u } = await semer();
-    let photo;
-    const commons = async (x) => {
-      await x.context().route('https://commons.wikimedia.org/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { query: { pages: Object.fromEntries([1, 2, 3, 4].map((k) => [k, { title: `File:Exemple_${k}.jpg`, index: k, imageinfo: [{ thumburl: `https://upload.wikimedia.org/exemple-${k}.jpg`, descriptionurl: 'https://commons.wikimedia.org/wiki/Exemple', mime: 'image/jpeg', thumbwidth: 640, thumbheight: 440, extmetadata: { Artist: { value: 'Autrice d’exemple' }, LicenseShortName: { value: 'CC BY-SA 4.0' } } }] }])) } } }));
-      await x.context().route('https://upload.wikimedia.org/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*' }, contentType: 'image/jpeg', body: photo }));
-    };
-    photo = await imageFictive(b);
     const a = await ouvrir(b, alice);
     const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
-    await commons(a);
-    await commons(p);
     const prete = (x) => x.getByLabel('Chargement de la carte').waitFor({ state: 'detached' });
 
     // Depuis la carte illustrée : l'île s'ouvre avec ses rues et ses lieux.
@@ -694,21 +751,19 @@ const parcours = {
     await a.getByRole('radio', { name: 'Moʻorea' }).click();
     await prete(a);
 
-    // Chercher sans accent, ouvrir la fiche, garder une photo, choisir le jour.
+    // Chercher sans accent, ouvrir la fiche, choisir le jour.
     await a.getByRole('button', { name: 'Chercher' }).click();
     await a.getByRole('radio', { name: 'Manger' }).click();
     await a.getByLabel('Chercher un lieu').fill('pizza');
     await a.getByRole('button', { name: /pizza/i }).first().waitFor();
     await capture(a, 'lot9-chercher');
     await a.getByRole('button', { name: /pizza/i }).first().click();
-    await a.getByRole('checkbox', { name: /^Exemple 2/ }).click();
     await a.waitForTimeout(900);
     await capture(a, 'lot9-fiche');
     const titre = await a.getByRole('heading').last().innerText();
     await a.getByRole('button', { name: 'Choisir le jour' }).click();
     await a.getByRole('button', { name: 'Placer le lundi 8 mai' }).first().click();
     await jusqua(async () => (await sql(`select 1 from tere_items where title = $1 and type = 'repas' and starts_at = '2028-05-08' and stage_id = $2 and lat is not null and details->>'osm' is not null`, [titre, u(11)])).length === 1, 'restaurant placé dans l’étape');
-    await jusqua(async () => (await sql(`select 1 from tere_files where owner_kind = 'item' and credit is not null`)).length === 1, 'photo gardée avec son auteur');
 
     // Chez Bob, de nuit : le lieu a son cœur sur la carte, et le toucher ouvre sa fiche.
     await p.goto(`${APP}/etape/${u(11)}`);
@@ -774,7 +829,7 @@ const parcours = {
     await a.waitForTimeout(1200);
     const cdp = await a.context().newCDPSession(a);
     const doigt = (type, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 200, y }] });
-    const synchros = () => a.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.includes('/rest/')).length);
+    const synchros = () => a.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.includes('/rest/') && !r.name.includes('/events')).length);
     const tirer = async () => {
       await doigt('touchStart', 260);
       for (let y = 275; y <= 440; y += 15) await doigt('touchMove', y);

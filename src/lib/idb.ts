@@ -19,6 +19,11 @@ function open(): Promise<IDBDatabase> {
   return dbPromise;
 }
 
+/** Oublie une connexion restée sans réponse : la prochaine lecture en ouvre une neuve. */
+export const reouvrirIdb = () => {
+  dbPromise = null;
+};
+
 function tx<T>(store: StoreName, mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   return open().then(
     (db) =>

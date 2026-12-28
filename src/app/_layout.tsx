@@ -2,15 +2,16 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { View } from 'react-native';
+import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { Attente } from '@/components/Attente';
 import { Ouverture } from '@/components/Ouverture';
 import { DataProvider } from '@/data/DataProvider';
 import { TripProvider, useTripData } from '@/data/TripProvider';
 import { AlertHost } from '@/lib/alert';
+import { noterEtape } from '@/lib/demarrage';
 import { AuthProvider, useAuth } from '@/providers/AuthProvider';
 import { ThemeProvider, useTheme } from '@/theme/ThemeProvider';
 
@@ -27,10 +28,12 @@ function RootStack() {
   const waiting = loading || !loaded;
 
   useEffect(() => {
-    if (!waiting) SplashScreen.hideAsync().catch(() => {});
+    if (waiting) return;
+    noterEtape(null);
+    SplashScreen.hideAsync().catch(() => {});
   }, [waiting]);
 
-  if (waiting) return <View style={{ flex: 1, backgroundColor: theme.colors.background }} />;
+  if (waiting) return <Attente etape={loading ? 'compte' : 'voyage'} />;
 
   const modal = { presentation: 'modal' as const };
   return (
@@ -92,7 +95,13 @@ export default function RootLayout() {
     'TereTexte-Bold': require('../../assets/fonts/TereTexte-Bold.ttf'),
     'TereTexte-ExtraBold': require('../../assets/fonts/TereTexte-ExtraBold.ttf'),
   });
-  if (!fonts && !fontError) return null;
+  // Une police qui ne répond pas ne doit jamais laisser l'écran vide : on continue avec celle du téléphone.
+  const [tard, setTard] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setTard(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
+  if (!fonts && !fontError && !tard) return null;
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

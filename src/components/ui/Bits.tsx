@@ -80,7 +80,7 @@ export function Row({ title, subtitle, icon, left, right, onPress, last, label, 
 }
 
 /** Puces à choix unique (ou aucun, si `allowNone`). Défile en largeur si besoin. */
-export function Chips<T extends string>({ options, value, onChange, label, wrap, allowNone }: { options: { value: T; label: string }[]; value: T | null; onChange: (v: T | null) => void; label: string; wrap?: boolean; allowNone?: boolean }) {
+export function Chips<T extends string>({ options, value, onChange, label, wrap, allowNone }: { options: { value: T; label: string; emoji?: string }[]; value: T | null; onChange: (v: T | null) => void; label: string; wrap?: boolean; allowNone?: boolean }) {
   const c = useColors();
   const chips = options.map((o) => {
     const on = o.value === value;
@@ -96,6 +96,7 @@ export function Chips<T extends string>({ options, value, onChange, label, wrap,
         }}
         style={{ minHeight: 44, paddingHorizontal: spacing.md + 2, borderRadius: radius.pill, justifyContent: 'center', backgroundColor: on ? c.primary : c.surfaceAlt }}>
         <Text variant="label" maxFontSizeMultiplier={1.4} style={{ color: on ? c.onPrimary : c.text, fontSize: 16 }}>
+          {o.emoji ? `${o.emoji}  ` : ''}
           {o.label}
         </Text>
       </Pressable>

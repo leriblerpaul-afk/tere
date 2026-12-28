@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { QuiPaie } from '@/components/budget/QuiPaie';
 import { DraftPhotos } from '@/components/PhotoStrip';
 import { Chips, Section } from '@/components/ui/Bits';
 import { Button } from '@/components/ui/Button';
@@ -67,6 +68,7 @@ export function ItemForm({ title, initial, existing, idea, submit, onSave }: { t
     </View>
   );
   const basis = <Segmented label="Ce prix est" value={d.basis} onChange={(b) => set({ basis: b })} options={[{ value: 'total', label: 'Pour deux' }, { value: 'par_personne', label: 'Chacun' }, { value: 'par_nuit', label: 'Par nuit' }]} />;
+  const payer = d.price ? <QuiPaie value={d.paiement} onChange={(paiement) => set({ paiement })} /> : null;
 
   return (
     <SubScreen title={title} modal footer={<Button title={submit} onPress={save} loading={busy} />}>
@@ -88,6 +90,7 @@ export function ItemForm({ title, initial, existing, idea, submit, onSave }: { t
             <View style={{ gap: spacing.sm }}>
               {price}
               {d.price ? basis : null}
+              {payer}
             </View>
           )}
         </>
@@ -107,11 +110,12 @@ export function ItemForm({ title, initial, existing, idea, submit, onSave }: { t
               <FieldError text={errors.end} />
             ) : null}
             {note ? null : price}
+            {note || !d.price ? null : basis}
+            {note ? null : payer}
           </View>
           {transport ? <Chips label="Moyen de transport" value={d.mode as Mode} onChange={(mode) => mode && set({ mode })} options={toOptions(MODE_LABEL)} /> : null}
           {more ? (
             <View style={{ gap: spacing.lg }}>
-              {note || !d.price ? null : basis}
               {note ? null : <Section title="Statut"><Chips label="Statut" wrap value={d.status} onChange={(s) => s && set({ status: s })} options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} /></Section>}
               {TYPE_FIELDS[d.type].map((f) => (
                 <TextField key={f.key} label={f.label} placeholder={f.placeholder} multiline={f.multiline} value={d.extra[f.key] ?? ''} onChangeText={(v) => set({ extra: { ...d.extra, [f.key]: v } })} />

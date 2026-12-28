@@ -1,6 +1,7 @@
 import type { Database, SqlJsStatic } from 'sql.js';
 
-import { idbGet, idbSet, requestPersistentStorage } from '@/lib/idb';
+import { auPlus } from '@/lib/delai';
+import { idbGet, idbSet, reouvrirIdb, requestPersistentStorage } from '@/lib/idb';
 
 import type { SqlDb, SqlParam } from './sql';
 
@@ -30,7 +31,18 @@ export async function openExpoDb(name = 'tere.db'): Promise<SqlDb> {
   requestPersistentStorage();
   const SQL = await loadSqlJs();
   const key = `db:${name}`;
-  const saved = await idbGet<Uint8Array>(key).catch(() => undefined);
+  // Safari laisse parfois IndexedDB sans réponse au lancement : on réessaie, puis on continue sans la copie.
+  // Dans ce cas on n'enregistre rien non plus, pour ne pas écraser ce qu'elle contient.
+  let lisible = true;
+  const saved = await auPlus(idbGet<Uint8Array>(key), 2500)
+    .catch(() => {
+      reouvrirIdb();
+      return auPlus(idbGet<Uint8Array>(key), 2500);
+    })
+    .catch(() => {
+      lisible = false;
+      return undefined;
+    });
   let db: Database;
   try {
     db = saved ? new SQL.Database(saved) : new SQL.Database();
@@ -44,6 +56,7 @@ export async function openExpoDb(name = 'tere.db'): Promise<SqlDb> {
   let txLock: Promise<void> = Promise.resolve();
 
   const persist = () => {
+    if (!lisible) return Promise.resolve();
     saving = saving.then(() => idbSet(key, db.export()).catch(() => {}));
     return saving;
   };

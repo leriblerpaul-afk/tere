@@ -1,27 +1,24 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Icon } from '@/components/Icon';
+import { Famille } from '@/components/preparatifs/Famille';
 import { Poids } from '@/components/preparatifs/Poids';
 import { RappelsSection } from '@/components/preparatifs/Rappels';
 import { TacheRow } from '@/components/preparatifs/TacheRow';
 import { Couronne } from '@/components/preparatifs/Tiare';
 import { Chips, Section } from '@/components/ui/Bits';
 import { Button } from '@/components/ui/Button';
-import { Couture } from '@/components/ui/Couture';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TabScreen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
-import type { Task, Theme } from '@/data/tables';
+import type { Task } from '@/data/tables';
 import { useTrip } from '@/data/TripProvider';
 import { useTasks } from '@/data/useTasks';
-import { THEMES_TACHES } from '@/domain/exchange';
-import { LISTS, progress, THEME_ORDER, upcoming, type AnyTask } from '@/domain/tasks';
+import { FAMILLES, LISTS, progress, THEME_ORDER, upcoming, type AnyTask } from '@/domain/tasks';
 import { momentOf } from '@/domain/timeline';
 import { plural } from '@/lib/dates';
 import { usePeople } from '@/providers/AuthProvider';
-import { useColors } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/themes';
 
 export default function PreparatifsScreen() {
@@ -90,16 +87,15 @@ function Compte({ done, total }: { done: number; total: number }) {
 
 function AFaire({ tasks, today }: { tasks: AnyTask[]; today: string }) {
   const { trip } = useTrip();
-  const [open, setOpen] = useState<Theme | null>(null);
-  const c = useColors();
-  const themes = THEME_ORDER.concat('valise').map((k) => ({ k, list: tasks.filter((t) => t.theme === k) })).filter((x) => x.list.length);
+  const familles = FAMILLES.map((f) => ({ f, list: tasks.filter((t) => f.themes.includes(t.theme)) })).filter((x) => x.list.length);
+  const themes = THEME_ORDER.map((k) => tasks.filter((t) => t.theme === k)).filter((l) => l.length);
   const p = progress(tasks);
   const next = upcoming(tasks, trip).slice(0, 3);
   if (!tasks.length) return <EmptyState title="Liste vide" motif="tiare" />;
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
-        <Couronne done={themes.map((t) => t.list.every((x) => x.done_at))}>
+        <Couronne done={themes.map((l) => l.every((x) => x.done_at))}>
           <Text variant="heading" tabular>
             {p.done} / {p.total}
           </Text>
@@ -114,35 +110,10 @@ function AFaire({ tasks, today }: { tasks: AnyTask[]; today: string }) {
           <Lignes tasks={next.map((x) => x.task)} today={today} />
         </Section>
       ) : null}
-      <Section title="Par thème">
-        <View>
-          {themes.map(({ k, list }, n) => {
-            const q = progress(list);
-            const on = open === k;
-            return (
-              <View key={k}>
-                <Pressable
-                  accessibilityRole="button"
-                  aria-expanded={on}
-                  accessibilityLabel={`${THEMES_TACHES[k]}, ${q.done} sur ${q.total}`}
-                  onPress={() => setOpen(on ? null : k)}
-                  style={{ minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-                  <Text variant="label" style={{ flex: 1 }}>
-                    {THEMES_TACHES[k]}
-                  </Text>
-                  <Compte {...q} />
-                  <Icon name={on ? 'chevron-up' : 'chevron-down'} color={c.textMuted} size={20} />
-                </Pressable>
-                {on ? (
-                  <View style={{ paddingBottom: spacing.md }}>
-                    <Lignes tasks={list} today={today} />
-                  </View>
-                ) : null}
-                {n < themes.length - 1 ? <Couture /> : null}
-              </View>
-            );
-          })}
-        </View>
+      <Section title="Tout ce qu’il y a à faire">
+        {familles.map(({ f, list }) => (
+          <Famille key={f.id} f={f} tasks={list} lignes={(l) => <Lignes tasks={l} today={today} />} />
+        ))}
       </Section>
     </>
   );

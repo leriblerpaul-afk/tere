@@ -53,7 +53,7 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 - **Une île, un fichier** : `scripts/carte-detail.mjs` extrait chaque île des cartes Protomaps (rues, sentiers, bâtiments) et relève ses lieux dans OpenStreetMap. Le tout est versionné dans `public/carte/`, moins de 6 Mo par île. Pour rafraîchir : lancer « Carte détaillée » dans GitHub Actions.
 - **Hors ligne** : une île ouverte une fois reste sur le téléphone, dans une réserve séparée de celle du service worker, pour survivre aux mises à jour. « Prêt pour le départ » ramène toutes les îles du voyage.
 - **MapLibre est servi depuis `public/maplibre/`** (version de `package.json`, à recopier si elle change) et chargé à la première ouverture. Les noms sont dessinés avec nos polices : aucun serveur de polices.
-- **Photos** : Wikimedia Commons, à moins de 400 m du lieu, puis par nom. Seules les coordonnées d'un lieu public partent, quand on ouvre sa fiche.
+- **Photos** : aucune dans la fiche d'un lieu. Celles de Commons ne montraient pas le vrai endroit (retour du 28 décembre) ; le bouton « Avis et photos Google » ouvre les vraies.
 - **Horaires** : traduits d'OpenStreetMap et marqués « à vérifier ». Une notation inconnue est cachée.
 - **Pas de vue aérienne** : l'IGN ne sert pas la Polynésie dans son service libre (essayé en décembre 2026 sur huit lieux).
 - **Android natif** : pas de carte détaillée, l'écran renvoie vers la version web.
@@ -82,3 +82,11 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 
 - **Tous les fichiers sont mis en réserve au premier passage**, même les écrans jamais ouverts (`scripts/precache.mjs`).
 - **Une nouvelle version s'installe à la fermeture complète de l'app**, pour ne jamais casser une page ouverte.
+
+## Retours du 28 décembre
+
+- **Qui paie** : noté dans `details.payeur` et `details.pour` de l'élément. L'équilibre se calcule à partir du prix, sans créer de ligne dans `tere_expenses` : rien à synchroniser en double, et changer le prix ou le payeur corrige les comptes. Une dépense saisie à la main pour le même élément est déduite.
+- **Ce qui reste à payer compte aussi** dans l'équilibre, et c'est écrit dessous.
+- **Tandem** : Tere écrit ses échéances dans la table `events` de Tandem, seulement des lignes à lui (`batch_id = TAHITI_LOT`, identifiants calculés). Il n'y lit et n'y modifie rien d'autre. Une lecture et au plus une écriture, uniquement quand une échéance change. Les rappels passent par la fonction que Tandem fait déjà tourner.
+- **Retiré à la main dans Tandem** : l'échéance ne revient pas, sauf si sa date change.
+- **Écran noir sur iPhone** : une base du navigateur muette (défaut connu de Safari) laissait l'écran vide pour toujours. Chaque attente du démarrage a maintenant une limite, et un message avec « Relancer » s'affiche après 12 secondes.
