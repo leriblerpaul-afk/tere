@@ -1,0 +1,7 @@
+[
+{"id":"n1042050104","genre":"utile","sorte":"aerodrome","nom":"Ahe Airport","lat":-14.428254,"lng":-146.255756},
+{"id":"w1266950005","genre":"manger","sorte":"fast_food","nom":"Snack Keoki","lat":-14.538606,"lng":-146.355707},
+{"id":"w883993332","genre":"dormir","sorte":"apartment","nom":"Pension Raita","lat":-14.452911,"lng":-146.221085},
+{"id":"w883995786","genre":"dormir","sorte":"apartment","nom":"Pension Cocoterie lodge","lat":-14.464039,"lng":-146.223974},
+{"id":"w884004626","genre":"manger","sorte":"fast_food","nom":"Snack Kiri Burger","lat":-14.539779,"lng":-146.356587,"cuisine":"burger"}
+]
