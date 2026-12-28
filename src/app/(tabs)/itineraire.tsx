@@ -1,14 +1,18 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ItemRow } from '@/components/element/ItemRow';
 import { Alertes } from '@/components/itineraire/Alertes';
+import { Carte } from '@/components/carte/Carte';
 import { Entete } from '@/components/itineraire/Entete';
 import { EtapeCard } from '@/components/itineraire/EtapeCard';
 import { Button } from '@/components/ui/Button';
 import { Fil } from '@/components/ui/Couture';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { MenuButton } from '@/components/ui/Screen';
+import { Segmented } from '@/components/ui/Segmented';
 import { Text } from '@/components/ui/Text';
 import { useData } from '@/data/DataProvider';
 import { useTrip } from '@/data/TripProvider';
@@ -24,10 +28,24 @@ export default function ItineraireScreen() {
   const now = useNow();
   const { syncNow } = useData();
   const { trip, stages, items } = useTrip();
+  const insets = useSafeAreaInsets();
+  const [mode, setMode] = useState<'fil' | 'carte'>('fil');
   const [refreshing, setRefreshing] = useState(false);
   const { today } = momentOf(trip, now);
   const alerts = useMemo(() => checkTrip(trip, stages, items, today), [trip, stages, items, today]);
   const thread = useMemo(() => legs(stages, items), [stages, items]);
+
+  const bascule = <Segmented label="Affichage" value={mode} onChange={setMode} options={[{ value: 'fil', label: 'Fil' }, { value: 'carte', label: 'Carte' }]} />;
+  if (mode === 'carte')
+    return (
+      <View style={{ flex: 1, backgroundColor: c.background }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: insets.top + spacing.sm, paddingBottom: spacing.sm, paddingHorizontal: spacing.lg }}>
+          <View style={{ flex: 1 }}>{bascule}</View>
+          <MenuButton />
+        </View>
+        <Carte stages={stages} items={items} />
+      </View>
+    );
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
@@ -46,6 +64,7 @@ export default function ItineraireScreen() {
         contentContainerStyle={{ paddingBottom: spacing.xxl * 2 }}>
         <Entete now={now} />
         <View style={{ padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
+          {bascule}
           <Alertes alerts={alerts} />
           {stages.length === 0 ? (
             <EmptyState

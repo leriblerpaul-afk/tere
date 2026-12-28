@@ -40,6 +40,13 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 - **Taxe de séjour** : aucun montant par commune publié trouvé pour 2027. L'app écrit « à vérifier ».
 - **Rappels** : notifications locales sur Android. Sur iPhone, une web app ne peut pas programmer un rappel à l'avance : l'app le dit et propose un fichier d'agenda.
 
+## Carte
+
+- **Dessinée une fois, déplacée ensuite** : pendant un geste, l'image glisse et s'agrandit sans être redessinée. Elle redevient nette quand le geste se termine. C'est ce qui la garde fluide sur un Android moyen.
+- **Les étapes trop proches s'écartent**, avec un trait vers leur vraie place. Les autres îles n'affichent leur nom que s'il y a la place de les toucher.
+- **Un trajet sans transport saisi reste en pointillés légers** : l'app ne devine pas entre avion et bateau.
+- **La pirogue ne part que si le trajet a changé** depuis la dernière ouverture. La baleine saute environ une fois sur huit.
+
 ## Apparence
 
 - **Bricolage Grotesque** (titres) et **Alegreya Sans** (textes), licence OFL, embarquées. La ʻeta (U+02BB) manquait à la première : elle a été dessinée (`scripts/polices.py`). Les polices modifiées portent un autre nom, comme la licence le demande.
