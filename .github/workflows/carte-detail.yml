@@ -1,0 +1,52 @@
+# Récolte la carte détaillée et les lieux de l'écran « Explorer » (OpenStreetMap), puis les ajoute au dépôt.
+# À relancer à la main (Run workflow) pour rafraîchir : l'app, elle, ne dépend d'aucun service de carte.
+name: Carte détaillée
+
+on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - scripts/carte-detail.mjs
+      - .github/workflows/carte-detail.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carte-detail-${{ github.ref }}
+
+jobs:
+  carte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer l'outil pmtiles
+        run: |
+          id=$(docker create protomaps/go-pmtiles:latest)
+          docker cp "$id:/go-pmtiles" "$RUNNER_TEMP/pmtiles"
+          docker rm "$id"
+      - run: node scripts/carte-detail.mjs "$RUNNER_TEMP/pmtiles"
+      - name: Sonde des photos aériennes
+        run: |
+          mkdir -p sonde
+          node -e '
+          const pts={papeete:[-17.539,-149.568],moorea:[-17.53,-149.77],bora:[-16.507,-151.752],maupiti:[-16.45,-152.24],rangi:[-14.966,-147.63],fakarava:[-16.06,-145.62],nuku:[-8.91,-140.1],huahine:[-16.712,-151.035]};
+          const layers=["ORTHOIMAGERY.ORTHOPHOTOS","HR.ORTHOIMAGERY.ORTHOPHOTOS"];
+          (async()=>{const out=[];for(const l of layers)for(const [k,[la,lo]] of Object.entries(pts))for(const z of [15,17,18]){const n=2**z,x=Math.floor((lo+180)/360*n),r=la*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n);
+          const u=`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${l}&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/jpeg`;
+          try{const res=await fetch(u);const b=Buffer.from(await res.arrayBuffer());out.push([l,k,z,res.status,b.length,res.headers.get("access-control-allow-origin")].join(" "));if(res.ok&&z===17)require("fs").writeFileSync(`sonde/${l}-${k}.jpg`,b)}catch(e){out.push([l,k,z,e.message].join(" "))}}
+          require("fs").writeFileSync("sonde/resultat.txt",out.join("\n"))})()'
+      - name: Ajouter au dépôt
+        run: |
+          git add public/carte src/content/carte/detail.json sonde
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898332+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Carte détaillée et lieux OpenStreetMap"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push
