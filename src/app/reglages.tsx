@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Share, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
+import { SauvegardeSection } from '@/components/SauvegardeSection';
 import { SignOutButton } from '@/components/SignOutButton';
 import { StorageSection } from '@/components/StorageSection';
 import { SyncSection } from '@/components/SyncSection';
@@ -112,6 +113,7 @@ export default function ReglagesScreen() {
       </Section>
 
       <SyncSection />
+      <SauvegardeSection />
       <StorageSection />
       <SignOutButton />
     </SubScreen>

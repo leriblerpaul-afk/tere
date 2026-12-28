@@ -137,6 +137,11 @@ export class LocalStore {
     return raw.map((r) => fromSqlRow(table, r));
   }
 
+  /** Toutes les lignes, supprimées comprises : l'import doit reconnaître ce qui a été retiré. */
+  async queryAll<N extends TableName>(table: N) {
+    return (await this.db.all<Record<string, unknown>>(`SELECT * FROM ${table}`)).map((r) => fromSqlRow(table, r));
+  }
+
   async get<N extends TableName>(table: N, id: string): Promise<Row<N> | null> {
     const raw = await this.db.all<Record<string, unknown>>(`SELECT * FROM ${table} WHERE id = ?`, [id]);
     return raw[0] ? fromSqlRow(table, raw[0]) : null;
