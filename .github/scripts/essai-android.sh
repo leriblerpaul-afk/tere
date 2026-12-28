@@ -19,4 +19,10 @@ adb exec-out screencap -p > essai/connexion-nuit.png
 adb logcat -d -s AndroidRuntime:E ReactNativeJS:V > essai/journal.txt || true
 cat essai/journal.txt
 adb shell pidof fr.tere.app || { echo "::error::L'app s'est fermée toute seule"; exit 1; }
+if [ "$trouve" != oui ]; then
+  echo "À l'écran :"
+  grep -oE '(text|package)="[^"]+"' essai/ecran.xml | sort | uniq -c || echo "(aucune description de l'écran)"
+  adb shell dumpsys window | grep -E 'mCurrentFocus|mFocusedApp' || true
+  adb logcat -d -b crash,main,system | grep -E 'ANR in|FATAL|fr\.tere\.app' | tail -40 || true
+fi
 [ "$trouve" = oui ] || { echo "::error::L'écran de connexion n'est pas apparu"; exit 1; }
