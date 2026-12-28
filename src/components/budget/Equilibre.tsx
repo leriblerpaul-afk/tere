@@ -5,7 +5,7 @@ import { Avatar } from '@/components/Avatar';
 import { Panel } from '@/components/ui/Bits';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
-import { useTrip } from '@/data/TripProvider';
+import { useComptes } from '@/data/useComptes';
 import { debt, eur } from '@/lib/money';
 import { useAuth, usePeople } from '@/providers/AuthProvider';
 import { useColors } from '@/theme/ThemeProvider';
@@ -14,10 +14,11 @@ import { spacing } from '@/theme/themes';
 /** Qui doit combien à qui, avec les vrais prénoms. */
 export function Equilibre() {
   const c = useColors();
-  const { expenses } = useTrip();
+  const { toutes, reglees } = useComptes();
+  const avenir = toutes.reduce((t, e) => t + e.eur_cents, 0) - reglees.reduce((t, e) => t + e.eur_cents, 0);
   const { profile, partner } = useAuth();
   const { me, partnerId, name } = usePeople();
-  const d = debt(expenses, me, partnerId);
+  const d = debt(toutes, me, partnerId);
   if (!partnerId) return null;
   return (
     <Panel>
@@ -29,7 +30,8 @@ export function Equilibre() {
           </View>
         </View>
         <View style={{ flex: 1 }} accessibilityLiveRegion="polite">
-          <Text variant="heading">{d ? `${name(d.from)} doit ${eur(d.cents)} à ${name(d.to)}` : 'Vous êtes à l’équilibre'}</Text>
+          <Text variant="heading">{!toutes.length ? 'Rien à partager pour l’instant' : d ? `${name(d.from)} doit ${eur(d.cents)} à ${name(d.to)}` : 'Vous êtes à l’équilibre'}</Text>
+          {avenir ? <Text tone="muted">En comptant {eur(avenir)} encore à payer.</Text> : null}
         </View>
       </View>
       {d ? <Button title="C’est remboursé" icon="swap" kind="secondary" small style={{ alignSelf: 'flex-start', backgroundColor: c.surface }} onPress={() => router.push({ pathname: '/depense/nouvelle', params: { remboursement: '1' } })} /> : null}

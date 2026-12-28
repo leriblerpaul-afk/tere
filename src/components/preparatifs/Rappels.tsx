@@ -38,6 +38,7 @@ export function RappelsSection() {
   const [on, setOn] = useState(remindersOn);
   return (
     <Section title="Rappels">
+      <Text>🌺 Vos échéances sont aussi dans le calendrier de Tandem, pour vous deux. Il vous prévient 5 jours avant et la veille, à 9 h, si les rappels y sont activés.</Text>
       {remindersSupported ? (
         <SwitchRow
           title="Me rappeler les échéances"
@@ -56,7 +57,7 @@ export function RappelsSection() {
           }}
         />
       ) : (
-        <Text tone="muted">Sur iPhone, Tere ne peut pas envoyer de rappel. Ajoute les échéances à ton agenda, c’est lui qui te préviendra. Si les dates changent, recommence.</Text>
+        null
       )}
       {list.length ? <Button title="Ajouter à mon agenda" icon="calendar" kind="secondary" small style={{ alignSelf: 'flex-start' }} onPress={() => Promise.resolve(shareText('tere-echeances.ics', 'text/calendar', buildIcs(list, new Date().toISOString()))).catch(showError)} /> : null}
     </Section>

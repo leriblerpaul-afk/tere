@@ -5,6 +5,7 @@ import { parseAmount, toInput } from '@/lib/money';
 import { TAHITI } from '@/lib/tz';
 
 import { detail, stageOfDay, TYPE_FIELDS } from './items';
+import { avecPaiement, DEUX, paiementOf, type Paiement } from './partage';
 
 /** Brouillon d'un élément : ce que montrent les champs, avant vérification. */
 export interface Draft {
@@ -20,6 +21,7 @@ export interface Draft {
   price: string;
   currency: Currency;
   basis: PriceBasis;
+  paiement: Paiement;
   place: string;
   phone: string;
   url: string;
@@ -33,7 +35,7 @@ export interface Draft {
 
 export function emptyDraft(type: ItemType = 'activite', patch: Partial<Draft> = {}): Draft {
   return {
-    type, title: '', day: null, start: null, endDay: null, end: null, tz: TAHITI, endTz: TAHITI, island: null, price: '', currency: 'XPF', basis: 'total',
+    type, title: '', day: null, start: null, endDay: null, end: null, tz: TAHITI, endTz: TAHITI, island: null, price: '', currency: 'XPF', basis: 'total', paiement: { payeur: null, pour: DEUX },
     place: '', phone: '', url: '', notes: '', cancelBefore: null, bookingRef: '', status: 'choisi', mode: 'avion', extra: {}, ...patch,
   };
 }
@@ -54,6 +56,7 @@ export function draftOf(i: Item): Draft {
     price: i.price_minor === null ? '' : toInput(i.price_minor, i.price_currency ?? 'XPF'),
     currency: i.price_currency ?? 'XPF',
     basis: i.price_basis ?? 'total',
+    paiement: paiementOf(i),
     place: i.place ?? '',
     phone: i.phone ?? '',
     url: i.url ?? '',
@@ -104,7 +107,7 @@ export function readDraft(d: Draft, stages: Stage[], existing?: Item | null): { 
   const own = existing?.stage_id ? stages.find((s) => s.id === existing.stage_id) : null;
   const stillThere = own && d.day && own.arrive_on <= d.day && d.day <= own.depart_on;
   const stage = d.day ? (stillThere ? own : stageOfDay(stages, d.day)) : null;
-  const details: Record<string, unknown> = { ...(existing?.details ?? {}) };
+  const details: Record<string, unknown> = { ...avecPaiement(existing?.details ?? null, minor === null ? { payeur: null, pour: DEUX } : d.paiement) };
   for (const [k, v] of Object.entries(d.extra)) {
     if (v.trim()) details[k] = v.trim();
     else delete details[k];

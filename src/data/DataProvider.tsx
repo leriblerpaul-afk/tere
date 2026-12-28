@@ -2,6 +2,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { Attente } from '@/components/Attente';
 import { clearLocal, openLocalFiles } from '@/lib/files';
 import { useAuth } from '@/providers/AuthProvider';
 
@@ -81,7 +82,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
         (connected) => connected && syncNow(),
       );
       interval = setInterval(syncNow, PERIODIC_MS);
-    })();
+    })().catch((e) => !disposed && setError(e instanceof Error ? e : new Error(String(e))));
 
     // Une modification locale part presque tout de suite.
     const unsubStore = store.subscribe(() => {
@@ -121,7 +122,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => (data ? { ...data, syncNow, wipe } : null), [data, syncNow, wipe]);
   if (error) throw error;
   // Avec un espace, on attend que la base soit rattachée à ce compte avant d'écrire dedans.
-  if (!value || (coupleId && userId && account !== coupleId)) return null;
+  if (!value) return <Attente etape="base locale" />;
+  if (coupleId && userId && account !== coupleId) return <Attente etape="espace" />;
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
 }
 

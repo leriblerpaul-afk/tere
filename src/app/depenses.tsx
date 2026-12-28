@@ -9,13 +9,15 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { SubScreen } from '@/components/ui/Screen';
 import type { Expense } from '@/data/tables';
 import { useTrip } from '@/data/TripProvider';
+import { useComptes } from '@/data/useComptes';
 import { expensesCsv } from '@/domain/expense';
 import { longDate } from '@/lib/dates';
 import { shareText } from '@/lib/files';
 import { usePeople } from '@/providers/AuthProvider';
 
 export default function DepensesScreen() {
-  const { expenses, items } = useTrip();
+  const { items } = useTrip();
+  const { toutes: expenses } = useComptes();
   const { ids, name } = usePeople();
   const days = useMemo(() => {
     const m = new Map<string, Expense[]>();

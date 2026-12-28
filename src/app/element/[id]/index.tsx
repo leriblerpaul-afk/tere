@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import { QuiPaieElement } from '@/components/budget/QuiPaie';
 import { DepenseRow } from '@/components/budget/DepenseRow';
 import { Documents } from '@/components/documents/Documents';
 import { priceLabel, StatusTag, timeLabel } from '@/components/element/ItemRow';
@@ -20,6 +21,7 @@ import { useTrip } from '@/data/TripProvider';
 import { checkTrip } from '@/domain/guards';
 import { PRIX_ANCIEN, priceIsOld, toCheck } from '@/domain/ideas';
 import { detail, islandOf, itemNights, pricedNights, STATUS_LABEL, STATUSES, TYPE_FIELDS, TYPE_LABEL } from '@/domain/items';
+import { avecPaiement, CHACUN, DEUX, sansPayeur } from '@/domain/partage';
 import { momentOf } from '@/domain/timeline';
 import { Alert } from '@/lib/alert';
 import { longDate, nightsLabel, shortDate, timeOf } from '@/lib/dates';
@@ -27,6 +29,7 @@ import { eur, priceEurCents } from '@/lib/money';
 import { openAvis, openMaps } from '@/lib/maps';
 import { durationLabel, durationMinutes, zoneLabel } from '@/lib/tz';
 import { useNow } from '@/lib/useNow';
+import { usePeople } from '@/providers/AuthProvider';
 import { useColors } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/themes';
 
@@ -36,6 +39,7 @@ export default function ElementScreen() {
   const now = useNow();
   const { store } = useData();
   const { trip, stages, items, likes, expenses } = useTrip();
+  const { ids, name } = usePeople();
   const item = items.find((i) => i.id === id);
   const photos = useFilesOf('item', id);
   if (!item)
@@ -64,13 +68,16 @@ export default function ElementScreen() {
     ...(item.booking_ref ? [['Référence', item.booking_ref] as [string, string]] : []),
   ];
 
+  const payePar = (payeur: string) => void store.save('tere_items', [{ id: item!.id, details: avecPaiement(item!.details, { payeur, pour: DEUX }) }]);
+
   async function setStatus(status: ItemStatus) {
     await store.save('tere_items', [{ id: item!.id, status }]);
-    // Payé sans dépense : on propose de la noter. Le budget compte alors la dépense, pas le prix en plus.
-    if (status === 'paye' && item!.price_minor && !expenses.some((e) => e.item_id === item!.id))
-      Alert.alert('Noter la dépense ?', 'Elle entrera dans vos comptes et dans l’équilibre. Le prix ne sera pas compté deux fois.', [
-        { text: 'Plus tard', style: 'cancel' },
-        { text: 'Noter la dépense', onPress: () => router.push({ pathname: '/depense/nouvelle', params: { element: item!.id } }) },
+    // Payé sans qu'on sache par qui : une question suffit, l'équilibre se calcule avec le prix.
+    if (status === 'paye' && sansPayeur([{ ...item!, status }], expenses, ids).length)
+      Alert.alert('Qui a payé ?', 'Le prix entre tout seul dans vos comptes, partagé en deux.', [
+        ...ids.map((id) => ({ text: name(id), onPress: () => payePar(id) })),
+        { text: 'Chacun sa part', onPress: () => payePar(CHACUN) },
+        { text: 'Plus tard', style: 'cancel' as const },
       ]);
   }
 
@@ -129,6 +136,8 @@ export default function ElementScreen() {
           <Chips label="Statut" wrap value={item.status} onChange={(s) => s && s !== item.status && setStatus(s)} options={STATUSES.map((s) => ({ value: s, label: STATUS_LABEL[s] }))} />
         </Section>
       )}
+
+      {item.type !== 'note' && item.price_minor ? <QuiPaieElement item={item} /> : null}
 
       {item.why ? (
         <Section title="Pourquoi c’est pour nous">

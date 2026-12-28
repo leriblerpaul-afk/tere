@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Couture } from '@/components/ui/Couture';
 import { Text } from '@/components/ui/Text';
+import { emojiDe } from '@/content/emojis';
 import { useData } from '@/data/DataProvider';
 import { useTrip } from '@/data/TripProvider';
 import { dueDay, dueLabel, taskRow, type AnyTask } from '@/domain/tasks';
@@ -49,6 +50,9 @@ export function TacheRow({ task, today, last, who = true }: { task: AnyTask; tod
           accessibilityLabel={`Ouvrir ${task.title}${subtitle ? `, ${subtitle}` : ''}`}
           onPress={() => router.push({ pathname: '/tache/[id]', params: { id: task.id } })}
           style={({ pressed }) => ({ flex: 1, minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, opacity: pressed ? 0.6 : 1 })}>
+          <Text aria-hidden maxFontSizeMultiplier={1.2} style={{ fontSize: 24, lineHeight: 32, width: 34, textAlign: 'center', opacity: on ? 0.5 : 1 }}>
+            {emojiDe(task)}
+          </Text>
           <View style={{ flex: 1 }}>
             <Text variant="label" tone={on ? 'muted' : 'default'} style={on ? { textDecorationLine: 'line-through' } : undefined}>
               {task.title}

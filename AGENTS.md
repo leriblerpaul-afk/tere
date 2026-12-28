@@ -21,7 +21,7 @@ Tere : app Expo (SDK 58) en français pour deux personnes, Android et web app iP
 - Couleurs via `useColors()`, textes via `<Text>`, cibles d'au moins 44 px, animations coupées si « Réduire les animations ».
 - Reanimated avec React Compiler : `valeur.set(…)` et `valeur.get()`, pas `.value`.
 - Un geste ou une animation : `useReducedMotion()` donne un simple fondu, et rien n'attend la fin (`Ouverture`, `Pose`, `Vague`).
-- Services extérieurs : Open-Meteo et Wikimedia Commons seulement, gratuits et sans clé. N'y envoie jamais une adresse, une date précise ou un prénom. Seule exception : les coordonnées d'un lieu public ouvert dans « Explorer », vers Commons.
+- Services extérieurs : Open-Meteo et Wikimedia Commons seulement, gratuits et sans clé. N'y envoie jamais une adresse, une date précise ou un prénom.
 - Versions web : fichiers `.web.ts(x)`. La web app est la vraie app iPhone, teste-la autant.
 
 ## Avant de dire « fait »
@@ -36,3 +36,7 @@ Une dépendance native changée déclenche aussi `.github/workflows/android-essa
 
 Puis regarde les captures une par une, en clair et en sombre.
 `npx expo install` peut être bloqué : les bonnes versions sont dans `node_modules/expo/bundledNativeModules.json`.
+
+## Lien avec Tandem
+
+`src/data/tandem.ts` écrit les échéances dans `events`, la table du calendrier de Tandem. Seulement des lignes avec `batch_id = TAHITI_LOT` : ne touche jamais aux autres, ni au schéma de Tandem.

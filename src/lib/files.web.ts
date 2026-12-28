@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 
 import type { LocalFile } from '@/data/files';
 
+import { auPlus } from './delai';
 import { newId } from './id';
 import { idbDelete, idbGet, idbKeys, idbSet } from './idb';
 import { FILE_LIMIT_BYTES, fitWithin, nextQuality, PHOTO, PICK_LIMIT, QUALITY_STEPS, SCAN, type ImageBudget } from './photoMath';
@@ -25,7 +26,10 @@ async function put(id: string, blob: Blob) {
   remember(id, blob);
 }
 
-export async function openLocalFiles(): Promise<void> {
+/** Les photos déjà là s'affichent tout de suite ; si le stockage traîne, l'app s'ouvre sans les attendre. */
+export const openLocalFiles = (): Promise<void> => auPlus(lireFichiers(), 4000, undefined).catch(() => {});
+
+async function lireFichiers(): Promise<void> {
   try {
     for (const k of await idbKeys()) {
       if (!k.startsWith(PREFIX)) continue;

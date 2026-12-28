@@ -43,6 +43,43 @@
     <noscript>Activez JavaScript pour utiliser Tere.</noscript>
     <div id="root"></div>
     <script>
+      // Garde-fou : si l'app n'est pas affichée après 12 s, on dit où elle bloque et on propose de relancer.
+      window.tereEtape = 'chargement';
+      (function () {
+        var souci = '';
+        window.addEventListener('error', function (e) { souci = souci || e.message || ''; });
+        window.addEventListener('unhandledrejection', function (e) { souci = souci || String((e.reason && e.reason.message) || e.reason || ''); });
+        function relancer() {
+          var fin = function () { location.replace('/'); };
+          if (!navigator.onLine || !navigator.serviceWorker) return fin();
+          setTimeout(fin, 1500);
+          navigator.serviceWorker.getRegistrations().then(function (l) { return Promise.all(l.map(function (r) { return r.unregister(); })); }).then(fin, fin);
+        }
+        var boite = null;
+        setInterval(function () {
+          if (!window.tereEtape) {
+            if (boite) boite.remove();
+            boite = null;
+            depuis = Date.now();
+            return;
+          }
+          if (boite || document.hidden || Date.now() - depuis < 12000) return;
+          boite = document.createElement('div');
+          boite.setAttribute('role', 'alert');
+          boite.style.cssText = 'position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:28px;background:#FBF6EC;color:#0E2F33;font:18px/1.45 -apple-system,system-ui,sans-serif';
+          var ligne = function (t, css) { var d = document.createElement('div'); d.textContent = t; d.style.cssText = css; boite.appendChild(d); };
+          ligne('Tere met trop de temps à s’ouvrir', 'font-size:26px;font-weight:800;line-height:1.15');
+          ligne('Rien n’est perdu. Relance, et si ça recommence, envoie une capture de cet écran.', '');
+          ligne('Étape : ' + window.tereEtape + (souci ? '. ' + souci.slice(0, 200) : ''), 'font-size:15px;color:#48605F');
+          var b = document.createElement('button');
+          b.textContent = 'Relancer';
+          b.style.cssText = 'min-height:52px;border:0;border-radius:26px;background:#006D77;color:#FFFDF7;font:700 17px -apple-system,system-ui,sans-serif';
+          b.onclick = relancer;
+          boite.appendChild(b);
+          document.body.appendChild(boite);
+        }, 500);
+        var depuis = Date.now();
+      })();
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
           navigator.serviceWorker.register('/sw.js').catch(function () {});

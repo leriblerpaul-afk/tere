@@ -1,11 +1,14 @@
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { auPlus } from '@/lib/delai';
 import { Storage } from '@/lib/kv';
 import { supabase } from '@/lib/supabase';
 import type { Couple, Profile } from '@/lib/types';
 
 const CACHE_KEY = 'tere.account';
+/** Au-delà, le serveur est considéré comme injoignable et l'écran suivant le dit. */
+const REPONSE_MS = 9000;
 
 interface AccountCache {
   profile: Profile | null;
@@ -63,7 +66,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     if (!onlineId) return;
-    const { data: profile, error } = await supabase.from('profiles').select('id, display_name, avatar_url, couple_id').eq('id', onlineId).maybeSingle<Profile>();
+    const lire = Promise.resolve(supabase.from('profiles').select('id, display_name, avatar_url, couple_id').eq('id', onlineId).maybeSingle<Profile>());
+    const { data: profile, error } = await auPlus(lire, REPONSE_MS).catch(() => ({ data: null, error: true }));
     if (error) {
       setRefreshedFor(onlineId); // hors ligne : on garde le cache
       return;
@@ -71,16 +75,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let couple: Couple | null = null;
     let partner: Profile | null = null;
     if (profile?.couple_id) {
-      const [c, p] = await Promise.all([
+      const deux = Promise.all([
         supabase.from('couples').select('id, name, invite_code, created_by').eq('id', profile.couple_id).maybeSingle<Couple>(),
         supabase.from('profiles').select('id, display_name, avatar_url, couple_id').eq('couple_id', profile.couple_id).neq('id', onlineId).maybeSingle<Profile>(),
       ]);
-      if (c.error || p.error) {
+      const lu = await auPlus(deux, REPONSE_MS).catch(() => null);
+      if (!lu || lu[0].error || lu[1].error) {
         setRefreshedFor(onlineId);
         return;
       }
-      couple = c.data ?? null;
-      partner = p.data ?? null;
+      couple = lu[0].data ?? null;
+      partner = lu[1].data ?? null;
     }
     const next = { profile: profile ?? null, couple, partner };
     setAccount(next);

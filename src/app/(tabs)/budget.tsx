@@ -3,24 +3,32 @@ import { useMemo } from 'react';
 import { View } from 'react-native';
 
 import { Barre, Repere } from '@/components/budget/Barre';
+import { priceLabel } from '@/components/element/ItemRow';
 import { DepenseRow } from '@/components/budget/DepenseRow';
 import { Equilibre } from '@/components/budget/Equilibre';
+import { QuiPaieElement } from '@/components/budget/QuiPaie';
 import { Row, Section } from '@/components/ui/Bits';
 import { Button, IconButton } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { TabScreen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { useTrip } from '@/data/TripProvider';
+import { useComptes } from '@/data/useComptes';
 import { budgetSummary, CATEGORIES, CATEGORY_LABEL, upcomingPayments } from '@/domain/budget';
+import { sansPayeur } from '@/domain/partage';
 import { plural, shortDate } from '@/lib/dates';
 import { eur, eurRound } from '@/lib/money';
+import { usePeople } from '@/providers/AuthProvider';
 import { spacing } from '@/theme/themes';
 
 export default function BudgetScreen() {
   const { trip, stages, items, expenses } = useTrip();
-  const b = useMemo(() => budgetSummary(trip, items, expenses, stages), [trip, items, expenses, stages]);
+  const { toutes, reglees } = useComptes();
+  const { ids } = usePeople();
+  const aDire = useMemo(() => sansPayeur(items, expenses, ids), [items, expenses, ids]);
+  const b = useMemo(() => budgetSummary(trip, items, reglees, stages), [trip, items, reglees, stages]);
   const next = useMemo(() => upcomingPayments(trip, items, expenses, stages), [trip, items, expenses, stages]);
-  const recent = [...expenses].sort((x, y) => y.spent_on.localeCompare(x.spent_on) || (y.created_at ?? '').localeCompare(x.created_at ?? '')).slice(0, 4);
+  const recent = [...toutes].sort((x, y) => y.spent_on.localeCompare(x.spent_on) || (y.created_at ?? '').localeCompare(x.created_at ?? '')).slice(0, 4);
   const targets = trip.budget_by_category ?? {};
   const shown = CATEGORIES.filter((k) => b.byCategory[k].prevu > 0 || targets[k]);
   const max = Math.max(...shown.map((k) => Math.max(b.byCategory[k].prevu, targets[k] ?? 0)), 1);
@@ -33,6 +41,15 @@ export default function BudgetScreen() {
   return (
     <TabScreen title="Budget" action={<IconButton icon="swap" label="Convertir des francs pacifiques" onPress={() => router.push('/convertisseur')} />}>
       <Equilibre />
+      {aDire.length ? (
+        <Section title={`Qui paie ? ${plural(aDire.length, 'prix', 'prix')} à préciser`}>
+            <View style={{ gap: 2 }}>
+              <Text variant="label">{aDire[0].title}</Text>
+              <Text tone="muted">{[priceLabel(aDire[0]), aDire[0].starts_at ? shortDate(aDire[0].starts_at) : null].filter(Boolean).join(', ')}</Text>
+            </View>
+            <QuiPaieElement key={aDire[0].id} item={aDire[0]} titre="Qui paie ou va payer ?" />
+        </Section>
+      ) : null}
       <Button title="Ajouter une dépense" icon="plus" onPress={() => router.push('/depense/nouvelle')} />
 
       {empty ? (
@@ -100,13 +117,13 @@ export default function BudgetScreen() {
       ) : null}
 
       {recent.length ? (
-        <Section title="Dernières dépenses">
+        <Section title="Nos dépenses">
           <View>
             {recent.map((e, i) => (
               <DepenseRow key={e.id} e={e} last={i === recent.length - 1} />
             ))}
           </View>
-          <Button title={`Voir les ${expenses.length} lignes`} kind="secondary" small style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/depenses')} />
+          <Button title={`Voir les ${toutes.length} lignes`} kind="secondary" small style={{ alignSelf: 'flex-start' }} onPress={() => router.push('/depenses')} />
         </Section>
       ) : null}
 

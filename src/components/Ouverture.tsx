@@ -34,6 +34,9 @@ export function Ouverture() {
         }),
       ),
     );
+    // iOS peut suspendre les animations au retour de Google : le rideau s'enlève quand même.
+    const secours = setTimeout(fin, 1600);
+    return () => clearTimeout(secours);
   }, [visible, reduced, pli, rideau]);
 
   const size = Math.min(width * 0.8, 340);
