@@ -473,6 +473,83 @@ const parcours = {
     await capture(a, 'lot5-infos');
     return [a, p];
   },
+
+  async 'la carte'(b) {
+    await semer();
+    const a = await ouvrir(b, alice);
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
+    for (const x of [a, p]) await x.getByRole('radio', { name: 'Carte' }).click();
+    await a.getByRole('button', { name: 'Fakarava, 4 nuits' }).waitFor();
+    await capture(a, 'lot6-carte');
+    await a.getByRole('radio', { name: 'Société', exact: true }).click();
+    await a.getByRole('button', { name: 'Huahine, pas dans le voyage' }).waitFor();
+    await a.waitForTimeout(700);
+    await capture(a, 'lot6-societe');
+    await p.getByRole('radio', { name: 'Toute la Polynésie' }).click();
+    await p.waitForTimeout(700);
+    await capture(p, 'lot6-tout-nuit');
+
+    // Glisser déplace la carte sans rien ouvrir.
+    const avant = await a.getByRole('button', { name: /^Huahine/ }).boundingBox();
+    await a.mouse.move(150, 640);
+    await a.mouse.down();
+    await a.mouse.move(210, 680, { steps: 6 });
+    await a.mouse.up();
+    await a.waitForTimeout(300);
+    const apres = await a.getByRole('button', { name: /^Huahine/ }).boundingBox();
+    assert.ok(Math.abs(apres.x - avant.x - 60) < 12 && Math.abs(apres.y - avant.y - 40) < 12, `glissé de ${apres.x - avant.x}, ${apres.y - avant.y}`);
+
+    // Une île hors du voyage : la voir de près, puis l'ajouter.
+    await a.getByRole('button', { name: /^Huahine/ }).click();
+    await a.getByRole('button', { name: 'Ajouter au voyage' }).waitFor();
+    await capture(a, 'lot6-ile');
+    await a.getByRole('button', { name: 'Voir de près' }).click();
+    await a.waitForTimeout(700);
+    await capture(a, 'lot6-huahine');
+    await p.getByRole('radio', { name: 'Mon voyage' }).click();
+    await p.waitForTimeout(700);
+    // Amener Moʻorea au centre, puis zoomer jusqu'au récif.
+    const m = await p.getByRole('button', { name: /^Moʻorea/ }).boundingBox();
+    await p.mouse.move(180, 600);
+    await p.mouse.down();
+    await p.mouse.move(360 - m.x - m.width / 2, 600 + 430 - m.y - 22, { steps: 8 });
+    await p.mouse.up();
+    for (let k = 0; k < 4; k++) {
+      await p.getByRole('button', { name: 'Zoomer', exact: true }).click();
+      await p.waitForTimeout(150);
+    }
+    await capture(p, 'lot6-recif-nuit');
+    await a.getByRole('button', { name: /^Huahine/ }).click();
+    await a.getByRole('button', { name: 'Ajouter au voyage' }).click();
+    await a.getByRole('button', { name: 'Ajouter l’étape' }).click();
+    await jusqua(async () => (await sql(`select 1 from tere_stages where island = 'huahine'`)).length === 1, 'Huahine ajoutée');
+    // Une étape du voyage s'ouvre directement.
+    await a.getByRole('radio', { name: 'Mon voyage' }).click();
+    await a.waitForTimeout(700);
+    await a.getByRole('button', { name: /^Moʻorea, 4 nuits/ }).click();
+    await a.getByText('Baie de Cook').first().waitFor();
+
+    // Avec les animations : la pirogue part une fois, et la carte reste juste après un zoom animé.
+    const v = await ouvrir(b, alice, { animations: true });
+    await v.getByRole('radio', { name: 'Carte' }).click();
+    await v.waitForTimeout(1500);
+    await capture(v, 'lot6-pirogue');
+    const cible = async () => (await v.getByRole('button', { name: /^Tahiti, / }).boundingBox()).y;
+    await v.getByRole('radio', { name: 'Société', exact: true }).click();
+    await v.waitForTimeout(1200);
+    const pose = await cible();
+    await v.waitForTimeout(400);
+    assert.equal(await cible(), pose);
+    // Un geste interrompu par un autre ne laisse jamais la carte vide.
+    await v.getByRole('button', { name: 'Zoomer', exact: true }).click();
+    await v.getByRole('button', { name: 'Dézoomer' }).click();
+    await v.getByRole('radio', { name: 'Tuamotu' }).click();
+    await v.waitForTimeout(1200);
+    await v.getByRole('button', { name: /^Fakarava/ }).waitFor();
+    await v.getByRole('button', { name: /^Fakarava/ }).click();
+    await v.getByText('Rotoava').first().waitFor();
+    return [a, p, v];
+  },
 };
 
 const filtre = process.argv[2]?.toLowerCase();
