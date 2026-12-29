@@ -5,8 +5,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ItemRow } from '@/components/element/ItemRow';
 import { Alertes } from '@/components/itineraire/Alertes';
+import { Billet } from '@/components/itineraire/Billet';
 import { Carte } from '@/components/carte/Carte';
 import { Entete } from '@/components/itineraire/Entete';
+import { Envie } from '@/components/itineraire/Envie';
 import { Pose } from '@/components/itineraire/Pose';
 import { EtapeCard } from '@/components/itineraire/EtapeCard';
 import { MaJournee } from '@/components/souvenirs/MaJournee';
@@ -20,6 +22,7 @@ import { Text } from '@/components/ui/Text';
 import { useVague } from '@/components/ui/Vague';
 import { motDuJour } from '@/content/mots';
 import { useTrip } from '@/data/TripProvider';
+import { useBilletsPrets } from '@/data/useBilletsPrets';
 import { checkTrip } from '@/domain/guards';
 import { legs, momentOf, ownerOf } from '@/domain/timeline';
 import { longDate, shortDate } from '@/lib/dates';
@@ -37,6 +40,7 @@ export default function ItineraireScreen() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const debut = useRef<ComponentRef<typeof View>>(null);
   const [mode, setMode] = useState<'fil' | 'carte'>('fil');
+  useBilletsPrets();
   const { today, moment } = momentOf(trip, now);
   const alerts = useMemo(() => checkTrip(trip, stages, items, today), [trip, stages, items, today]);
   const thread = useMemo(() => legs(stages, items), [stages, items]);
@@ -62,6 +66,14 @@ export default function ItineraireScreen() {
         <View ref={debut} collapsable={false} />
         <Entete now={now} />
         <View style={{ padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
+          <Billet now={now} />
+          {moment === 'avant' && stages.length ? <Envie today={today} /> : null}
+          {moment === 'apres' ? (
+            <View style={{ gap: spacing.sm }}>
+              <Button title="Voir le livre du voyage" icon="note" onPress={() => router.push('/livre')} />
+              <Button title="Le voyage en chiffres" icon="route" kind="secondary" onPress={() => router.push('/chiffres')} />
+            </View>
+          ) : null}
           {moment === 'pendant' ? <MaJournee day={today} /> : null}
           {bascule}
           <Alertes alerts={alerts} />
@@ -102,7 +114,7 @@ export default function ItineraireScreen() {
               {stages.length > 1 ? <Button title="Changer l’ordre" icon="swap" kind="ghost" onPress={() => router.push('/etape/ordre')} /> : null}
             </View>
           ) : null}
-          <MotDuJour day={today} />
+          {moment === 'avant' && stages.length ? null : <MotDuJour day={today} />}
         </View>
       </ScrollView>
       {vague}

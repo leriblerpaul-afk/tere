@@ -11,6 +11,8 @@ import { ile } from '@/content/iles';
 import type { Item } from '@/data/tables';
 import { useTasks } from '@/data/useTasks';
 import { useTrip } from '@/data/TripProvider';
+import { billetsDuMoment } from '@/domain/billet';
+import { approche } from '@/domain/envie';
 import { dueLabel, upcoming } from '@/domain/tasks';
 import { detail, itemsOfDay, lodgingOfNight, stageOfDay } from '@/domain/items';
 import { bookings, momentOf, tripKm } from '@/domain/timeline';
@@ -33,6 +35,7 @@ export function Entete({ now }: { now: Date }) {
     return (
       <Bandeau
         now={now}
+        approche={approche(m.days)}
         right={right}
         lagoon={(ink) => (
           <>
@@ -110,7 +113,7 @@ export function Entete({ now }: { now: Date }) {
           ))}
           {program.length === 0 ? <Text style={{ color: ink }}>Rien de prévu, la journée est à vous.</Text> : null}
           {bed ? <Ligne item={bed} ink={ink} text={`Ce soir : ${[bed.title, bed.place].filter(Boolean).join(', ')}`} /> : null}
-          {next && !program.includes(next) ? <Ligne item={next} ink={ink} text={`Prochain trajet : ${detail(next, 'vers') || next.title}, ${shortDate(next.starts_at!)}${timeOf(next.starts_at) ? ` à ${hour(timeOf(next.starts_at))}` : ''}`} /> : null}
+          {next && !program.includes(next) && !billetsDuMoment(items, now).length ? <Ligne item={next} ink={ink} text={`Prochain trajet : ${detail(next, 'vers') || next.title}, ${shortDate(next.starts_at!)}${timeOf(next.starts_at) ? ` à ${hour(timeOf(next.starts_at))}` : ''}`} /> : null}
         </>
       )}>
       {(ink) => (

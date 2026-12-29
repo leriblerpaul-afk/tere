@@ -95,8 +95,9 @@ insert into public.tere_journal (id, couple_id, trip_id, day, user_id, text) val
 insert into public.tere_files (id, couple_id, trip_id, owner_kind, owner_id, kind, mime, storage_path) values
   ('80000000-0000-0000-0000-000000000002', :'espace', '10000000-0000-0000-0000-000000000001', 'day', '2028-05-05', 'photo', 'image/jpeg', :'espace' || '/publiee.jpg'),
   ('80000000-0000-0000-0000-000000000003', :'espace', '10000000-0000-0000-0000-000000000001', 'day', '2028-05-06', 'photo', 'image/jpeg', :'espace' || '/privee.jpg'),
-  ('80000000-0000-0000-0000-000000000004', :'espace', '10000000-0000-0000-0000-000000000001', 'day', '2028-05-05', 'document', 'application/pdf', :'espace' || '/billet.pdf');
-insert into storage.objects (bucket_id, name) select 'tere', :'espace' || n from unnest(array['/publiee.jpg', '/privee.jpg', '/billet.pdf']) n;
+  ('80000000-0000-0000-0000-000000000004', :'espace', '10000000-0000-0000-0000-000000000001', 'day', '2028-05-05', 'document', 'application/pdf', :'espace' || '/billet.pdf'),
+  ('80000000-0000-0000-0000-000000000005', :'espace', '10000000-0000-0000-0000-000000000001', 'day', '2028-05-05', 'document', 'audio/mp4', :'espace' || '/vocal.m4a');
+insert into storage.objects (bucket_id, name) select 'tere', :'espace' || n from unnest(array['/publiee.jpg', '/privee.jpg', '/billet.pdf', '/vocal.m4a']) n;
 
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';

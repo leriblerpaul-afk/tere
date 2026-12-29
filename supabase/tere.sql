@@ -232,7 +232,7 @@ $$;
 -- ---------------------------------------------------------------------
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('tere', 'tere', false, 5242880, array['image/jpeg', 'image/webp', 'application/pdf'])
+values ('tere', 'tere', false, 5242880, array['image/jpeg', 'image/webp', 'application/pdf', 'audio/mp4', 'audio/webm'])
 on conflict (id) do update
   set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 

@@ -104,6 +104,13 @@ export async function storeImage(uri: string, _w: number, _h: number, budget: Im
   return { id, name, mime: 'image/jpeg', ...size, size: blob.size };
 }
 
+/** Un vocal déjà enregistré, gardé tel quel. */
+export async function storeAudio(blob: Blob, mime: string, name: string): Promise<LocalFile> {
+  const id = newId();
+  await put(id, new Blob([blob], { type: mime }));
+  return { id, name, mime, width: null, height: null, size: blob.size };
+}
+
 export const storeRemoteImage = (url: string, w: number, h: number, name: string) => storeImage(url, w, h, PHOTO, name);
 
 export async function pickImages(source: 'library' | 'camera', budget: ImageBudget = PHOTO): Promise<LocalFile[]> {
@@ -130,7 +137,7 @@ export async function pickDocument(): Promise<LocalFile | null> {
   return { id, name: a.name, mime: 'application/pdf', width: null, height: null, size: blob.size };
 }
 
-async function shareBlob(blob: Blob, name: string) {
+export async function shareBlob(blob: Blob, name: string) {
   const file = new File([blob], name, { type: blob.type });
   const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
   const touch = window.matchMedia?.('(pointer: coarse)').matches;
