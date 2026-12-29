@@ -4,19 +4,18 @@ import { Pressable, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Motif } from '@/components/Motif';
 import { Text } from '@/components/ui/Text';
-import { EMOJI_THEME } from '@/content/emojis';
 import { ile } from '@/content/iles';
-import { THEMES_TACHES } from '@/domain/exchange';
-import { progress, type AnyTask, type FamilleTaches } from '@/domain/tasks';
+import { parCategorie, type FamilleTaches } from '@/domain/categories';
+import { progress, type AnyTask } from '@/domain/tasks';
 import { radius, spacing } from '@/theme/themes';
 
-/** Un pan de tissu par famille de tâches : on le touche, sa liste s'ouvre dessous, rangée par thème. */
+/** Un pan de tissu par famille de tâches : on le touche, sa liste s'ouvre dessous, rangée par catégorie. */
 export function Famille({ f, tasks, lignes }: { f: FamilleTaches; tasks: AnyTask[]; lignes: (t: AnyTask[]) => ReactNode }) {
   const [on, setOn] = useState(false);
   const { fond, encre, motif } = ile(f.tissu);
   const p = progress(tasks);
   const fini = p.done === p.total;
-  const themes = f.themes.map((k) => ({ k, list: tasks.filter((t) => t.theme === k) })).filter((x) => x.list.length);
+  const groupes = parCategorie(tasks);
   return (
     <View style={{ gap: spacing.md }}>
       <Pressable
@@ -50,11 +49,11 @@ export function Famille({ f, tasks, lignes }: { f: FamilleTaches; tasks: AnyTask
         </View>
       </Pressable>
       {on
-        ? themes.map(({ k, list }) => (
-            <View key={k} style={{ gap: spacing.xs }}>
-              {themes.length > 1 ? (
+        ? groupes.map(({ cat, list }) => (
+            <View key={cat.id} style={{ gap: spacing.xs }}>
+              {groupes.length > 1 ? (
                 <Text variant="subheading" accessibilityRole="header">
-                  {EMOJI_THEME[k]} {THEMES_TACHES[k]}
+                  {cat.emoji} {cat.label}
                 </Text>
               ) : null}
               {lignes(list)}

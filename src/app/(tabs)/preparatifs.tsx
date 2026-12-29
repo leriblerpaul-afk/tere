@@ -15,7 +15,8 @@ import { Text } from '@/components/ui/Text';
 import type { Task } from '@/data/tables';
 import { useTrip } from '@/data/TripProvider';
 import { useTasks } from '@/data/useTasks';
-import { FAMILLES, LISTS, progress, THEME_ORDER, upcoming, type AnyTask } from '@/domain/tasks';
+import { categorieDe, FAMILLES, parCategorie } from '@/domain/categories';
+import { LISTS, progress, upcoming, type AnyTask } from '@/domain/tasks';
 import { momentOf } from '@/domain/timeline';
 import { plural } from '@/lib/dates';
 import { usePeople } from '@/providers/AuthProvider';
@@ -87,22 +88,22 @@ function Compte({ done, total }: { done: number; total: number }) {
 
 function AFaire({ tasks, today }: { tasks: AnyTask[]; today: string }) {
   const { trip } = useTrip();
-  const familles = FAMILLES.map((f) => ({ f, list: tasks.filter((t) => f.themes.includes(t.theme)) })).filter((x) => x.list.length);
-  const themes = THEME_ORDER.map((k) => tasks.filter((t) => t.theme === k)).filter((l) => l.length);
+  const familles = FAMILLES.map((f) => ({ f, list: tasks.filter((t) => categorieDe(t).famille === f.id) })).filter((x) => x.list.length);
+  const groupes = parCategorie(tasks);
   const p = progress(tasks);
   const next = upcoming(tasks, trip).slice(0, 3);
   if (!tasks.length) return <EmptyState title="Liste vide" motif="tiare" />;
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.lg }}>
-        <Couronne done={themes.map((l) => l.every((x) => x.done_at))}>
+        <Couronne done={groupes.map((g) => g.list.every((x) => x.done_at))}>
           <Text variant="heading" tabular>
             {p.done} / {p.total}
           </Text>
         </Couronne>
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="heading">{p.done === p.total ? 'Tout est prêt !' : `${plural(p.total - p.done, 'tâche')} à faire`}</Text>
-          <Text tone="muted">Une fleur s’ouvre pour chaque thème terminé.</Text>
+          <Text tone="muted">Une fleur s’ouvre pour chaque catégorie terminée.</Text>
         </View>
       </View>
       {next.length ? (

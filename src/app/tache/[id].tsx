@@ -16,7 +16,7 @@ export default function TacheScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { store } = useData();
   const t = useTasks().find((x) => x.id === id);
-  const [initial] = useState(() => (t ? { list: t.list, theme: t.theme, title: t.title, notes: t.notes ?? '', assignee: t.assignee, days_before: t.days_before } : null));
+  const [initial] = useState(() => (t ? { list: t.list, ref: t.ref, theme: t.theme, title: t.title, notes: t.notes ?? '', assignee: t.assignee, days_before: t.days_before } : null));
   if (!t || !initial)
     return (
       <SubScreen title="Tâche" modal>

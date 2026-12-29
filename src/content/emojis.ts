@@ -1,8 +1,7 @@
-import type { Theme } from '@/data/tables';
+import type { Task } from '@/data/tables';
+import { categorieDe, emojiChoisi } from '@/domain/categories';
 
-export const EMOJI_THEME: Record<Theme, string> = { papiers: '🛂', reservations: '✈️', sante: '🩺', assurance: '🛟', argent: '💳', telephone: '📱', maison: '🏡', valise: '🧳' };
-
-/** Un petit dessin par tâche du contenu de départ. Les tâches ajoutées à la main prennent celui de leur thème. */
+/** Un petit dessin par tâche du contenu de départ. Les tâches ajoutées à la main prennent celui de leur catégorie. */
 const EMOJI_TACHE: Record<string, string> = {
   passeports: '🛂', esta: '🗽', permis: '🚗', copies: '🗂️', biosecurite: '🍯',
   vols: '✈️', 'vols-iles': '🛩️', hebergements: '🛖', baleines: '🐋', ferry: '⛴️', plongee: '🤿', voiture: '🛵', aeroport: '🚕', enregistrement: '🎫',
@@ -13,4 +12,6 @@ const EMOJI_TACHE: Record<string, string> = {
   'r-plongee': '🤿', 'r-extras': '🧾', 'r-perles': '🦪', 'r-coquillages': '🐚', 'r-heure': '🕐', 'r-xpf': '🪙', 'r-chambre': '🛏️',
 };
 
-export const emojiDe = (t: { ref: string | null; theme: Theme }): string => EMOJI_TACHE[(t.ref ?? '').replace(/^tere-/, '').split(':')[0]] ?? EMOJI_THEME[t.theme];
+export const emojiDe = (t: Pick<Task, 'ref' | 'theme'>): string => emojiChoisi(t) ?? EMOJI_TACHE[(t.ref ?? '').replace(/^tere-/, '').split(':')[0]] ?? categorieDe(t).emoji;
+
+export const EMOJIS_PROPOSES = ['🌺', '🏝️', '🐠', '🐢', '🐋', '🦈', '🤿', '🏄', '🛶', '⛵', '✈️', '🛖', '🚗', '🛵', '🚲', '🥾', '🌋', '🌅', '🍍', '🥥', '🍹', '🍽️', '📷', '🎁', '💍', '💌', '❤️', '🎉', '🧴', '🕶️', '👙', '👒', '💊', '📄', '🔑', '💶', '📞', '📦', '🐾', '⭐'];

@@ -49,7 +49,7 @@ Cet exemple est fictif. Il est relu et importé à chaque vérification automati
 | Voyage | `format` | `tere-voyage/1` |
 | `etapes[]` | `ref`, `ile`, `arrivee`, `depart` | dates `AAAA-MM-JJ` |
 | `elements[]` | `ref`, `type`, `titre` | `type` : `hebergement`, `transport`, `activite`, `repas`, `note` |
-| `taches[]` | `ref`, `theme`, `titre` | `theme` : `papiers`, `reservations`, `sante`, `argent`, `telephone`, `assurance`, `maison`, `valise` |
+| `taches[]` | `ref`, `theme`, `titre` | `theme` : `papiers`, `documents`, `douane`, `assurance`, `argent`, `travail`, `vols`, `vols_iles`, `bateau`, `logement`, `vehicule`, `transfert`, `activites`, `restos`, `reservations`, `sante`, `achats`, `valise`, `telephone`, `photo`, `maison`, `animaux`, `cadeaux`, `divers` |
 
 - **`ref`** est l'identité de la ligne. La garder d'une version à l'autre met la ligne à jour ; en changer crée une nouvelle ligne.
   Le même `ref` importé sur les deux téléphones ne crée pas de doublon.

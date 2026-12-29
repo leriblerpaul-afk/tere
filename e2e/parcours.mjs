@@ -491,6 +491,28 @@ const parcours = {
 
     await jusqua(async () => (await sql(`select 1 from events where title = '🌺 Demander un ESTA chacun' and start_at = '2028-01-31T23:00Z' and notes like 'Pour Bob%'`)).length === 1, 'date suivie dans Tandem');
 
+    // Une tâche à nous : catégorie créée sur place, emoji de la tâche tapé au clavier, visible chez Bob.
+    await a.getByRole('button', { name: 'Ajouter une tâche' }).click();
+    await a.getByRole('textbox', { name: 'Tâche' }).fill('Réserver le dîner d’exemple');
+    await a.getByRole('radio', { name: 'Restaurants' }).click();
+    await capture(a, 'lot11-categories');
+    await a.getByRole('radio', { name: 'À préparer' }).click();
+    await a.getByRole('button', { name: 'Créer une catégorie' }).click();
+    await a.getByLabel('Nom de la catégorie').fill('Lune de miel');
+    await a.getByRole('radio', { name: '💍' }).click();
+    await capture(a, 'lot11-creer');
+    await a.getByRole('button', { name: 'Créer la catégorie' }).click();
+    assert.equal(await a.getByRole('radio', { name: 'Lune de miel' }).getAttribute('aria-checked'), 'true');
+    await a.getByRole('button', { name: 'Changer l’emoji' }).click();
+    await a.getByLabel('Un autre emoji').fill('🦄');
+    await capture(a, 'lot11-emoji');
+    await a.getByRole('button', { name: 'Enregistrer' }).click();
+    await jusqua(async () => (await sql(`select 1 from tere_tasks where theme = 'perso/preparer/💍/Lune de miel|🦄'`)).length === 1, 'tâche avec sa catégorie');
+    await p.getByRole('button', { name: /^À préparer, 0 sur/ }).click();
+    await p.getByRole('heading', { name: /Lune de miel/ }).scrollIntoViewIfNeeded();
+    await p.getByRole('checkbox', { name: 'Réserver le dîner d’exemple' }).waitFor();
+    await capture(p, 'lot11-chez-bob-nuit');
+
     // Changer le départ décale les échéances.
     await sql(`update tere_trips set leave_on = '2028-05-04' where id = $1`, [u(1)]);
     await sql(`update tere_items set details = details || '{"compagnie":"Air Tahiti"}' where id = $1`, [u(24)]);
