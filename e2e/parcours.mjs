@@ -1,6 +1,6 @@
 /** Parcours complets dans un vrai navigateur. Voir e2e/README.md. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { copyFileSync, readFileSync } from 'node:fs';
 
 import { APP, capture, choisirDate, chromium, FORMATS, ouvrir } from './outils.mjs';
 import { arreter, demarrer, PERSONNES, session, sql, vider } from './serveur.mjs';
@@ -41,6 +41,12 @@ async function imageFictive(b) {
   const buffer = await page.screenshot({ type: 'jpeg', quality: 92 });
   await page.close();
   return buffer;
+}
+
+/** Choisit un fichier avec le bouton nommé. */
+async function fichier(x, bouton, f) {
+  const [c] = await Promise.all([x.waitForEvent('filechooser'), x.getByRole('button', { name: bouton }).last().click()]);
+  await c.setFiles(f);
 }
 
 /** Voyage fictif déjà rempli, écrit comme le ferait l'app. */
@@ -243,6 +249,113 @@ const parcours = {
     const fin = await ouvrir(b, bob, { heure: '2028-06-01T10:00:00Z' });
     await fin.getByText('Quel voyage !').waitFor();
     return [...pages, fin];
+  },
+
+  /** Avant le départ : l'île de la semaine et le paysage qui se rapproche ; puis le billet, la veille, sans réseau. */
+  async 'accueil et billet'(b) {
+    const { u } = await semer();
+    await sql(`update tere_items set status = 'reserve', booking_ref = 'EXEMPLE', details = details || '{"compagnie":"Compagnie d’exemple","numero":"EX 123","bagages":"23 kg"}' where id = $1`, [u(24)]);
+    const loin = await ouvrir(b, alice, { heure: '2027-09-06T09:00:00Z' });
+    await loin.getByRole('button', { name: /^L’île de la semaine/ }).waitFor();
+    await loin.getByRole('button', { name: /^C’est réservé/ }).waitFor();
+    await capture(loin, 'lot14-envie-loin');
+    const ile1 = await loin.getByRole('button', { name: /^L’île de la semaine/ }).getAttribute('aria-label');
+    await loin.clock.setFixedTime(new Date('2027-09-13T09:00:00Z'));
+    await loin.reload();
+    await loin.getByRole('button', { name: /^L’île de la semaine/ }).waitFor();
+    assert.notEqual(await loin.getByRole('button', { name: /^L’île de la semaine/ }).getAttribute('aria-label'), ile1, 'une autre île la semaine suivante');
+    const pres = await ouvrir(b, bob, { format: 'petit', theme: 'dark', heure: '2028-04-25T17:00:00Z' });
+    await pres.getByText('Dans 8 jours').waitFor();
+    await capture(pres, 'lot14-envie-pres-nuit');
+    await pres.getByRole('button', { name: /^L’île de la semaine/ }).click();
+    await pres.waitForURL(/explorer/);
+
+    // La veille du vol : Alice range le billet, Bob le garde sans rien faire et l'ouvre sans réseau.
+    const heure = '2028-05-09T22:00:00Z';
+    const a = await ouvrir(b, alice, { heure });
+    await a.getByText('Demain, dans 22 h 15').waitFor();
+    await a.getByRole('button', { name: 'Ajouter le billet' }).click();
+    await fichier(a, 'Ajouter un document', { name: 'Billet d’exemple.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF') });
+    await a.getByRole('button', { name: 'Enregistrer le document' }).click();
+    await jusqua(async () => (await sql(`select 1 from tere_files where kind = 'document'`)).length === 1, 'billet envoyé');
+    await a.goto(APP);
+    await a.getByText('Lisible même sans réseau').waitFor();
+    await a.getByRole('button', { name: 'Copier' }).click();
+    await a.getByRole('button', { name: 'Copiée' }).waitFor();
+    await capture(a, 'lot14-billet');
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark', heure });
+    await p.getByText('Lisible même sans réseau').waitFor();
+    await jusqua(() => p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.active), 'réserve hors ligne prête', 20000);
+    await p.context().setOffline(true);
+    await p.reload();
+    await p.getByText('Lisible même sans réseau').waitFor();
+    await capture(p, 'lot14-billet-nuit');
+    // Sur téléphone, le billet part vers la feuille de partage ; ici, le navigateur l'enregistre.
+    const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Ouvrir Billet d’exemple' }).click()]);
+    assert.match(readFileSync(await d.path(), 'latin1'), /^%PDF/);
+    return [loin, pres, a, p];
+  },
+
+  /** Rêves cochés avec leur photo, voyage en chiffres, puis le livre en PDF. */
+  async 'rêves, chiffres et livre'(b) {
+    const { u, c } = await semer();
+    const image = await imageFictive(b);
+    const heure = '2028-05-08T20:30:00Z';
+    const a = await ouvrir(b, alice, { heure });
+    await a.getByRole('tab', { name: 'Itinéraire' }).waitFor();
+    await a.goto(`${APP}/reves`);
+    assert.equal(await a.getByText('Voir une baleine').count(), 0, 'pas de baleine en mai');
+    await a.getByRole('button', { name: 'Ajouter : Nager avec une raie' }).click();
+    await a.getByRole('textbox', { name: 'Un rêve à vous' }).fill('Danser pieds nus sur la plage');
+    await a.getByRole('button', { name: 'Ajouter ce rêve' }).click();
+    await a.getByRole('checkbox', { name: 'Danser pieds nus sur la plage' }).waitFor();
+    // Bob le voit, le coche, ajoute la photo.
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark', heure });
+    await p.getByRole('tab', { name: 'Itinéraire' }).waitFor();
+    await p.goto(`${APP}/idees`);
+    assert.equal(await p.getByText('Nager avec une raie').count(), 0, 'les rêves ne se mélangent pas aux idées');
+    await p.goto(`${APP}/reves`);
+    await p.getByRole('checkbox', { name: 'Nager avec une raie' }).click();
+    await p.getByText('Réalisé le lundi 8 mai').waitFor();
+    await fichier(p, 'Ajouter des photos', { name: 'raie.jpg', mimeType: 'image/jpeg', buffer: image });
+    await p.getByRole('button', { name: 'Photo 1 sur 1, agrandir' }).waitFor();
+    await jusqua(async () => (await sql(`select 1 from tere_files where kind = 'photo'`)).length === 1, 'photo du rêve envoyée');
+    await capture(p, 'lot14-reves-nuit');
+    await a.getByText('1 rêve réalisé sur 2').waitFor();
+    await capture(a, 'lot14-reves');
+
+    // Deux journées racontées.
+    await a.goto(`${APP}/jour/2028-05-07`);
+    await a.getByLabel('Mes mots').fill('L’eau était si claire qu’on voyait nos ombres au fond. On a suivi une raie jusqu’au bord du récif, sans un bruit, puis on est rentrés affamés.');
+    for (let k = 1; k <= 3; k++) {
+      await fichier(a, 'Ajouter des photos', { name: `lagon-${k}.jpg`, mimeType: 'image/jpeg', buffer: image });
+      await a.getByRole('button', { name: `Photo ${k} sur ${k}, agrandir` }).waitFor();
+    }
+    await sql(`insert into tere_journal (id, couple_id, trip_id, day, user_id, text) values ($1,$2,$3,'2028-05-07',$4,'Première raie de ma vie !'), ($5,$2,$3,'2028-05-05',$4,'Le marché au petit matin, les fleurs partout.')`, [u(90), c, u(1), bob.id, u(91)]);
+    await sql(`insert into tere_expenses (id, couple_id, trip_id, title, category, spent_on, amount_minor, currency, rate_micro, eur_cents, paid_by, split_mode, shares) values ($1,$2,$3,'Dîner d’exemple','repas','2028-05-07',9000,'XPF',8380,7542,$4,'moitie',$5)`, [u(92), c, u(1), alice.id, JSON.stringify([{ user: alice.id, cents: 3771 }, { user: bob.id, cents: 3771 }])]);
+    await jusqua(async () => (await sql(`select 1 from tere_files where kind = 'photo'`)).length === 4, 'photos envoyées');
+
+    // Au retour : l'accueil propose le livre et les chiffres.
+    const r = await ouvrir(b, bob, { heure: '2028-06-01T10:00:00Z' });
+    await r.getByRole('button', { name: 'Voir le livre du voyage' }).waitFor();
+    await capture(r, 'lot14-retour');
+    await r.getByRole('button', { name: 'Le voyage en chiffres' }).click();
+    await r.getByText('Dîner d’exemple').waitFor();
+    await capture(r, 'lot14-chiffres');
+    await Promise.all([r.waitForEvent('download'), r.getByRole('button', { name: 'Partager en image' }).click()]);
+    await r.goto(`${APP}/livre`);
+    await r.getByRole('button', { name: 'Garder le PDF' }).waitFor({ timeout: 40000 });
+    assert.equal(await r.getByText(/photos? manque/).count(), 0);
+    await capture(r, 'lot14-livre');
+    const [d] = await Promise.all([r.waitForEvent('download'), r.getByRole('button', { name: 'Garder le PDF' }).click()]);
+    const chemin = await d.path();
+    assert.match(readFileSync(chemin, 'latin1').slice(0, 8), /^%PDF-1\.4/);
+    if (process.env.LIVRE) copyFileSync(chemin, process.env.LIVRE);
+    const v = await ouvrir(b, alice, { heure: '2028-02-01T10:00:00Z', format: 'petit', theme: 'dark' });
+    await v.getByRole('tab', { name: 'Itinéraire' }).waitFor();
+    await v.goto(`${APP}/chiffres`);
+    await v.getByText('Le compteur démarre au départ').waitFor();
+    return [a, p, r, v];
   },
 
   async 'importer un voyage'(b) {
@@ -676,10 +789,6 @@ const parcours = {
     await p.getByRole('button', { name: /^Tahiti, 4 au/ }).waitFor();
 
     // Un billet en PDF, rattaché au vol, que Bob retrouve.
-    const fichier = async (x, bouton, f) => {
-      const [c] = await Promise.all([x.waitForEvent('filechooser'), x.getByRole('button', { name: bouton }).last().click()]);
-      await c.setFiles(f);
-    };
     const pdf = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF');
     await a.goto(`${APP}/element/${u(24)}`);
     await fichier(a, 'Ajouter un document', { name: 'Billet d’exemple.pdf', mimeType: 'application/pdf', buffer: pdf });
@@ -759,7 +868,7 @@ const parcours = {
     // Trois mois avant : pas de prévision, seulement ce qui est habituel, dit comme tel.
     const t = await ouvrir(b, alice, { format: 'petit', heure: '2028-02-01T09:00:00Z' });
     await t.getByRole('button', { name: /^Moʻorea, 6 au/ }).click();
-    await t.getByText('En mai, d’habitude').waitFor();
+    await t.getByText('En mai, d’habitude', { exact: true }).waitFor();
     await capture(t, 'lot7-normales');
     return [a, p, t];
   },

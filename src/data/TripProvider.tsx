@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { estReve } from '@/domain/reves';
 import { byArrival } from '@/domain/stages';
 
 import { useData, useSyncState } from './DataProvider';
@@ -10,6 +11,8 @@ export interface TripData {
   trip: Trip | null;
   stages: Stage[];
   items: Item[];
+  /** La liste de rêves, rangée à part : voir `domain/reves.ts`. */
+  reves: Item[];
   expenses: Expense[];
   /** Toutes les lignes, supprimées comprises. Les écrans passent par `useTasks()`. */
   taskRows: Task[];
@@ -18,7 +21,7 @@ export interface TripData {
   files: TripFile[];
 }
 
-const EMPTY: TripData = { trip: null, stages: [], items: [], expenses: [], taskRows: [], likes: [], journal: [], files: [] };
+const EMPTY: TripData = { trip: null, stages: [], items: [], reves: [], expenses: [], taskRows: [], likes: [], journal: [], files: [] };
 const KEY: Record<TableName, keyof TripData> = {
   tere_trips: 'trip',
   tere_stages: 'stages',
@@ -68,7 +71,12 @@ export function TripProvider({ children }: { children: ReactNode }) {
       setData((prev) => {
         const next = { ...(prev ?? EMPTY) } as Record<string, unknown>;
         tables.forEach((t, i) => {
-          if (versions.get(t) === mine[i]) next[KEY[t]] = values[i];
+          if (versions.get(t) !== mine[i]) return;
+          next[KEY[t]] = values[i];
+          if (t === 'tere_items') {
+            next.items = (values[i] as Item[]).filter((x) => !estReve(x));
+            next.reves = (values[i] as Item[]).filter(estReve);
+          }
         });
         return next as unknown as TripData;
       });
