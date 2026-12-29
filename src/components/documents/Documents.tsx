@@ -36,8 +36,8 @@ export function Documents({ kind, id, prive = false }: { kind: OwnerKind; id: st
   );
 }
 
-export function DocumentRow({ file, last }: { file: TripFile; last?: boolean }) {
-  const { store } = useData();
+/** Ouvre un document gardé sur ce téléphone, ou le télécharge d'abord. `vue` s'affiche à côté du bouton. */
+export function useOuvrir(file: TripFile) {
   const ici = !!useLocalFile(file);
   const [voir, setVoir] = useState<number | null>(null);
   const image = file.mime.startsWith('image/');
@@ -52,6 +52,12 @@ export function DocumentRow({ file, last }: { file: TripFile; last?: boolean }) 
       showError(e);
     }
   }
+  return { ici, nom, ouvrir, vue: image ? <PhotoViewer photos={[file]} index={voir} onIndex={setVoir} /> : null };
+}
+
+export function DocumentRow({ file, last }: { file: TripFile; last?: boolean }) {
+  const { store } = useData();
+  const { ici, nom, ouvrir, vue } = useOuvrir(file);
   const supprimer = () =>
     Alert.alert(`Supprimer « ${nom} » ?`, file.private ? 'Il n’existe que sur ce téléphone.' : 'Il disparaîtra de vos deux téléphones.', [
       { text: 'Annuler', style: 'cancel' },
@@ -65,7 +71,7 @@ export function DocumentRow({ file, last }: { file: TripFile; last?: boolean }) 
         </View>
         <IconButton icon="trash" label={`Supprimer ${nom}`} onPress={supprimer} />
       </View>
-      {image ? <PhotoViewer photos={[file]} index={voir} onIndex={setVoir} /> : null}
+      {vue}
     </>
   );
 }

@@ -43,6 +43,12 @@ async function imageFictive(b) {
   return buffer;
 }
 
+/** Choisit un fichier avec le bouton nommé. */
+async function fichier(x, bouton, f) {
+  const [c] = await Promise.all([x.waitForEvent('filechooser'), x.getByRole('button', { name: bouton }).last().click()]);
+  await c.setFiles(f);
+}
+
 /** Voyage fictif déjà rempli, écrit comme le ferait l'app. */
 async function semer() {
   const [{ couple_id: c }] = await sql('select couple_id from profiles where id = $1', [alice.id]);
@@ -243,6 +249,51 @@ const parcours = {
     const fin = await ouvrir(b, bob, { heure: '2028-06-01T10:00:00Z' });
     await fin.getByText('Quel voyage !').waitFor();
     return [...pages, fin];
+  },
+
+  /** Avant le départ : l'île de la semaine et le paysage qui se rapproche ; puis le billet, la veille, sans réseau. */
+  async 'accueil et billet'(b) {
+    const { u } = await semer();
+    await sql(`update tere_items set status = 'reserve', booking_ref = 'EXEMPLE', details = details || '{"compagnie":"Compagnie d’exemple","numero":"EX 123","bagages":"23 kg"}' where id = $1`, [u(24)]);
+    const loin = await ouvrir(b, alice, { heure: '2027-09-06T09:00:00Z' });
+    await loin.getByRole('button', { name: /^L’île de la semaine/ }).waitFor();
+    await loin.getByRole('button', { name: /^C’est réservé/ }).waitFor();
+    await capture(loin, 'lot14-envie-loin');
+    const ile1 = await loin.getByRole('button', { name: /^L’île de la semaine/ }).getAttribute('aria-label');
+    await loin.clock.setFixedTime(new Date('2027-09-13T09:00:00Z'));
+    await loin.reload();
+    await loin.getByRole('button', { name: /^L’île de la semaine/ }).waitFor();
+    assert.notEqual(await loin.getByRole('button', { name: /^L’île de la semaine/ }).getAttribute('aria-label'), ile1, 'une autre île la semaine suivante');
+    const pres = await ouvrir(b, bob, { format: 'petit', theme: 'dark', heure: '2028-04-25T17:00:00Z' });
+    await pres.getByText('Dans 8 jours').waitFor();
+    await capture(pres, 'lot14-envie-pres-nuit');
+    await pres.getByRole('button', { name: /^L’île de la semaine/ }).click();
+    await pres.waitForURL(/explorer/);
+
+    // La veille du vol : Alice range le billet, Bob le garde sans rien faire et l'ouvre sans réseau.
+    const heure = '2028-05-09T22:00:00Z';
+    const a = await ouvrir(b, alice, { heure });
+    await a.getByText('Demain, dans 22 h 15').waitFor();
+    await a.getByRole('button', { name: 'Ajouter le billet' }).click();
+    await fichier(a, 'Ajouter un document', { name: 'Billet d’exemple.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF') });
+    await a.getByRole('button', { name: 'Enregistrer le document' }).click();
+    await jusqua(async () => (await sql(`select 1 from tere_files where kind = 'document'`)).length === 1, 'billet envoyé');
+    await a.goto(APP);
+    await a.getByText('Lisible même sans réseau').waitFor();
+    await a.getByRole('button', { name: 'Copier' }).click();
+    await a.getByRole('button', { name: 'Copiée' }).waitFor();
+    await capture(a, 'lot14-billet');
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark', heure });
+    await p.getByText('Lisible même sans réseau').waitFor();
+    await jusqua(() => p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.active), 'réserve hors ligne prête', 20000);
+    await p.context().setOffline(true);
+    await p.reload();
+    await p.getByText('Lisible même sans réseau').waitFor();
+    await capture(p, 'lot14-billet-nuit');
+    // Sur téléphone, le billet part vers la feuille de partage ; ici, le navigateur l'enregistre.
+    const [d] = await Promise.all([p.waitForEvent('download'), p.getByRole('button', { name: 'Ouvrir Billet d’exemple' }).click()]);
+    assert.match(readFileSync(await d.path(), 'latin1'), /^%PDF/);
+    return [loin, pres, a, p];
   },
 
   async 'importer un voyage'(b) {
@@ -676,10 +727,6 @@ const parcours = {
     await p.getByRole('button', { name: /^Tahiti, 4 au/ }).waitFor();
 
     // Un billet en PDF, rattaché au vol, que Bob retrouve.
-    const fichier = async (x, bouton, f) => {
-      const [c] = await Promise.all([x.waitForEvent('filechooser'), x.getByRole('button', { name: bouton }).last().click()]);
-      await c.setFiles(f);
-    };
     const pdf = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF');
     await a.goto(`${APP}/element/${u(24)}`);
     await fichier(a, 'Ajouter un document', { name: 'Billet d’exemple.pdf', mimeType: 'application/pdf', buffer: pdf });
