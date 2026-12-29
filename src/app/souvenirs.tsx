@@ -1,7 +1,9 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { SouvenirsJour } from '@/components/souvenirs/Souvenirs';
 import { Section } from '@/components/ui/Bits';
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SubScreen } from '@/components/ui/Screen';
 import { useTrip } from '@/data/TripProvider';
@@ -27,7 +29,7 @@ export default function SouvenirsScreen() {
           ))}
         </View>
       ) : (
-        <EmptyState title="À écrire sur place" message="Dès le premier jour, ajoutez ici vos photos et quelques mots, chacun de votre côté." motif="hibiscus" />
+        <EmptyState title="À écrire sur place" message="Dès le premier jour, ajoutez ici vos photos et quelques mots, chacun de votre côté." motif="hibiscus" action={<Button title="Voir la page du premier jour" icon="camera" kind="secondary" onPress={() => router.push({ pathname: '/jour/[day]', params: { day: trip.leave_on ?? trip.start_on } })} />} />
       )}
     </SubScreen>
   );

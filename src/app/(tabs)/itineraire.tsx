@@ -9,6 +9,8 @@ import { Carte } from '@/components/carte/Carte';
 import { Entete } from '@/components/itineraire/Entete';
 import { Pose } from '@/components/itineraire/Pose';
 import { EtapeCard } from '@/components/itineraire/EtapeCard';
+import { MaJournee } from '@/components/souvenirs/MaJournee';
+import { SouvenirsEtape } from '@/components/souvenirs/Souvenirs';
 import { Button } from '@/components/ui/Button';
 import { Fil } from '@/components/ui/Couture';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -35,7 +37,7 @@ export default function ItineraireScreen() {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const debut = useRef<ComponentRef<typeof View>>(null);
   const [mode, setMode] = useState<'fil' | 'carte'>('fil');
-  const { today } = momentOf(trip, now);
+  const { today, moment } = momentOf(trip, now);
   const alerts = useMemo(() => checkTrip(trip, stages, items, today), [trip, stages, items, today]);
   const thread = useMemo(() => legs(stages, items), [stages, items]);
 
@@ -60,6 +62,7 @@ export default function ItineraireScreen() {
         <View ref={debut} collapsable={false} />
         <Entete now={now} />
         <View style={{ padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
+          {moment === 'pendant' ? <MaJournee day={today} /> : null}
           {bascule}
           <Alertes alerts={alerts} />
           {stages.length === 0 ? (
@@ -86,6 +89,7 @@ export default function ItineraireScreen() {
                       onPlace={(y) => debut.current?.measureInWindow((_x, y0) => scroll.current?.scrollTo({ y: Math.max(0, y - y0 - 170), animated: true }))}
                       onEnd={() => router.setParams({ nouvelle: undefined })}>
                       <EtapeCard stage={leg.before} stages={stages} trip={trip} items={items.filter((i) => ownerOf(i, stages)?.id === leg.before!.id)} />
+                      <SouvenirsEtape stage={leg.before} stages={stages} />
                     </Pose>
                   ) : null}
                 </View>

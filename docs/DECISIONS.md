@@ -95,3 +95,7 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 
 - **Dans `theme`, sans colonne en plus** : `vols`, `vols|🐠` (emoji de la tâche), `perso/preparer/💍/Lune de miel` (catégorie à vous). La base n'a pas à changer et la synchro non plus. Voir `src/domain/categories.ts`.
 - **Une catégorie à vous vit avec ses tâches** : elle disparaît quand plus aucune ne l'utilise.
+
+## Raconter la journée (29 décembre)
+
+- **La journée du jour est en tête du fil** pendant le voyage (`MaJournee`), avec photo et album en un geste. Les journées déjà racontées défilent sous la carte de leur étape (`SouvenirsEtape`).

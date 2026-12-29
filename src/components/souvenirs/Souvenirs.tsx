@@ -1,11 +1,14 @@
 import { router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
 import { Text } from '@/components/ui/Text';
 import { useTrip } from '@/data/TripProvider';
-import { shortDate } from '@/lib/dates';
+import type { Stage } from '@/data/tables';
+import { stageOfDay } from '@/domain/items';
+import { joursRacontes } from '@/domain/souvenirs';
+import { plural, shortDate } from '@/lib/dates';
 import { usePeople } from '@/providers/AuthProvider';
 import { useColors } from '@/theme/ThemeProvider';
 import { radius, spacing } from '@/theme/themes';
@@ -52,5 +55,38 @@ export function SouvenirsJour({ day }: { day: string }) {
         </Text>
       ))}
     </Pressable>
+  );
+}
+
+/** Sous la carte d'une étape : ses journées déjà racontées, à faire défiler. */
+export function SouvenirsEtape({ stage, stages }: { stage: Stage; stages: Stage[] }) {
+  const c = useColors();
+  const { journal, files } = useTrip();
+  const jours = joursRacontes(journal, files).filter((j) => stageOfDay(stages, j.day)?.id === stage.id);
+  if (!jours.length) return null;
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={`Journées racontées, ${stage.name}`} style={{ marginHorizontal: -spacing.lg, flexGrow: 0 }} contentContainerStyle={{ gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm }}>
+      {jours.map(({ day, photos, text }) => (
+        <Pressable
+          key={day}
+          accessibilityRole="button"
+          accessibilityLabel={`Souvenirs du ${shortDate(day)}`}
+          onPress={() => router.push({ pathname: '/jour/[day]', params: { day } })}
+          style={({ pressed }) => ({ width: 132, gap: spacing.xs, opacity: pressed ? 0.7 : 1 })}>
+          {photos[0] ? (
+            <Photo file={photos[0]} style={{ width: 132, height: 104, borderRadius: radius.md }} />
+          ) : (
+            <View style={{ width: 132, height: 104, borderRadius: radius.md, backgroundColor: c.surfaceAlt, padding: spacing.sm + 2 }}>
+              <Text variant="caption" numberOfLines={4}>
+                {text}
+              </Text>
+            </View>
+          )}
+          <Text variant="caption" tone="muted">
+            {[shortDate(day), photos.length > 1 ? plural(photos.length, 'photo') : null].filter(Boolean).join(', ')}
+          </Text>
+        </Pressable>
+      ))}
+    </ScrollView>
   );
 }

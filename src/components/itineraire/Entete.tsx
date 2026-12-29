@@ -111,12 +111,6 @@ export function Entete({ now }: { now: Date }) {
           {program.length === 0 ? <Text style={{ color: ink }}>Rien de prévu, la journée est à vous.</Text> : null}
           {bed ? <Ligne item={bed} ink={ink} text={`Ce soir : ${[bed.title, bed.place].filter(Boolean).join(', ')}`} /> : null}
           {next && !program.includes(next) ? <Ligne item={next} ink={ink} text={`Prochain trajet : ${detail(next, 'vers') || next.title}, ${shortDate(next.starts_at!)}${timeOf(next.starts_at) ? ` à ${hour(timeOf(next.starts_at))}` : ''}`} /> : null}
-          <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/jour/[day]', params: { day: m.today } })} style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Icon name="camera" color={ink} size={21} />
-            <Text variant="label" style={{ color: ink, flex: 1 }}>
-              Raconter la journée
-            </Text>
-          </Pressable>
         </>
       )}>
       {(ink) => (

@@ -9,6 +9,7 @@ import type { OwnerKind } from '@/data/tables';
 import { useTrip } from '@/data/TripProvider';
 import { Alert } from '@/lib/alert';
 import { deleteLocal, localUri, pickImages } from '@/lib/files';
+import { useColors } from '@/theme/ThemeProvider';
 import { radius, spacing } from '@/theme/themes';
 
 import { Photo } from './Photo';
@@ -23,8 +24,9 @@ export function useFilesOf(kind: OwnerKind, id: string | null | undefined, what:
 
 export const showError = (e: unknown) => Alert.alert('Ça n’a pas marché', e instanceof Error ? e.message : String(e));
 
-/** Deux boutons : galerie et appareil photo. */
-export function AddPhotoButtons({ onPicked, small = true }: { onPicked: (f: LocalFile[]) => void | Promise<void>; small?: boolean }) {
+/** Deux boutons : galerie et appareil photo. `court` : côte à côte, sur un panneau. */
+export function AddPhotoButtons({ onPicked, small = true, court }: { onPicked: (f: LocalFile[]) => void | Promise<void>; small?: boolean; court?: boolean }) {
+  const c = useColors();
   const [busy, setBusy] = useState<'library' | 'camera' | null>(null);
   const pick = async (source: 'library' | 'camera') => {
     setBusy(source);
@@ -37,6 +39,15 @@ export function AddPhotoButtons({ onPicked, small = true }: { onPicked: (f: Loca
       setBusy(null);
     }
   };
+  if (court) {
+    const style = { flex: 1, backgroundColor: c.surface };
+    return (
+      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+        <Button title="Photo" accessibilityLabel="Prendre une photo" icon="camera" kind="secondary" small style={style} loading={busy === 'camera'} onPress={() => pick('camera')} />
+        <Button title="Album" accessibilityLabel="Ajouter des photos" icon="photo" kind="secondary" small style={style} loading={busy === 'library'} onPress={() => pick('library')} />
+      </View>
+    );
+  }
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
       <Button title="Ajouter des photos" icon="photo" kind="secondary" small={small} loading={busy === 'library'} onPress={() => pick('library')} />

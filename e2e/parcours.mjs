@@ -719,6 +719,19 @@ const parcours = {
     await p.getByRole('button', { name: 'Photo 1 sur 1, agrandir' }).waitFor();
     await capture(a, 'lot7-souvenirs');
 
+    // Depuis l'accueil : la journée se raconte en tête du fil, et se retrouve sous son étape.
+    await a.goto(APP);
+    await fichier(a, 'Ajouter des photos', { name: 'plage.png', mimeType: 'image/png', buffer: photo });
+    await a.getByRole('button', { name: 'Voir les photos du jour, 2' }).waitFor();
+    await capture(a, 'lot12-ma-journee');
+    await p.goto(APP);
+    const carnet = p.getByRole('button', { name: 'Souvenirs du 7 mai' });
+    await carnet.scrollIntoViewIfNeeded();
+    await p.getByText('7 mai, 2 photos').waitFor();
+    await capture(p, 'lot12-fil-nuit');
+    await carnet.click();
+    await p.getByRole('button', { name: 'Photo 1 sur 2, agrandir' }).waitFor();
+
     // Bob télécharge tout, coupe le réseau, et retrouve le billet et la page.
     await p.goto(`${APP}/pret`);
     await jusqua(() => p.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.active), 'réserve hors ligne prête', 20000);
