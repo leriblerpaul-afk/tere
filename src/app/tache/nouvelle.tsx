@@ -17,7 +17,7 @@ export default function NouvelleTache() {
   return (
     <TacheForm
       heading={list === 'valise' ? 'Dans la valise' : 'Nouvelle tâche'}
-      initial={{ list, theme: list === 'valise' ? 'valise' : 'reservations', title: '', notes: '', assignee: p.pour ?? 'both', days_before: list === 'avant' ? 30 : null } as Parameters<typeof TacheForm>[0]['initial']}
+      initial={{ list, ref: null, theme: list === 'valise' ? 'valise' : 'vols', title: '', notes: '', assignee: p.pour ?? 'both', days_before: list === 'avant' ? 30 : null } as Parameters<typeof TacheForm>[0]['initial']}
       onSave={(d) =>
         void store
           .save('tere_tasks', [{ ...d, notes: d.notes || null, id: newId(), trip_id: trip.id, sort_order: 500 } as Partial<Task> & { id: string }])

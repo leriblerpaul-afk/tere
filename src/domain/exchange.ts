@@ -1,26 +1,16 @@
 import { estConnue, ile, ileId } from '@/content/iles';
-import type { Currency, Item, ItemStatus, ItemType, Stage, Task, Theme, Trip } from '@/data/tables';
+import type { Currency, Item, ItemStatus, ItemType, Stage, Task, Trip } from '@/data/tables';
 import { hour, isLocal, rangeLabel, shortDate, timeOf } from '@/lib/dates';
 import { majorToMinor, minorToMajor } from '@/lib/money';
 import { isKnownZone, TAHITI } from '@/lib/tz';
 import { uuid5 } from '@/lib/uuid5';
 
+import { CATEGORIES_TACHES, lireTheme } from './categories';
 import { STATUS_LABEL, TYPE_LABEL } from './items';
 import { byArrival } from './stages';
 
 /** Format d'échange avec Claude : voir docs/FORMAT-IMPORT.md. */
 export const FORMAT = 'tere-voyage/1';
-
-export const THEMES_TACHES: Record<Theme, string> = {
-  papiers: 'Papiers',
-  reservations: 'Vols et réservations',
-  sante: 'Santé',
-  argent: 'Argent',
-  telephone: 'Téléphone',
-  assurance: 'Assurance',
-  maison: 'Maison',
-  valise: 'Valise',
-};
 
 type Obj = Record<string, unknown>;
 export type EntityTable = 'tere_stages' | 'tere_items' | 'tere_tasks';
@@ -332,7 +322,10 @@ export function previewImport(text: string, existing: Existing, ctx: Context): P
 
   // ---------- tâches ----------
   each('taches', 'Tâche', (r, ref) => {
-    const theme = r.oneOf<Theme>('theme', Object.keys(THEMES_TACHES) as Theme[]);
+    // Une catégorie créée dans l'app repasse telle quelle ; les autres se lisent sans accents ni majuscules.
+    const brut = r.text('theme', 120);
+    const theme = brut === undefined ? undefined : [brut, brut.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()].find((x) => lireTheme(x));
+    if (brut !== undefined && !theme) r.bad('theme', `valeurs possibles : ${CATEGORIES_TACHES.map((c) => c.id).join(', ')}`);
     const title = r.text('titre', 200);
     const who = r.oneOf('qui', ['moi', 'partenaire', 'les_deux'] as const);
     if (who === 'partenaire' && !ctx.partner) warn(`${r.where} : ta moitié n’a pas encore rejoint l’espace, tâche mise pour vous deux.`);
@@ -350,7 +343,7 @@ export function previewImport(text: string, existing: Existing, ctx: Context): P
     if (!theme || !title) return warn(`${r.where} : ligne ignorée, « theme » et « titre » sont obligatoires.`);
     const id = existing.tasks.find((x) => x.ref === ref || x.id === ref)?.id ?? taskIdFor(ctx.tripId, ref);
     const prev = existing.tasks.find((x) => x.id === id);
-    push('tere_tasks', id, ref, title, THEMES_TACHES[theme], f, { list: theme === 'valise' ? 'valise' : 'avant', assignee: 'both', sort_order: 1000 }, prev);
+    push('tere_tasks', id, ref, title, lireTheme(theme)!.cat.label, f, { list: theme.split('|')[0] === 'valise' ? 'valise' : 'avant', assignee: 'both', sort_order: 1000 }, prev);
   });
 
   top.done();

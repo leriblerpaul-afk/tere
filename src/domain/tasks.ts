@@ -1,7 +1,7 @@
 import { ile } from '@/content/iles';
 import { SRC, VERIFIE_LE } from '@/content/sources';
 import { TACHES, type Contexte } from '@/content/taches';
-import type { Item, Source, Stage, Task, Theme, Trip } from '@/data/tables';
+import type { Item, Source, Stage, Task, Trip } from '@/data/tables';
 import { addDays, dayOf, shortDate } from '@/lib/dates';
 
 import { taskIdFor } from './exchange';
@@ -12,23 +12,6 @@ export const LISTS: { value: Task['list']; label: string; emoji: string }[] = [
   { value: 'valise', label: 'Valises', emoji: '🧳' },
   { value: 'depart', label: 'Juste avant', emoji: '⏰' },
   { value: 'retour', label: 'Avant de rentrer', emoji: '🐚' },
-];
-export const THEME_ORDER: Theme[] = ['papiers', 'reservations', 'sante', 'assurance', 'argent', 'telephone', 'maison'];
-
-export interface FamilleTaches {
-  id: 'admin' | 'reserver' | 'preparer';
-  titre: string;
-  sous: string;
-  emoji: string;
-  themes: Theme[];
-  /** Île dont la famille prend le tissu. */
-  tissu: string;
-}
-/** Les démarches d'un côté, les réservations de l'autre, et ce qu'on prépare chez soi. */
-export const FAMILLES: FamilleTaches[] = [
-  { id: 'admin', titre: 'Administratif', sous: 'Papiers, assurance, argent', emoji: '🗂️', themes: ['papiers', 'assurance', 'argent'], tissu: 'moorea' },
-  { id: 'reserver', titre: 'À réserver', sous: 'Vols, logements, sorties', emoji: '✈️', themes: ['reservations'], tissu: 'tahiti' },
-  { id: 'preparer', titre: 'À préparer', sous: 'Santé, téléphone, maison', emoji: '🎒', themes: ['sante', 'telephone', 'maison', 'valise'], tissu: 'huahine' },
 ];
 
 /** Une tâche du contenu de départ que personne n'a encore touchée : elle n'existe pas en base. */

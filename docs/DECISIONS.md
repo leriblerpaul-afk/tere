@@ -90,3 +90,8 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 - **Tandem** : Tere écrit ses échéances dans la table `events` de Tandem, seulement des lignes à lui (`batch_id = TAHITI_LOT`, identifiants calculés). Il n'y lit et n'y modifie rien d'autre. Une lecture et au plus une écriture, uniquement quand une échéance change. Les rappels passent par la fonction que Tandem fait déjà tourner.
 - **Retiré à la main dans Tandem** : l'échéance ne revient pas, sauf si sa date change.
 - **Écran noir sur iPhone** : une base du navigateur muette (défaut connu de Safari) laissait l'écran vide pour toujours. Chaque attente du démarrage a maintenant une limite, et un message avec « Relancer » s'affiche après 12 secondes.
+
+## Catégories des tâches (29 décembre)
+
+- **Dans `theme`, sans colonne en plus** : `vols`, `vols|🐠` (emoji de la tâche), `perso/preparer/💍/Lune de miel` (catégorie à vous). La base n'a pas à changer et la synchro non plus. Voir `src/domain/categories.ts`.
+- **Une catégorie à vous vit avec ses tâches** : elle disparaît quand plus aucune ne l'utilise.

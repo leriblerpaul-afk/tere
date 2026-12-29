@@ -159,6 +159,7 @@ export type ItemType = 'hebergement' | 'transport' | 'activite' | 'repas' | 'not
 export type ItemStatus = 'idee' | 'choisi' | 'reserve' | 'paye';
 export type Currency = 'XPF' | 'EUR' | 'USD';
 export type PriceBasis = 'total' | 'par_personne' | 'par_nuit';
+/** Thèmes du contenu de départ. Une tâche enregistrée peut porter une catégorie plus précise. */
 export type Theme = 'papiers' | 'reservations' | 'sante' | 'argent' | 'telephone' | 'assurance' | 'maison' | 'valise';
 export type SplitMode = 'moitie' | 'parts' | 'montants' | 'seul';
 export type ExpenseCategory = 'vols' | 'hebergement' | 'transport' | 'activites' | 'repas' | 'courses' | 'souvenirs' | 'autre';
@@ -225,7 +226,7 @@ export type Expense = Typed<
     shares: Share[];
   }
 >;
-export type Task = Typed<'tere_tasks', { trip_id: string; list: 'avant' | 'valise' | 'depart' | 'retour'; theme: Theme; title: string; assignee: string; sources: Source[] | null }>;
+export type Task = Typed<'tere_tasks', { trip_id: string; list: 'avant' | 'valise' | 'depart' | 'retour'; /** Catégorie et emoji, voir `domain/categories.ts`. */ theme: string; title: string; assignee: string; sources: Source[] | null }>;
 export type Like = Typed<'tere_likes', { item_id: string; user_id: string }>;
 export type Journal = Typed<'tere_journal', { day: string; user_id: string; text: string }>;
 export type FileRow = Typed<
