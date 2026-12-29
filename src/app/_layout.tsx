@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -66,6 +66,7 @@ function RootStack() {
           <Stack.Screen name="explorer" />
           <Stack.Screen name="souvenirs" />
           <Stack.Screen name="jour/[day]" />
+          <Stack.Screen name="proches" />
           <Stack.Screen name="mots" />
           <Stack.Screen name="photo-libre" options={modal} />
           <Stack.Screen name="depenses" />
@@ -86,7 +87,24 @@ function RootStack() {
   );
 }
 
+/** Les proches : ni compte, ni base locale, ni voyage chargé. Rien de privé n'arrive jusqu'à leur téléphone. */
+function PageProches() {
+  const { theme } = useTheme();
+  useEffect(() => {
+    noterEtape(null);
+    SplashScreen.hideAsync().catch(() => {});
+  }, []);
+  return (
+    <>
+      <StatusBar style={theme.dark ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.background } }} />
+      <AlertHost />
+    </>
+  );
+}
+
 export default function RootLayout() {
+  const proches = usePathname().startsWith('/suivre');
   const [fonts, fontError] = useFonts({
     'TereTitre-ExtraBold': require('../../assets/fonts/TereTitre-ExtraBold.ttf'),
     'TereTitre-SemiBold': require('../../assets/fonts/TereTitre-SemiBold.ttf'),
@@ -106,13 +124,17 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <AuthProvider>
-            <DataProvider>
-              <TripProvider>
-                <RootStack />
-              </TripProvider>
-            </DataProvider>
-          </AuthProvider>
+          {proches ? (
+            <PageProches />
+          ) : (
+            <AuthProvider>
+              <DataProvider>
+                <TripProvider>
+                  <RootStack />
+                </TripProvider>
+              </DataProvider>
+            </AuthProvider>
+          )}
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

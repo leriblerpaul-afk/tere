@@ -8,7 +8,7 @@
 const VERSION = 'dev';
 const FICHIERS = [];
 const CACHE = 'tere-' + VERSION;
-const SHELL = ['/', '/manifest.webmanifest', '/sqljs/sql-wasm.js', '/sqljs/sql-wasm.wasm', '/icons/icon-192.png'];
+const SHELL = ['/', '/manifest.webmanifest', '/suivre.webmanifest', '/sqljs/sql-wasm.js', '/sqljs/sql-wasm.wasm', '/icons/icon-192.png'];
 
 /* Pas de skipWaiting : une page ouverte garde les fichiers de sa version jusqu'à sa fermeture. */
 self.addEventListener('install', (event) => {

@@ -15,6 +15,17 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Tere" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script>
+      // Page des proches : sa propre app installable. Sur iPhone, sans manifeste, l'icône garde l'adresse avec le lien secret.
+      if (location.pathname.indexOf('/suivre') === 0) {
+        document.title = 'Le voyage';
+        var m = document.querySelector('link[rel=manifest]');
+        if (/iPhone|iPad|iPod/.test(navigator.userAgent)) m.remove();
+        else m.href = '/suivre.webmanifest';
+        document.querySelector('meta[name=apple-mobile-web-app-title]').content = 'Le voyage';
+        document.querySelector('meta[name=description]').content = 'Suivez notre voyage en Polynésie, jour après jour.';
+      }
+    </script>
     <style id="expo-reset">
       html,
       body {
@@ -50,7 +61,7 @@
         window.addEventListener('error', function (e) { souci = souci || e.message || ''; });
         window.addEventListener('unhandledrejection', function (e) { souci = souci || String((e.reason && e.reason.message) || e.reason || ''); });
         function relancer() {
-          var fin = function () { location.replace('/'); };
+          var fin = function () { location.replace(location.pathname.indexOf('/suivre') === 0 ? location.pathname : '/'); };
           if (!navigator.onLine || !navigator.serviceWorker) return fin();
           setTimeout(fin, 1500);
           navigator.serviceWorker.getRegistrations().then(function (l) { return Promise.all(l.map(function (r) { return r.unregister(); })); }).then(fin, fin);

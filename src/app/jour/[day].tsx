@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { PhotoStrip } from '@/components/PhotoStrip';
+import { PourLesProches } from '@/components/suivre/PourLesProches';
 import { useSouvenirs } from '@/components/souvenirs/Souvenirs';
 import { Section } from '@/components/ui/Bits';
 import { IconButton } from '@/components/ui/Button';
@@ -69,6 +70,7 @@ function Jour({ day }: { day: string }) {
           <Text selectable>{p.text}</Text>
         </Section>
       ))}
+      <PourLesProches day={day} vide={!photos.some((p) => !p.private && !p.credit) && !pages.length} />
     </SubScreen>
   );
 }
