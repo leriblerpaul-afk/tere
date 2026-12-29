@@ -130,7 +130,7 @@ export async function pickDocument(): Promise<LocalFile | null> {
   return { id, name: a.name, mime: 'application/pdf', width: null, height: null, size: blob.size };
 }
 
-async function shareBlob(blob: Blob, name: string) {
+export async function shareBlob(blob: Blob, name: string) {
   const file = new File([blob], name, { type: blob.type });
   const nav = navigator as Navigator & { canShare?: (d: { files: File[] }) => boolean };
   const touch = window.matchMedia?.('(pointer: coarse)').matches;

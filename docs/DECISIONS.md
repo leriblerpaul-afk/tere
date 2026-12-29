@@ -99,3 +99,12 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 ## Raconter la journée (29 décembre)
 
 - **La journée du jour est en tête du fil** pendant le voyage (`MaJournee`), avec photo et album en un geste. Les journées déjà racontées défilent sous la carte de leur étape (`SouvenirsEtape`).
+
+## Envie, billet, livre, rêves et chiffres (29 décembre)
+
+- **Avant le départ** : une île par semaine, celles du voyage à tour de rôle, avec un fait sourcé différent à chaque passage (`src/content/decouvertes.ts`). Une île sans source n'affiche pas de fait. Le paysage se rapproche sur 300 jours.
+- **Billet** : affiché de 24 heures avant le départ jusqu'à l'arrivée. Les documents des trajets se téléchargent tout seuls dès l'ouverture de l'accueil.
+- **Rêves sans colonne en plus** : une ligne de `tere_items` avec `details.reve`, séparée des autres dès la lecture (`TripProvider`). Elle garde ainsi ses photos et sa synchro.
+- **Livre dessiné sur le téléphone** : chaque page est une image à 187 points par pouce, réunies dans un PDF écrit à la main (`src/lib/pdf.ts`). L'impression depuis une app installée n'est pas fiable sur iPhone, et une bibliothèque PDF aurait demandé d'embarquer les polices une seconde fois. En échange, le texte du PDF ne se sélectionne pas.
+- **Photos du livre jamais recadrées**, et les photos libres de Wikimedia n'y entrent pas.
+- **Chiffres** : seulement ce qui est noté dans l'app. L'argent ne figure ni sur l'image partagée, ni dans le livre.

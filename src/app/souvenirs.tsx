@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { SouvenirsJour } from '@/components/souvenirs/Souvenirs';
-import { Section } from '@/components/ui/Bits';
+import { Row, Section } from '@/components/ui/Bits';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SubScreen } from '@/components/ui/Screen';
@@ -22,6 +22,11 @@ export default function SouvenirsScreen() {
     <SubScreen title="Souvenirs">
       {days.length ? (
         <View style={{ gap: spacing.lg }}>
+          <View>
+            <Row icon="note" title="Le livre du voyage" subtitle="Vos photos et vos mots en PDF" onPress={() => router.push('/livre')} />
+            <Row icon="heart" title="Nos rêves" subtitle="Ceux à vivre, ceux déjà réalisés" onPress={() => router.push('/reves')} />
+            <Row icon="route" title="Le voyage en chiffres" onPress={() => router.push('/chiffres')} last />
+          </View>
           {days.map((d) => (
             <Section key={d} title={longDate(d).replace(/^./, (x) => x.toUpperCase())}>
               <SouvenirsJour day={d} />

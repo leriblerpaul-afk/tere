@@ -68,6 +68,12 @@ export default function ItineraireScreen() {
         <View style={{ padding: spacing.lg, gap: spacing.lg, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
           <Billet now={now} />
           {moment === 'avant' && stages.length ? <Envie today={today} /> : null}
+          {moment === 'apres' ? (
+            <View style={{ gap: spacing.sm }}>
+              <Button title="Voir le livre du voyage" icon="note" onPress={() => router.push('/livre')} />
+              <Button title="Le voyage en chiffres" icon="route" kind="secondary" onPress={() => router.push('/chiffres')} />
+            </View>
+          ) : null}
           {moment === 'pendant' ? <MaJournee day={today} /> : null}
           {bascule}
           <Alertes alerts={alerts} />

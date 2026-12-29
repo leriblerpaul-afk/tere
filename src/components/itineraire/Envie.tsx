@@ -10,12 +10,12 @@ import { useTrip } from '@/data/TripProvider';
 import { derniersReserves, ileDeLaSemaine } from '@/domain/envie';
 import { aUneCarte } from '@/domain/explorer';
 import { normale } from '@/domain/meteo';
-import { rangeLabel } from '@/lib/dates';
+import { plural, rangeLabel } from '@/lib/dates';
 import { spacing } from '@/theme/themes';
 
 /** Avant le départ : une île à découvrir chaque semaine, un mot chaque jour, et ce qui est déjà réservé. */
 export function Envie({ today }: { today: string }) {
-  const { stages, items } = useTrip();
+  const { stages, items, reves } = useTrip();
   const { ile, etape, fait, source } = ileDeLaSemaine(stages, today);
   const mot = motDuJour(today);
   const reserves = derniersReserves(items);
@@ -48,7 +48,8 @@ export function Envie({ today }: { today: string }) {
         {source && fait ? <LinkText title={source.titre} url={source.url} /> : null}
       </View>
       <View>
-        <Row icon="note" title={mot.reo} subtitle={`Mot du jour : ${mot.fr}`} label={`Mot du jour : ${mot.reo}, ${mot.fr}`} onPress={() => router.push('/mots')} last={!reserves.length} />
+        <Row icon="note" title={mot.reo} subtitle={`Mot du jour : ${mot.fr}`} label={`Mot du jour : ${mot.reo}, ${mot.fr}`} onPress={() => router.push('/mots')} />
+        <Row icon="heart" title="Nos rêves" subtitle={reves.length ? `${plural(reves.length, 'rêve')} à vivre là-bas` : 'Écrivez ce que vous voulez vivre là-bas'} onPress={() => router.push('/reves')} last={!reserves.length} />
         {reserves.length ? <Row icon="check" title="C’est réservé" subtitle={reserves.map((i) => i.title).join(', ')} onPress={() => router.push('/documents')} label={`C’est réservé : ${reserves.map((i) => i.title).join(', ')}`} last /> : null}
       </View>
     </View>
