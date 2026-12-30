@@ -296,6 +296,8 @@ export async function demarrer() {
 /** Remet le voyage à zéro entre deux parcours. */
 export async function vider() {
   for (const t of ['trips', 'stages', 'items', 'expenses', 'tasks', 'likes', 'journal', 'published', 'files', 'follow_links', 'followers', 'follow_likes', 'follow_comments']) await pool.query(`truncate public.tere_${t} cascade`);
+  // Le calendrier de Tandem (faux, local) aussi : une échéance retirée par un parcours ne reviendrait pas dans le suivant.
+  await pool.query('truncate public.events cascade');
   await pool.query(`delete from storage.objects where bucket_id = 'tere'`);
   files.clear();
 }

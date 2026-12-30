@@ -630,7 +630,7 @@ const parcours = {
     await a.getByText('Tout ce qu’il y a à faire').scrollIntoViewIfNeeded();
     await a.mouse.wheel(0, 500);
     await capture(a, 'lot10-familles');
-    await jusqua(async () => (await sql(`select 1 from events where title = '🌺 Demander un ESTA chacun' and deleted_at is null and reminders = '1440,7200' and all_day`)).length === 1, 'échéance dans Tandem', 15000);
+    await jusqua(async () => (await sql(`select 1 from events where title = '🌺 Demander un ESTA chacun' and deleted_at is null and reminders = '1440,7200' and all_day`)).length === 1, 'échéance dans Tandem');
     await jusqua(async () => (await sql(`select 1 from events where title like '%passeports%' and deleted_at is null`)).length === 0, 'tâche faite, retirée de Tandem');
 
     // Une fiche sourcée, confiée à Bob, avec une autre échéance.
@@ -713,6 +713,30 @@ const parcours = {
     await capture(a, 'lot5-urgences');
     await a.getByRole('button', { name: 'Marae' }).click();
     await capture(a, 'lot5-infos');
+    return [a, p];
+  },
+
+  async 'les astuces'(b) {
+    await semer();
+    const a = await ouvrir(b, alice);
+    await a.getByRole('tab', { name: 'Astuces' }).click();
+    await a.getByText('Avant d’atterrir').waitFor();
+    await capture(a, 'lot16-astuces');
+    // Les îles hors du voyage restent à portée.
+    assert.equal(await a.getByRole('button', { name: /^Aux Marquises, c’est en plein jour/ }).count(), 0);
+    await a.getByRole('button', { name: /^Voir aussi les autres îles/ }).click();
+    await a.getByRole('button', { name: /^Aux Marquises, c’est en plein jour/ }).waitFor();
+    await a.getByRole('button', { name: 'Seulement nos îles' }).click();
+    // Un thème, sans réseau, avec ses sources.
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
+    await p.getByRole('tab', { name: 'Astuces' }).click();
+    await p.context().setOffline(true);
+    await p.getByRole('radio', { name: 'Nonos et autres bêtes' }).click();
+    assert.equal(await p.getByText('Avant d’atterrir').count(), 0);
+    await p.getByRole('button', { name: /^Le nono n’est pas un moustique/ }).click();
+    await p.getByRole('link', { name: /^InfoTahiti, moustiques et nonos/ }).waitFor();
+    await capture(p, 'lot16-nonos-nuit');
+    await p.context().setOffline(false);
     return [a, p];
   },
 
