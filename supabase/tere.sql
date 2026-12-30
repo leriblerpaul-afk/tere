@@ -164,6 +164,14 @@ create table if not exists public.tere_journal (
   text      text not null default '' check (char_length(text) <= 5000)
 );
 
+-- Journées montrées aux proches. Sans ligne ici, une journée reste entre vous deux.
+create table if not exists public.tere_published (
+  id        uuid primary key,
+  couple_id uuid not null references public.couples (id) on delete cascade,
+  trip_id   uuid not null,
+  day       date not null
+);
+
 create table if not exists public.tere_files (
   id           uuid primary key,
   couple_id    uuid not null references public.couples (id) on delete cascade,
@@ -189,7 +197,7 @@ do $$
 declare t text;
 begin
   foreach t in array array['tere_trips', 'tere_stages', 'tere_items', 'tere_expenses', 'tere_tasks',
-                           'tere_likes', 'tere_journal', 'tere_files']
+                           'tere_likes', 'tere_journal', 'tere_published', 'tere_files']
   loop
     execute format('alter table public.%I
       add column if not exists created_by uuid references auth.users (id) on delete set null default auth.uid(),
@@ -224,7 +232,7 @@ $$;
 -- ---------------------------------------------------------------------
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('tere', 'tere', false, 5242880, array['image/jpeg', 'image/webp', 'application/pdf'])
+values ('tere', 'tere', false, 5242880, array['image/jpeg', 'image/webp', 'application/pdf', 'audio/mp4', 'audio/webm'])
 on conflict (id) do update
   set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
 
@@ -265,6 +273,243 @@ as $$
 $$;
 revoke all on function public.tere_storage_usage() from public, anon;
 grant execute on function public.tere_storage_usage() to authenticated;
+
+-- ---------------------------------------------------------------------
+-- 5. Les proches : un lien secret, sans compte. Ils ne lisent aucune table, seulement ce que
+--    renvoient les fonctions ci-dessous : îles déjà atteintes, journées publiées, photos et mots.
+--    Hébergements, activités, prix, documents et étapes à venir n'en sortent jamais.
+-- ---------------------------------------------------------------------
+
+create table if not exists public.tere_follow_links (
+  couple_id  uuid primary key references public.couples (id) on delete cascade,
+  token      text not null unique check (char_length(token) >= 32),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.tere_followers (
+  id          uuid primary key default gen_random_uuid(),
+  couple_id   uuid not null references public.couples (id) on delete cascade,
+  name        text not null check (char_length(name) between 1 and 40),
+  secret_hash text not null unique,
+  blocked     boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+create index if not exists tere_followers_couple_idx on public.tere_followers (couple_id);
+
+create table if not exists public.tere_follow_likes (
+  follower_id uuid not null references public.tere_followers (id) on delete cascade,
+  couple_id   uuid not null references public.couples (id) on delete cascade,
+  day         date not null,
+  created_at  timestamptz not null default now(),
+  primary key (follower_id, day)
+);
+create index if not exists tere_follow_likes_couple_idx on public.tere_follow_likes (couple_id, day);
+
+create table if not exists public.tere_follow_comments (
+  id          uuid primary key default gen_random_uuid(),
+  couple_id   uuid not null references public.couples (id) on delete cascade,
+  day         date not null,
+  follower_id uuid references public.tere_followers (id) on delete cascade,
+  user_id     uuid references auth.users (id) on delete cascade,
+  text        text not null check (char_length(btrim(text)) between 1 and 1000),
+  created_at  timestamptz not null default now(),
+  check ((follower_id is null) <> (user_id is null))
+);
+create index if not exists tere_follow_comments_couple_idx on public.tere_follow_comments (couple_id, day, created_at);
+
+do $$
+declare t text;
+begin
+  foreach t in array array['tere_follow_links', 'tere_followers', 'tere_follow_likes', 'tere_follow_comments']
+  loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('drop policy if exists "tere : membres" on public.%I', t);
+    execute format('revoke all on public.%I from anon, authenticated', t);
+    execute format('create policy "tere : membres" on public.%I for all to authenticated
+                    using (public.is_couple_member(couple_id))
+                    with check (public.is_couple_member(couple_id))', t);
+    execute format('grant select, delete on public.%I to authenticated', t);
+  end loop;
+end;
+$$;
+grant update (blocked) on public.tere_followers to authenticated;
+-- Vos réponses : seulement en votre nom.
+grant insert (couple_id, day, user_id, text) on public.tere_follow_comments to authenticated;
+drop policy if exists "tere : en son nom" on public.tere_follow_comments;
+create policy "tere : en son nom" on public.tere_follow_comments as restrictive
+  for insert to authenticated with check (user_id = auth.uid());
+
+-- Crée le lien, ou le remplace : l'ancien cesse aussitôt de marcher.
+create or replace function public.tere_follow_renew()
+returns text language plpgsql security definer set search_path = '' as $$
+declare
+  v_couple uuid := public.my_couple_id();
+  v_token text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  if v_couple is null then raise exception 'Aucun espace à deux'; end if;
+  insert into public.tere_follow_links as l (couple_id, token) values (v_couple, v_token)
+  on conflict (couple_id) do update set token = excluded.token, created_at = now();
+  return v_token;
+end;
+$$;
+revoke all on function public.tere_follow_renew() from public, anon;
+grant execute on function public.tere_follow_renew() to authenticated;
+
+-- Espace visé par un lien ; null si le lien n'existe pas ou plus. Interne.
+create or replace function public.tere_follow_couple(p_token text)
+returns uuid language sql stable security definer set search_path = '' as $$
+  select couple_id from public.tere_follow_links where token = p_token;
+$$;
+revoke all on function public.tere_follow_couple(text) from public, anon, authenticated;
+
+create or replace function public.tere_follow_hash(p_secret text)
+returns text language sql immutable set search_path = '' as $$
+  select encode(sha256(convert_to(p_secret, 'UTF8')), 'hex');
+$$;
+revoke all on function public.tere_follow_hash(text) from public, anon, authenticated;
+
+-- Proche reconnu et autorisé à écrire, sur une journée publiée. Interne.
+create or replace function public.tere_follow_who(p_token text, p_secret text, p_day date)
+returns public.tere_followers language plpgsql stable security definer set search_path = '' as $$
+declare f public.tere_followers;
+begin
+  select * into f from public.tere_followers
+  where couple_id = public.tere_follow_couple(p_token) and secret_hash = public.tere_follow_hash(p_secret);
+  if f.id is null then raise exception 'lien ou prénom inconnu'; end if;
+  if f.blocked then raise exception 'commentaires fermés'; end if;
+  if not exists (select 1 from public.tere_published where couple_id = f.couple_id and day = p_day and deleted_at is null) then
+    raise exception 'journée non publiée';
+  end if;
+  return f;
+end;
+$$;
+revoke all on function public.tere_follow_who(text, text, date) from public, anon, authenticated;
+
+-- Tout ce qu'un proche peut voir, et rien d'autre.
+create or replace function public.tere_follow_feed(p_token text, p_secret text default null)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  v_couple uuid := public.tere_follow_couple(p_token);
+  v_me public.tere_followers;
+  v_trip uuid;
+  v_today date := (now() at time zone 'Pacific/Tahiti')::date;
+begin
+  if v_couple is null then return null; end if;
+  select id into v_trip from public.tere_trips where couple_id = v_couple and deleted_at is null order by created_at limit 1;
+  if p_secret is not null then
+    select * into v_me from public.tere_followers where couple_id = v_couple and secret_hash = public.tere_follow_hash(p_secret);
+  end if;
+  return jsonb_build_object(
+    'names', coalesce((select jsonb_agg(split_part(btrim(display_name), ' ', 1) order by display_name) from public.profiles where couple_id = v_couple and btrim(display_name) <> ''), '[]'::jsonb),
+    'me', case when v_me.id is null then null else jsonb_build_object('name', v_me.name, 'blocked', v_me.blocked) end,
+    'stages', coalesce((
+      select jsonb_agg(jsonb_build_object('id', s.id, 'island', s.island, 'name', s.name, 'from', s.arrive_on, 'to', case when s.depart_on <= v_today then s.depart_on end) order by s.arrive_on, s.depart_on)
+      from public.tere_stages s where s.couple_id = v_couple and s.trip_id = v_trip and s.deleted_at is null and s.arrive_on <= v_today), '[]'::jsonb),
+    'days', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'day', d.day,
+        'words', coalesce((
+          select jsonb_agg(jsonb_build_object('name', split_part(btrim(p.display_name), ' ', 1), 'text', j.text) order by p.display_name)
+          from public.tere_journal j join public.profiles p on p.id = j.user_id
+          where j.couple_id = v_couple and j.trip_id = v_trip and j.day = d.day and j.deleted_at is null and btrim(j.text) <> ''), '[]'::jsonb),
+        'photos', coalesce((
+          select jsonb_agg(jsonb_build_object('id', f.id, 'path', f.storage_path, 'w', f.width, 'h', f.height) order by f.sort_order, f.id)
+          from public.tere_files f
+          where f.couple_id = v_couple and f.trip_id = v_trip and f.owner_kind = 'day' and f.owner_id = d.day::text and f.kind = 'photo' and f.credit is null and f.deleted_at is null), '[]'::jsonb),
+        'likes', (select count(*) from public.tere_follow_likes l join public.tere_followers w on w.id = l.follower_id where l.couple_id = v_couple and l.day = d.day and not w.blocked),
+        'liked', exists (select 1 from public.tere_follow_likes l where l.follower_id = v_me.id and l.day = d.day),
+        'comments', coalesce((
+          select jsonb_agg(jsonb_build_object('id', c.id, 'name', coalesce(w.name, split_part(btrim(p.display_name), ' ', 1)), 'text', c.text, 'at', c.created_at, 'owner', c.user_id is not null, 'mine', coalesce(c.follower_id = v_me.id, false)) order by c.created_at)
+          from public.tere_follow_comments c
+          left join public.tere_followers w on w.id = c.follower_id
+          left join public.profiles p on p.id = c.user_id
+          where c.couple_id = v_couple and c.day = d.day and not coalesce(w.blocked, false)), '[]'::jsonb)
+      ) order by d.day desc)
+      from (select distinct day from public.tere_published where couple_id = v_couple and trip_id = v_trip and deleted_at is null) d), '[]'::jsonb)
+  );
+end;
+$$;
+
+-- Un prénom suffit. Renvoie le secret qui reconnaîtra ce téléphone.
+create or replace function public.tere_follow_join(p_token text, p_name text)
+returns text language plpgsql security definer set search_path = '' as $$
+declare
+  v_couple uuid := public.tere_follow_couple(p_token);
+  v_secret text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '');
+begin
+  if v_couple is null then raise exception 'lien inconnu'; end if;
+  if (select count(*) from public.tere_followers where couple_id = v_couple) >= 100 then raise exception 'trop de proches'; end if;
+  insert into public.tere_followers (couple_id, name, secret_hash) values (v_couple, left(btrim(p_name), 40), public.tere_follow_hash(v_secret));
+  return v_secret;
+end;
+$$;
+
+create or replace function public.tere_follow_like(p_token text, p_secret text, p_day date, p_on boolean)
+returns void language plpgsql security definer set search_path = '' as $$
+declare f public.tere_followers := public.tere_follow_who(p_token, p_secret, p_day);
+begin
+  if p_on then
+    insert into public.tere_follow_likes (follower_id, couple_id, day) values (f.id, f.couple_id, p_day) on conflict do nothing;
+  else
+    delete from public.tere_follow_likes where follower_id = f.id and day = p_day;
+  end if;
+end;
+$$;
+
+create or replace function public.tere_follow_comment(p_token text, p_secret text, p_day date, p_text text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare f public.tere_followers := public.tere_follow_who(p_token, p_secret, p_day);
+begin
+  if (select count(*) from public.tere_follow_comments where follower_id = f.id and created_at > now() - interval '1 hour') >= 30 then
+    raise exception 'trop de commentaires, réessaie plus tard';
+  end if;
+  insert into public.tere_follow_comments (couple_id, day, follower_id, text) values (f.couple_id, p_day, f.id, btrim(p_text));
+end;
+$$;
+
+-- Un proche peut retirer ses propres commentaires.
+create or replace function public.tere_follow_uncomment(p_token text, p_secret text, p_id uuid)
+returns void language sql security definer set search_path = '' as $$
+  delete from public.tere_follow_comments c using public.tere_followers w
+  where c.id = p_id and w.id = c.follower_id and w.couple_id = public.tere_follow_couple(p_token) and w.secret_hash = public.tere_follow_hash(p_secret);
+$$;
+
+-- Une photo sort du stockage privé seulement si sa journée est publiée et qu'un lien existe.
+create or replace function public.tere_follow_photo(p_path text)
+returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.tere_files f
+    join public.tere_published d on d.couple_id = f.couple_id and d.trip_id = f.trip_id and d.day::text = f.owner_id and d.deleted_at is null
+    join public.tere_follow_links l on l.couple_id = f.couple_id
+    where f.storage_path = p_path and f.owner_kind = 'day' and f.kind = 'photo' and f.credit is null and f.deleted_at is null);
+$$;
+
+do $$
+declare fn text;
+begin
+  foreach fn in array array['tere_follow_feed(text, text)', 'tere_follow_join(text, text)', 'tere_follow_like(text, text, date, boolean)',
+                            'tere_follow_comment(text, text, date, text)', 'tere_follow_uncomment(text, text, uuid)', 'tere_follow_photo(text)']
+  loop
+    execute format('revoke all on function public.%s from public', fn);
+    execute format('grant execute on function public.%s to anon, authenticated', fn);
+  end loop;
+end;
+$$;
+
+-- Télécharger une photo dont on connaît l'adresse, oui. Demander la liste des fichiers, non.
+drop policy if exists "tere : photos des proches" on storage.objects;
+do $$
+begin
+  if to_regprocedure('storage.allow_any_operation(text[])') is null then
+    raise exception 'Le stockage de ce projet Supabase est trop ancien (storage.allow_any_operation manque). Rien n''a été installé, préviens Claude.';
+  end if;
+end;
+$$;
+create policy "tere : photos des proches" on storage.objects
+  for select to anon
+  using (bucket_id = 'tere'
+         and storage.allow_any_operation(array['object.get_authenticated'])
+         and public.tere_follow_photo(name));
 
 -- Demande à l'API de relire la liste des tables.
 notify pgrst, 'reload schema';

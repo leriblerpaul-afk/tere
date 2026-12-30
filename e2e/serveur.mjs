@@ -111,6 +111,9 @@ async function rest(req, url, user, body) {
     const fn = id(path.slice(4));
     const args = body.length ? JSON.parse(body) : {};
     const keys = Object.keys(args);
+    // Fonction qui renvoie une valeur simple : l'API la donne telle quelle, sans tableau.
+    const { rows: [def] } = await pool.query(`select p.proretset, t.typtype from pg_proc p join pg_type t on t.oid = p.prorettype where p.proname = $1 and p.pronamespace = 'public'::regnamespace`, [path.slice(4)]);
+    if (def && !def.proretset && def.typtype !== 'c') return [200, Object.values((await as(user, (c) => c.query(`select public.${fn}(${keys.map((k, i) => `${id(k)} => $${i + 1}`).join(', ')})`, keys.map((k) => args[k])))).rows[0])[0] || null];
     const rows = await as(user, async (c) => (await c.query(`select * from public.${fn}(${keys.map((k, i) => `${id(k)} => $${i + 1}`).join(', ')})`, keys.map((k) => args[k]))).rows);
     return [200, /object/.test(req.headers.accept ?? '') || path === 'rpc/create_couple' || path === 'rpc/join_couple' ? rows[0] : rows];
   }
@@ -126,6 +129,12 @@ async function rest(req, url, user, body) {
     if (/vnd\.pgrst\.object/.test(req.headers.accept ?? '')) return rows.length === 1 ? [200, rows[0]] : [406, { code: 'PGRST116', message: `${rows.length} rows` }];
     return [200, rows];
   }
+  if (req.method === 'DELETE') {
+    const cond = where(url.searchParams, values);
+    if (!cond) return [400, { code: '21000', message: 'DELETE requires a WHERE clause' }];
+    await as(user, (c) => c.query(`delete from public.${table}${cond}`, values));
+    return [204, null];
+  }
   const input = JSON.parse(body);
   const list = Array.isArray(input) ? input : [input];
   const known = (await columnsOf(path)).map((c) => c.name);
@@ -135,10 +144,21 @@ async function rest(req, url, user, body) {
   const names = used.map(id);
   let rows;
   if (req.method === 'POST') {
+    // Sans « upsert », une insertion simple, sans relecture : comme PostgREST avec return=minimal.
+    if (!/merge-duplicates/.test(req.headers.prefer ?? '')) {
+      await as(user, (c) => c.query(`insert into public.${table} (${names.join(', ')}) select ${names.join(', ')} from jsonb_populate_recordset(null::public.${table}, $1::jsonb)`, [JSON.stringify(list)]));
+      return [201, null];
+    }
     const sql = `insert into public.${table} (${names.join(', ')}) select ${names.join(', ')} from jsonb_populate_recordset(null::public.${table}, $1::jsonb)
       on conflict (id) do update set ${names.filter((n) => n !== '"id"').map((n) => `${n} = excluded.${n}`).join(', ')} returning *`;
     rows = (await as(user, (c) => c.query(sql, [JSON.stringify(list)]))).rows;
   } else if (req.method === 'PATCH') {
+    if (!/return=representation/.test(req.headers.prefer ?? '')) {
+      const cond = where(url.searchParams, values);
+      values.push(...used.map((u) => list[0][u]));
+      await as(user, (c) => c.query(`update public.${table} set ${names.map((n, i) => `${n} = $${values.length - names.length + i + 1}`).join(', ')}${cond}`, values));
+      return [204, null];
+    }
     values.push(JSON.stringify(list[0]));
     const cond = where(url.searchParams, values);
     rows = (await as(user, (c) => c.query(`update public.${table} t set ${names.map((n) => `${n} = r.${n}`).join(', ')} from jsonb_populate_record(null::public.${table}, $1::jsonb) r ${cond.replace(/"(\w+)" (=|::)/g, 't."$1" $2')} returning t.*`, values))).rows;
@@ -149,6 +169,15 @@ async function rest(req, url, user, body) {
 
 async function storage(req, url, user, body) {
   const p = decodeURIComponent(url.pathname.slice('/storage/v1/object/'.length));
+  if (p.startsWith('authenticated/tere/') && req.method === 'GET') {
+    const name = p.slice('authenticated/tere/'.length);
+    const { rows } = await as(user, async (c) => {
+      await c.query(`select set_config('storage.operation', 'storage.object.get_authenticated', true)`);
+      return c.query(`select 1 from storage.objects where bucket_id = 'tere' and name = $1`, [name]);
+    });
+    const f = files.get(name);
+    return rows.length && f ? [200, f.body, f.mime] : [400, { statusCode: '404', error: 'not_found', message: 'Object not found' }];
+  }
   if (p.startsWith('sign/') && req.method === 'POST') {
     const name = p.slice('sign/tere/'.length);
     const { rows } = await as(user, (c) => c.query(`select 1 from storage.objects where bucket_id = 'tere' and name = $1`, [name]));
@@ -266,7 +295,7 @@ export async function demarrer() {
 
 /** Remet le voyage à zéro entre deux parcours. */
 export async function vider() {
-  for (const t of ['trips', 'stages', 'items', 'expenses', 'tasks', 'likes', 'journal', 'files']) await pool.query(`truncate public.tere_${t}`);
+  for (const t of ['trips', 'stages', 'items', 'expenses', 'tasks', 'likes', 'journal', 'published', 'files', 'follow_links', 'followers', 'follow_likes', 'follow_comments']) await pool.query(`truncate public.tere_${t} cascade`);
   await pool.query(`delete from storage.objects where bucket_id = 'tere'`);
   files.clear();
 }

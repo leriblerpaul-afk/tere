@@ -10,6 +10,7 @@ const ENTRIES: { href: string; icon: IconName; title: string; subtitle: string }
   { href: '/documents', icon: 'file', title: 'Documents', subtitle: 'Billets, vouchers, assurance' },
   { href: '/pret', icon: 'check', title: 'Prêt pour le départ', subtitle: 'Tout garder sur ce téléphone' },
   { href: '/souvenirs', icon: 'photo', title: 'Souvenirs', subtitle: 'Vos photos et vos mots, jour par jour' },
+  { href: '/proches', icon: 'share', title: 'Nos proches', subtitle: 'Un lien pour suivre le voyage, aimer et commenter' },
   { href: '/reves', icon: 'heart', title: 'Nos rêves', subtitle: 'Ce que vous voulez vivre là-bas, à cocher' },
   { href: '/livre', icon: 'note', title: 'Le livre du voyage', subtitle: 'Vos souvenirs en PDF, à garder ou à imprimer' },
   { href: '/chiffres', icon: 'route', title: 'Le voyage en chiffres', subtitle: 'Îles, kilomètres, heures en mer' },

@@ -14,7 +14,10 @@ create table storage.objects (id uuid primary key default gen_random_uuid(), buc
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as
   $$ select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
+create function storage.allow_any_operation(expected_operations text[]) returns boolean language sql stable as
+  $$ select coalesce(regexp_replace(current_setting('storage.operation', true), '^storage\.', '') = any(expected_operations), false) $$;
 grant usage on schema public, auth, storage to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
 grant select, insert, update, delete on storage.objects to authenticated;
+grant select on storage.objects to anon;
 create publication supabase_realtime;

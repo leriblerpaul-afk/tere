@@ -29,7 +29,7 @@ export function nextQuality(index: number, size: number, target = PHOTO.target):
   return size <= target ? null : (QUALITY_STEPS[index + 1] ?? null);
 }
 
-const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'application/pdf': 'pdf' };
+const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/webp': 'webp', 'application/pdf': 'pdf', 'audio/mp4': 'm4a', 'audio/webm': 'webm' };
 export const extOf = (mime: string) => EXT[mime] ?? 'bin';
 /** Chemin dans le bucket : `<couple_id>/<id>.<ext>` (exigé par les règles d'accès). */
 export const storagePath = (coupleId: string, id: string, mime: string) => `${coupleId}/${id}.${extOf(mime)}`;

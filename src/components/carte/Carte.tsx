@@ -58,7 +58,8 @@ const Fond = memo(function Fond({ vue, w, h, visited, mer }: { vue: Vue; w: numb
 /** Rangée « Aller à », au-dessus de la mer : 44 points et sa marge. */
 const PUCES = 44 + spacing.sm;
 
-export function Carte({ stages, items }: { stages: Stage[]; items: Item[] }) {
+/** `onEtape` : carte des proches, en lecture seule. Toucher une île du voyage y renvoie, les autres ne réagissent pas. */
+export function Carte({ stages, items, onEtape }: { stages: Stage[]; items: Item[]; onEtape?: (s: Stage) => void }) {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const { theme } = useTheme();
   const mer = theme.dark ? MERS.nuit : MERS.clair;
@@ -68,12 +69,12 @@ export function Carte({ stages, items }: { stages: Stage[]; items: Item[] }) {
   };
   return (
     <View style={{ flex: 1, backgroundColor: mer.mer, overflow: 'hidden' }} onLayout={onLayout}>
-      {size ? <Scene key={`${Math.round(size.w)}x${Math.round(size.h)}`} w={size.w} h={size.h - PUCES} stages={stages} items={items} mer={mer} /> : null}
+      {size ? <Scene key={`${Math.round(size.w)}x${Math.round(size.h)}`} w={size.w} h={size.h - PUCES} stages={stages} items={items} mer={mer} onEtape={onEtape} /> : null}
     </View>
   );
 }
 
-function Scene({ w, h, stages, items, mer }: { w: number; h: number; stages: Stage[]; items: Item[]; mer: (typeof MERS)['clair'] }) {
+function Scene({ w, h, stages, items, mer, onEtape }: { w: number; h: number; stages: Stage[]; items: Item[]; mer: (typeof MERS)['clair']; onEtape?: (s: Stage) => void }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const reduced = useReducedMotion();
@@ -170,7 +171,7 @@ function Scene({ w, h, stages, items, mer }: { w: number; h: number; stages: Sta
   // La pirogue ne repart que si le trajet a changé depuis la dernière fois.
   const signature = routes.map((r) => `${r.label}${r.mode}`).join('|');
   const [vuTrajet, setVuTrajet] = useState(() => Storage.getItemSync('tere.trajet'));
-  const depart = !!signature && signature !== vuTrajet;
+  const depart = !onEtape && !!signature && signature !== vuTrajet;
   const arrivee = () => {
     Storage.setItemSync('tere.trajet', signature);
     setVuTrajet(signature);
@@ -184,8 +185,10 @@ function Scene({ w, h, stages, items, mer }: { w: number; h: number; stages: Sta
   );
 
   const toucher = (id: string, etapes: Stage[]) => {
+    if (onEtape && !etapes.length) return;
     tick();
-    if (etapes.length === 1) router.push({ pathname: '/etape/[id]', params: { id: etapes[0].id } });
+    if (onEtape) onEtape(etapes[etapes.length - 1]);
+    else if (etapes.length === 1) router.push({ pathname: '/etape/[id]', params: { id: etapes[0].id } });
     else setChoix(id);
   };
   const sel = choix ? { ile: { ...ile(choix), id: choix }, etapes: stages.filter((s) => s.island === choix) } : null;
@@ -236,7 +239,7 @@ function Scene({ w, h, stages, items, mer }: { w: number; h: number; stages: Sta
             ))}
             {pts.map((m) => {
               const on = m.etapes.length > 0;
-              const label = on ? `${m.ile.nom}, ${nightsLabel(nuits(m.etapes))}` : `${m.ile.nom}, pas dans le voyage`;
+              const label = on ? onEtape ? m.ile.nom : `${m.ile.nom}, ${nightsLabel(nuits(m.etapes))}` : `${m.ile.nom}, pas dans le voyage`;
               return (
                 <Pressable
                   key={m.id}
@@ -269,7 +272,7 @@ function Scene({ w, h, stages, items, mer }: { w: number; h: number; stages: Sta
         <IconButton icon="plus" label="Zoomer" bg={c.surface} style={bord} onPress={() => zoomer(2)} />
         <IconButton icon="minus" label="Dézoomer" bg={c.surface} style={bord} onPress={() => zoomer(0.5)} />
       </View>
-      <Button title="Explorer" icon="map" kind="accent" small style={{ position: 'absolute', left: spacing.md, bottom: 44, borderWidth: 2, borderColor: mer.trait }} onPress={() => router.push('/explorer')} />
+      {onEtape ? null : <Button title="Explorer" icon="map" kind="accent" small style={{ position: 'absolute', left: spacing.md, bottom: 44, borderWidth: 2, borderColor: mer.trait }} onPress={() => router.push('/explorer')} />}
       <Pressable accessibilityRole="link" accessibilityLabel="© les contributeurs d’OpenStreetMap" onPress={() => openUrl('https://www.openstreetmap.org/copyright')} style={{ position: 'absolute', left: spacing.md, bottom: 0, minHeight: 44, justifyContent: 'center' }}>
         <Text variant="caption" style={{ color: mer.encre, backgroundColor: mer.mer, borderRadius: radius.sm, paddingHorizontal: 4, fontSize: 13, lineHeight: 17 }}>
           © les contributeurs d’OpenStreetMap

@@ -3,7 +3,9 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { PhotoStrip } from '@/components/PhotoStrip';
+import { PourLesProches } from '@/components/suivre/PourLesProches';
 import { useSouvenirs } from '@/components/souvenirs/Souvenirs';
+import { Vocaux } from '@/components/souvenirs/Vocal';
 import { Section } from '@/components/ui/Bits';
 import { IconButton } from '@/components/ui/Button';
 import { SubScreen } from '@/components/ui/Screen';
@@ -69,6 +71,10 @@ function Jour({ day }: { day: string }) {
           <Text selectable>{p.text}</Text>
         </Section>
       ))}
+      <Section title="Le vocal du soir">
+        <Vocaux day={day} />
+      </Section>
+      <PourLesProches day={day} vide={!photos.some((p) => !p.private && !p.credit) && !pages.length} />
     </SubScreen>
   );
 }

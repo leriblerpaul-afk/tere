@@ -5,7 +5,7 @@ import { byArrival } from '@/domain/stages';
 
 import { useData, useSyncState } from './DataProvider';
 import { allFiles, type TripFile } from './files';
-import type { Expense, Item, Journal, Like, Stage, TableName, Task, Trip } from './tables';
+import type { Expense, Item, Journal, Like, Published, Stage, TableName, Task, Trip } from './tables';
 
 export interface TripData {
   trip: Trip | null;
@@ -18,10 +18,12 @@ export interface TripData {
   taskRows: Task[];
   likes: Like[];
   journal: Journal[];
+  /** Journées montrées aux proches. */
+  published: Published[];
   files: TripFile[];
 }
 
-const EMPTY: TripData = { trip: null, stages: [], items: [], reves: [], expenses: [], taskRows: [], likes: [], journal: [], files: [] };
+const EMPTY: TripData = { trip: null, stages: [], items: [], reves: [], expenses: [], taskRows: [], likes: [], journal: [], published: [], files: [] };
 const KEY: Record<TableName, keyof TripData> = {
   tere_trips: 'trip',
   tere_stages: 'stages',
@@ -30,6 +32,7 @@ const KEY: Record<TableName, keyof TripData> = {
   tere_tasks: 'taskRows',
   tere_likes: 'likes',
   tere_journal: 'journal',
+  tere_published: 'published',
   tere_files: 'files',
 };
 

@@ -24,6 +24,12 @@ async function jusqua(condition, quoi, ms = 8000) {
   throw new Error(`Trop long : ${quoi}`);
 }
 
+/** Choisit un fichier avec le bouton nommé. */
+async function fichier(x, bouton, f) {
+  const [c] = await Promise.all([x.waitForEvent('filechooser'), x.getByRole('button', { name: bouton }).last().click()]);
+  await c.setFiles(f);
+}
+
 /** Une île, un écart par rapport aux 3 nuits proposées, terminé. */
 async function ajouterEtape(page, ile, ecart, image) {
   await page.getByRole('button', { name: 'Ajouter une étape' }).click();
@@ -41,12 +47,6 @@ async function imageFictive(b) {
   const buffer = await page.screenshot({ type: 'jpeg', quality: 92 });
   await page.close();
   return buffer;
-}
-
-/** Choisit un fichier avec le bouton nommé. */
-async function fichier(x, bouton, f) {
-  const [c] = await Promise.all([x.waitForEvent('filechooser'), x.getByRole('button', { name: bouton }).last().click()]);
-  await c.setFiles(f);
 }
 
 /** Voyage fictif déjà rempli, écrit comme le ferait l'app. */
@@ -358,6 +358,47 @@ const parcours = {
     return [a, p, r, v];
   },
 
+  /** Un vocal enregistré par Alice, écouté par Bob sans réseau. */
+  async 'vocal du soir'(b) {
+    await semer();
+    const heure = '2028-05-08T07:30:00Z';
+    const a = await ouvrir(b, alice, { heure });
+    await a.context().grantPermissions(['microphone'], { origin: APP });
+    await a.getByRole('tab', { name: 'Itinéraire' }).waitFor();
+    await a.goto(`${APP}/jour/2028-05-07`);
+    await a.getByRole('button', { name: 'Enregistrer un vocal' }).click();
+    await a.getByText('0:02').waitFor();
+    await a.getByRole('button', { name: 'Terminer' }).scrollIntoViewIfNeeded();
+    await capture(a, 'lot15-vocal');
+    await a.getByRole('button', { name: 'Terminer' }).click();
+    await a.getByRole('button', { name: /^Écouter Vocal, \d+ s/ }).waitFor();
+    await jusqua(async () => (await sql(`select 1 from tere_files where kind = 'document' and mime like 'audio/%' and owner_id = '2028-05-07'`)).length === 1, 'vocal envoyé');
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark', heure });
+    await p.getByRole('tab', { name: 'Itinéraire' }).waitFor();
+    await p.goto(`${APP}/souvenirs`);
+    await p.getByText('1 vocal à réécouter').click();
+    const lire = p.getByRole('button', { name: /^Écouter Vocal/ });
+    await lire.waitFor();
+    await p.waitForTimeout(800);
+    await p.context().setOffline(true);
+    await lire.click();
+    await p.getByText('Lecture en cours').waitFor();
+    await capture(p, 'lot15-vocal-nuit');
+    await p.getByText('Toucher pour écouter').waitFor();
+    await p.context().setOffline(false);
+    await p.getByRole('button', { name: /^Supprimer Vocal/ }).click();
+    await p.getByRole('button', { name: 'Supprimer', exact: true }).click();
+    await a.getByRole('button', { name: 'Enregistrer un vocal' }).waitFor();
+    // Sans micro, l'app explique quoi faire.
+    const refus = await ouvrir(b, bob, { heure });
+    await refus.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(Object.assign(new Error('non'), { name: 'NotAllowedError' })); });
+    await refus.getByRole('tab', { name: 'Itinéraire' }).waitFor();
+    await refus.goto(`${APP}/jour/2028-05-07`);
+    await refus.getByRole('button', { name: 'Enregistrer un vocal' }).click();
+    await refus.getByText(/Le micro est bloqué/).waitFor();
+    return [a, p, refus];
+  },
+
   async 'importer un voyage'(b) {
     const a = await ouvrir(b, alice);
     await creerVoyage(a);
@@ -589,7 +630,7 @@ const parcours = {
     await a.getByText('Tout ce qu’il y a à faire').scrollIntoViewIfNeeded();
     await a.mouse.wheel(0, 500);
     await capture(a, 'lot10-familles');
-    await jusqua(async () => (await sql(`select 1 from events where title = '🌺 Demander un ESTA chacun' and deleted_at is null and reminders = '1440,7200' and all_day`)).length === 1, 'échéance dans Tandem');
+    await jusqua(async () => (await sql(`select 1 from events where title = '🌺 Demander un ESTA chacun' and deleted_at is null and reminders = '1440,7200' and all_day`)).length === 1, 'échéance dans Tandem', 15000);
     await jusqua(async () => (await sql(`select 1 from events where title like '%passeports%' and deleted_at is null`)).length === 0, 'tâche faite, retirée de Tandem');
 
     // Une fiche sourcée, confiée à Bob, avec une autre échéance.
@@ -873,6 +914,129 @@ const parcours = {
     return [a, p, t];
   },
 
+  /** Un lien, une journée montrée, et rien d'autre ne sort. Le serveur vit à la vraie date : ce voyage fictif est déjà passé. */
+  async 'les proches'(b) {
+    const { u } = await semer();
+    await sql(`update tere_trips set leave_on = '2026-05-03', start_on = '2026-05-04', end_on = '2026-05-22', home_on = '2026-05-24'`);
+    for (const [k, de, a] of [[10, '2026-05-04', '2026-05-06'], [11, '2026-05-06', '2098-05-10'], [12, '2098-05-10', '2098-05-14']]) await sql('update tere_stages set arrive_on = $2, depart_on = $3 where id = $1', [u(k), de, a]);
+    await sql(`update tere_items set starts_at = '2026' || substr(starts_at, 5), ends_at = '2026' || substr(ends_at, 5)`);
+    const heure = '2026-05-08T03:00:00Z';
+    const image = await imageFictive(b);
+    const a = await ouvrir(b, alice, { heure });
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark', heure });
+    for (const x of [a, p]) await x.getByRole('tab', { name: 'Itinéraire' }).waitFor();
+    for (const [jour, mots] of [['2026-05-05', 'Le marché de Papeete au réveil, et déjà des fleurs partout.'], ['2026-05-07', 'L’eau était si claire qu’on voyait nos ombres au fond.'], ['2026-05-06', 'JOURNEE PRIVEE']]) {
+      await a.goto(`${APP}/jour/${jour}`);
+      await a.getByLabel('Mes mots').fill(mots);
+      await fichier(a, 'Ajouter des photos', { name: 'lagon.jpg', mimeType: 'image/jpeg', buffer: image });
+      await a.getByRole('button', { name: 'Photo 1 sur 1, agrandir' }).waitFor();
+      if (jour !== '2026-05-07') continue;
+      await fichier(a, 'Ajouter des photos', { name: 'plage.jpg', mimeType: 'image/jpeg', buffer: image });
+      await a.getByRole('button', { name: 'Photo 1 sur 2, agrandir' }).waitFor();
+    }
+    await jusqua(async () => (await sql('select 1 from tere_files')).length === 4 && (await sql(`select 1 from tere_journal where text <> ''`)).length === 3, 'photos et mots envoyés', 15000);
+
+    // Le lien, puis deux journées montrées sur trois.
+    await a.goto(`${APP}/menu`);
+    await a.getByRole('button', { name: /^Nos proches/ }).click();
+    await a.getByRole('button', { name: 'Créer le lien' }).click();
+    await a.getByRole('button', { name: 'Envoyer le lien' }).waitFor();
+    await a.getByRole('switch', { name: 'Mardi 5 mai' }).click();
+    await a.getByRole('switch', { name: 'Jeudi 7 mai' }).click();
+    await jusqua(async () => (await sql('select 1 from tere_published where deleted_at is null')).length === 2, 'journées publiées');
+    await capture(a, 'lot13-reglages');
+    const [{ token }] = await sql('select token from tere_follow_links');
+
+    // Claire n'a ni compte ni app. On note tout ce que son téléphone reçoit.
+    const visiteur = async (theme, format, agent) => {
+      const ctx = await b.newContext({ viewport: FORMATS[format], colorScheme: theme, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris', reducedMotion: 'reduce', userAgent: agent });
+      ctx.setDefaultTimeout(12000);
+      const x = await ctx.newPage();
+      await x.clock.setFixedTime(new Date(heure));
+      x.erreurs = [];
+      x.recu = '';
+      x.demandes = [];
+      x.on('pageerror', (e) => x.erreurs.push(e.message));
+      x.on('request', (r) => x.demandes.push(r.url()));
+      x.on('response', async (r) => /rest\/v1/.test(r.url()) && (x.recu += await r.text().catch(() => '')));
+      return x;
+    };
+    const claire = await visiteur('light', 'iphone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');
+    await claire.goto(`${APP}/suivre/${token}`);
+    await claire.getByText('Alice et Bob').waitFor();
+    await claire.getByText('En ce moment, Moʻorea').waitFor();
+    await claire.getByText('2 journées racontées, 3 photos').waitFor();
+    assert.equal(await claire.title(), 'Le voyage');
+    // iPhone : sans manifeste, l'icône de l'écran d'accueil garde l'adresse avec le lien.
+    assert.equal(await claire.locator('link[rel=manifest]').count(), 0);
+    await claire.getByText('Dans Safari, touche Partager').waitFor();
+    await capture(claire, 'lot13-proches');
+    await claire.getByRole('button', { name: 'J’ai compris' }).click();
+    await jusqua(() => claire.evaluate(() => [...document.querySelectorAll('img')].some((i) => i.src.startsWith('blob:') && i.naturalWidth > 100)), 'photo affichée');
+    await claire.getByRole('switch', { name: /^J’aime le jeudi 7 mai/ }).click();
+    await claire.getByLabel('Ton prénom').fill('Claire');
+    await claire.getByRole('button', { name: 'Envoyer mon cœur' }).click();
+    await claire.getByRole('switch', { name: 'J’aime le jeudi 7 mai, 1 cœur' }).waitFor();
+    await claire.getByRole('button', { name: 'Commenter' }).first().click();
+    await claire.getByLabel('Ton commentaire').fill('On dirait une carte postale !');
+    await claire.getByRole('button', { name: 'Envoyer', exact: true }).click();
+    await claire.getByText('On dirait une carte postale !').waitFor();
+    await claire.getByRole('button', { name: 'Commenter' }).first().scrollIntoViewIfNeeded();
+    await capture(claire, 'lot13-reactions');
+
+    // Bob lit et répond, Claire le voit.
+    await p.goto(`${APP}/jour/2026-05-07`);
+    await p.getByText('1 cœur : Claire').waitFor();
+    await p.getByLabel('Leur répondre').fill('Et l’eau est à 28 degrés !');
+    await p.getByRole('button', { name: 'Envoyer', exact: true }).click();
+    await p.getByText('Et l’eau est à 28 degrés !').waitFor();
+    await p.getByText('Montrer cette journée').scrollIntoViewIfNeeded();
+    await capture(p, 'lot13-journee-nuit');
+    await claire.reload();
+    await claire.getByText('Et l’eau est à 28 degrés !').waitFor();
+
+    // La carte : seulement les îles déjà atteintes.
+    await claire.getByRole('radio', { name: 'Carte' }).click();
+    await claire.getByRole('button', { name: 'Moʻorea', exact: true }).waitFor();
+    assert.equal(await claire.getByRole('button', { name: 'Fakarava', exact: true }).count(), 0, 'étape à venir visible');
+    assert.equal(await claire.getByRole('button', { name: 'Explorer' }).count(), 0);
+    await capture(claire, 'lot13-carte');
+    await claire.getByRole('button', { name: 'Tahiti', exact: true }).click();
+    await claire.getByText('Le marché de Papeete au réveil, et déjà des fleurs partout.').waitFor();
+
+    // Rien de privé n'est arrivé jusqu'à elle, même sans être affiché.
+    assert.ok(claire.recu.includes('carte postale'));
+    for (const secret of ['PRIVEE', 'Fakarava', 'Pension', 'Tour du lagon', 'Baie de Cook', 'XPF', '14500', '2098', '2026-05-22', 'invite_code', 'exemple.test'])
+      assert.ok(!claire.recu.includes(secret), `fuite : ${secret}`);
+    assert.ok(claire.demandes.filter((x) => /rest\/v1/.test(x)).every((x) => /rpc\/tere_follow_/.test(x)), 'une table a été lue');
+
+    // Android : installable, la nuit, et sans réseau on garde les dernières nouvelles.
+    const denis = await visiteur('dark', 'petit');
+    await denis.goto(`${APP}/suivre/${token}`);
+    await denis.getByText('Alice et Bob').waitFor();
+    assert.match(await denis.locator('link[rel=manifest]').getAttribute('href'), /suivre\.webmanifest/);
+    await jusqua(() => denis.evaluate(() => [...document.querySelectorAll('img')].some((i) => i.src.startsWith('blob:') && i.naturalWidth > 100)), 'photo affichée la nuit');
+    await capture(denis, 'lot13-proches-nuit');
+    await jusqua(() => denis.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.active), 'réserve hors ligne prête', 20000);
+    await denis.context().setOffline(true);
+    await denis.goto(`${APP}/suivre`); // l'icône de l'écran d'accueil
+    await denis.getByText('Hors ligne, dernières nouvelles reçues').waitFor();
+    await denis.getByText('On dirait une carte postale !').waitFor();
+    await denis.context().setOffline(false);
+
+    // Une journée retirée disparaît, puis le lien coupé ferme tout.
+    await a.getByRole('switch', { name: 'Jeudi 7 mai' }).click();
+    await jusqua(async () => (await sql('select 1 from tere_published where deleted_at is null')).length === 1, 'journée retirée');
+    await claire.reload();
+    await claire.getByText('1 journée racontée, 1 photo').waitFor();
+    await a.getByRole('button', { name: 'Couper le lien' }).click();
+    await a.getByRole('button', { name: 'Couper', exact: true }).click();
+    await a.getByRole('button', { name: 'Créer le lien' }).waitFor();
+    await claire.reload();
+    await claire.getByText('Ce lien ne marche plus').waitFor();
+    return [a, p, claire, denis];
+  },
+
   async 'explorer une île'(b) {
     const { u } = await semer();
     const a = await ouvrir(b, alice);
@@ -1015,7 +1179,7 @@ const parcours = {
 
 const filtre = process.argv[2]?.toLowerCase();
 await demarrer();
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 let echecs = 0;
 // « FILE=1/3 » joue un parcours sur trois : voir e2e/tout.sh.
 const [rang, total] = (process.env.FILE ?? '0/1').split('/').map(Number);

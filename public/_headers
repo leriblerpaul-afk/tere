@@ -2,6 +2,9 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+/suivre/*
+  X-Robots-Tag: noindex
+  Referrer-Policy: no-referrer
 /_expo/static/*
   Cache-Control: public, max-age=31536000, immutable
 /carte/*

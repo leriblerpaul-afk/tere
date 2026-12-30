@@ -116,6 +116,8 @@ export const TABLES = {
   },
   tere_likes: { ...COMMON, item_id: 'text', user_id: 'text' },
   tere_journal: { ...COMMON, trip_id: 'text', day: 'text', user_id: 'text', text: 'text' },
+  /** Journées montrées aux proches. Sans ligne, une journée reste entre vous deux. */
+  tere_published: { ...COMMON, trip_id: 'text', day: 'text' },
   tere_files: {
     ...COMMON,
     trip_id: 'text',
@@ -144,6 +146,7 @@ export const TABLE_ORDER: TableName[] = [
   'tere_tasks',
   'tere_likes',
   'tere_journal',
+  'tere_published',
   'tere_files',
 ];
 
@@ -229,6 +232,7 @@ export type Expense = Typed<
 export type Task = Typed<'tere_tasks', { trip_id: string; list: 'avant' | 'valise' | 'depart' | 'retour'; /** Catégorie et emoji, voir `domain/categories.ts`. */ theme: string; title: string; assignee: string; sources: Source[] | null }>;
 export type Like = Typed<'tere_likes', { item_id: string; user_id: string }>;
 export type Journal = Typed<'tere_journal', { day: string; user_id: string; text: string }>;
+export type Published = Typed<'tere_published', { day: string }>;
 export type FileRow = Typed<
   'tere_files',
   { owner_kind: OwnerKind; owner_id: string; kind: 'photo' | 'document'; name: string; mime: string; storage_path: string; credit: Credit | null }

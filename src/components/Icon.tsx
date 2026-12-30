@@ -44,6 +44,9 @@ export type IconName =
   | 'file'
   | 'info'
   | 'speech'
+  | 'mic'
+  | 'play'
+  | 'stop'
   | 'copy'
   | 'download'
   | 'swap'
@@ -198,6 +201,9 @@ export function Icon({ name, size = 24, color, strokeWidth = 2 }: IconProps) {
           <Path d="M12 11v5.500M12 7.500v.1" {...p} />
         </>
       )}
+      {name === 'mic' && <Path d="M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0zM5 11.500a7 7 0 0 0 14 0M12 18.500V22" {...p} />}
+      {name === 'play' && <Path d="M8 5l11 7-11 7z" {...p} fill={color} />}
+      {name === 'stop' && <Path d="M7 7h10v10H7z" {...p} fill={color} />}
       {name === 'speech' && <Path d="M4 5h16v11h-9l-4 4v-4H4zM8 9.500h8M8 12.500h5" {...p} />}
       {name === 'copy' && <Path d="M9 8h11v13H9zM5 16H4V3h11v2" {...p} />}
       {name === 'download' && <Path d="M12 3v12M6 10l6 6 6-6M4 21h16" {...p} />}

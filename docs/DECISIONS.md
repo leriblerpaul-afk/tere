@@ -100,6 +100,15 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 
 - **La journée du jour est en tête du fil** pendant le voyage (`MaJournee`), avec photo et album en un geste. Les journées déjà racontées défilent sous la carte de leur étape (`SouvenirsEtape`).
 
+## Les proches (29 décembre)
+
+- **Un lien secret, sans compte** : `/suivre/<jeton>`. Les proches n'ont accès à aucune table, seulement aux fonctions `tere_follow_*` de `tere.sql`, qui choisissent champ par champ ce qui sort. Hébergements, activités, prix, documents, lieu précis d'une étape et étapes à venir n'en font pas partie. `supabase/tests/rls-tere.sql` et le parcours « les proches » le vérifient.
+- **Chaque journée se montre à la main** (`tere_published`). Rien n'est publié d'office.
+- **Photos** : elles restent dans le stockage privé. Une règle laisse télécharger une photo de journée publiée tant qu'un lien existe, jamais lister les fichiers. Changer de lien ferme la page aux anciens, mais une photo encore publiée dont quelqu'un a gardé l'adresse exacte reste lisible ; retirer la journée ou couper le lien la ferme.
+- **Une photo n'est téléchargée qu'une fois par téléphone**, quand elle approche de l'écran : c'est ce qui protège les 5 Go mensuels communs avec Tandem.
+- **Installable comme une app à part** : manifeste `suivre.webmanifest` sur Android. Sur iPhone, pas de manifeste, sinon l'icône perdrait le lien. L'icône y a sa propre mémoire : le prénom est à redonner une fois.
+- **Mettre en ligne** : relancer `tere.sql` d'abord. Sans la table `tere_published`, la synchro s'arrêterait.
+
 ## Envie, billet, livre, rêves et chiffres (29 décembre)
 
 - **Avant le départ** : une île par semaine, celles du voyage à tour de rôle, avec un fait sourcé différent à chaque passage (`src/content/decouvertes.ts`). Une île sans source n'affiche pas de fait. Le paysage se rapproche sur 300 jours.
@@ -108,3 +117,9 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 - **Livre dessiné sur le téléphone** : chaque page est une image à 187 points par pouce, réunies dans un PDF écrit à la main (`src/lib/pdf.ts`). L'impression depuis une app installée n'est pas fiable sur iPhone, et une bibliothèque PDF aurait demandé d'embarquer les polices une seconde fois. En échange, le texte du PDF ne se sélectionne pas.
 - **Photos du livre jamais recadrées**, et les photos libres de Wikimedia n'y entrent pas.
 - **Chiffres** : seulement ce qui est noté dans l'app. L'argent ne figure ni sur l'image partagée, ni dans le livre.
+
+## Le vocal du soir (29 décembre)
+
+- **Un document audio rattaché à la journée** (`kind = 'document'`, `mime = audio/…`) : aucune table en plus, mais le bucket doit accepter l'audio, donc relancer `tere.sql`.
+- **Une minute au plus**, environ 350 Ko. Trente soirs font à peu près 10 Mo.
+- **Il reste entre vous** : les fonctions des proches ne sortent que les photos.

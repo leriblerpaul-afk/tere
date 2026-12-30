@@ -7,7 +7,7 @@ import { Text } from '@/components/ui/Text';
 import { useTrip } from '@/data/TripProvider';
 import type { Stage } from '@/data/tables';
 import { stageOfDay } from '@/domain/items';
-import { joursRacontes } from '@/domain/souvenirs';
+import { estVocal, joursRacontes } from '@/domain/souvenirs';
 import { plural, shortDate } from '@/lib/dates';
 import { usePeople } from '@/providers/AuthProvider';
 import { useColors } from '@/theme/ThemeProvider';
@@ -18,6 +18,7 @@ export function useSouvenirs(day: string) {
   return {
     pages: journal.filter((j) => j.day === day && j.text.trim()),
     photos: files.filter((f) => f.owner_kind === 'day' && f.owner_id === day && f.kind === 'photo'),
+    vocaux: files.filter((f) => estVocal(f) && f.owner_id === day),
   };
 }
 
@@ -25,8 +26,8 @@ export function useSouvenirs(day: string) {
 export function SouvenirsJour({ day }: { day: string }) {
   const c = useColors();
   const { name } = usePeople();
-  const { pages, photos } = useSouvenirs(day);
-  const vide = !pages.length && !photos.length;
+  const { pages, photos, vocaux } = useSouvenirs(day);
+  const vide = !pages.length && !photos.length && !vocaux.length;
   return (
     <Pressable
       accessibilityRole="button"
@@ -54,6 +55,14 @@ export function SouvenirsJour({ day }: { day: string }) {
           {p.text}
         </Text>
       ))}
+      {vocaux.length ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <Icon name="mic" color={c.primary} size={20} />
+          <Text variant="label" style={{ color: c.primary }}>
+            {plural(vocaux.length, 'vocal à réécouter', 'vocaux à réécouter')}
+          </Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
