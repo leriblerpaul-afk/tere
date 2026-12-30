@@ -14,6 +14,7 @@ const TABS: Record<string, { label: string; icon: IconName }> = {
   idees: { label: 'Idées', icon: 'bulb' },
   budget: { label: 'Budget', icon: 'wallet' },
   preparatifs: { label: 'Préparatifs', icon: 'bag' },
+  astuces: { label: 'Astuces', icon: 'speech' },
 };
 
 /** Barre d'onglets : une bande de tissu cousue en bas de l'écran. */

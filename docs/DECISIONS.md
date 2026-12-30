@@ -123,3 +123,10 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 - **Un document audio rattaché à la journée** (`kind = 'document'`, `mime = audio/…`) : aucune table en plus, mais le bucket doit accepter l'audio, donc relancer `tere.sql`.
 - **Une minute au plus**, environ 350 Ko. Trente soirs font à peu près 10 Mo.
 - **Il reste entre vous** : les fonctions des proches ne sortent que les photos.
+
+## Les astuces (30 décembre)
+
+- **Un cinquième onglet**, « Astuces » : usages et pièges peu connus en France (`src/content/astuces.ts`). Ce qui est déjà dans Infos pratiques (pourboire, marae, dengue, ciguatera…) n'y est pas répété.
+- **Chaque astuce cite au moins une page lue le 30 décembre 2026.** Les règles (alcool, prix rouges, fourmi de feu, transport entre îles) viennent des services du pays. Les usages viennent surtout d'habitants et de voyageurs, et l'écran le dit.
+- **Nonos** : les guides mélangent deux espèces. Celui des plages pique au crépuscule et la nuit, celui des vallées de Nuku Hiva en plein jour. Les deux études sont citées.
+- **Îles hors du voyage** : leurs astuces sont derrière un bouton, jamais supprimées.

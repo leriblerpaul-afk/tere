@@ -16,6 +16,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="idees" />
       <Tabs.Screen name="budget" />
       <Tabs.Screen name="preparatifs" />
+      <Tabs.Screen name="astuces" />
     </Tabs>
     </>
   );
