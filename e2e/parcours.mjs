@@ -1121,6 +1121,44 @@ const parcours = {
     return [a, p, claire, denis, icone, autre];
   },
 
+  async 'supprimer des idées en lot'(b) {
+    const { u } = await semer();
+    await sql(`insert into tere_items (id, couple_id, created_by, trip_id, type, title, status, details) select gen_random_uuid(), t.couple_id, t.created_by, t.id, 'activite', 'Idée d’exemple ' || n, 'idee', jsonb_build_object('ile', case when n <= 150 then 'tahiti' else 'moorea' end) from tere_trips t, generate_series(1, 200) n`);
+    const vivantes = async () => Number((await sql(`select count(*) n from tere_items where title like 'Idée d’exemple%' and deleted_at is null`))[0].n);
+    assert.equal(await vivantes(), 200, u(1));
+    const a = await ouvrir(b, alice);
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
+    await a.getByRole('tab', { name: 'Idées' }).click();
+    await a.getByRole('switch', { name: /^Coup de cœur/ }).first().click();
+    // Un filtre par île protège le reste, et les idées aimées peuvent être gardées.
+    await a.getByRole('radio', { name: 'Tahiti', exact: true }).click();
+    await a.getByRole('button', { name: 'Trier et supprimer' }).click();
+    await a.getByRole('button', { name: 'Tout cocher' }).click();
+    await a.getByRole('checkbox').nth(2).click();
+    await capture(a, 'lot11-trier');
+    await a.getByRole('button', { name: 'Supprimer (149)' }).click();
+    await a.getByText('Supprimer 149 idées ?').waitFor();
+    await a.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+    await a.getByText('149 idées supprimées').waitFor();
+    await jusqua(async () => (await vivantes()) === 51, 'suppression envoyée');
+    await capture(a, 'lot11-supprimees');
+    await a.getByRole('button', { name: 'Annuler la suppression' }).click();
+    await jusqua(async () => (await vivantes()) === 200, 'suppression annulée');
+
+    await p.getByRole('tab', { name: 'Idées' }).click();
+    await p.getByRole('button', { name: 'Trier et supprimer' }).click();
+    // Les idées restaurées arrivent par paquets : cocher seulement une fois la liste complète.
+    await jusqua(async () => {
+      await p.getByRole('button', { name: 'Celles sans cœur' }).click();
+      return (await p.getByRole('button', { name: 'Supprimer (199)' }).count()) === 1;
+    }, 'liste complète chez Bob', 20000);
+    await capture(p, 'lot11-trier-nuit');
+    await p.getByRole('button', { name: 'Supprimer (199)' }).click();
+    await p.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+    await jusqua(async () => (await vivantes()) === 1, 'il ne reste que l’idée aimée');
+    return [a, p];
+  },
+
   async 'favoris Google Maps'(b) {
     await semer();
     const a = await ouvrir(b, alice);
