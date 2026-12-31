@@ -48,3 +48,6 @@ example
 
 # Firebase (écrit par le build depuis un secret GitHub)
 google-services.json
+
+# Récolte brute des lieux (scripts/lieux-recolte.mjs)
+recolte/

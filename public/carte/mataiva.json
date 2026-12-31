@@ -1,8 +1,16 @@
 [
 {"id":"n13765521533","genre":"dormir","sorte":"apartment","nom":"Pension Ariiveehai","lat":-14.868754,"lng":-148.707417},
+{"id":"n13778578277","genre":"achats","sorte":"boutique","nom":"Natua","lat":-14.868321,"lng":-148.70816,"tel":"+689 40963281"},
+{"id":"n4182942012","genre":"faire","sorte":"lighthouse","nom":"Ancien phare","lat":-14.900588,"lng":-148.629663},
 {"id":"n9338134117","genre":"faire","sorte":"viewpoint","nom":"Coucher de soleil","lat":-14.864377,"lng":-148.710003},
+{"id":"o4fb86c247bef4748","genre":"dormir","sorte":"logement","nom":"Pension Ariiheevai","lat":-14.868645,"lng":-148.707367,"tel":"+68987767323","site":"https://www.facebook.com/480024368745408","adresse":"Mataiva Tuamotu PF Mataiva, Rangiroa"},
+{"id":"ocf259dcc1d334a28","genre":"dormir","sorte":"hotel","nom":"Mataiva Sunrise Lodge","lat":-14.867686,"lng":-148.706879,"tel":"+68987705183","site":"https://www.facebook.com/286113267924993","adresse":"Pahua, Rangiroa","incertain":true},
+{"id":"od6f023b6c9304182","genre":"achats","sorte":"bijoux","nom":"Kalaea création","lat":-14.860787,"lng":-148.702072,"tel":"+68987274222","site":"https://www.facebook.com/2070654266488101","adresse":"PAHUA MATAIVA RANGIROA, Rangiroa","incertain":true},
+{"id":"q38566925","genre":"faire","sorte":"culte","nom":"église Sainte-Thérèse-de-l'Enfant-Jésus de Mataiva","lat":-14.8695,"lng":-148.7093},
 {"id":"w1275468102","genre":"utile","sorte":"aerodrome","nom":"aérodrome de Mataiva","lat":-14.869986,"lng":-148.711343},
-{"id":"w592796372","genre":"utile","sorte":"aerodrome","nom":"Mataiva Airport","lat":-14.872312,"lng":-148.713479},
-{"id":"w711139777","genre":"utile","sorte":"convenience","nom":"Chez Pierrette","lat":-14.867257,"lng":-148.707835},
-{"id":"w748894084","genre":"dormir","sorte":"apartment","nom":"Pension Mataiva Village","lat":-14.866631,"lng":-148.705417,"tel":"+68987286743"}
+{"id":"w1276267528","genre":"dormir","sorte":"apartment","nom":"Pension Mataiva Village","lat":-14.866345,"lng":-148.705511,"tel":"+68987286743","site":"https://www.facebook.com/100106224732701","adresse":"Mataiva, Pahua"},
+{"id":"w592796372","genre":"utile","sorte":"aerodrome","nom":"Mataiva Airport","lat":-14.872312,"lng":-148.713479,"site":"http://en.wikipedia.org/wiki/Mataiva_Airport","adresse":"Rangiroa"},
+{"id":"w711139771","genre":"faire","sorte":"culte","nom":"Église Sainte-Thérèse","lat":-14.869485,"lng":-148.709379},
+{"id":"w711139773","genre":"services","sorte":"salle","nom":"Fare Rima'I","lat":-14.86631,"lng":-148.710642},
+{"id":"w711139777","genre":"achats","sorte":"convenience","nom":"Chez Pierrette","lat":-14.867257,"lng":-148.707835}
 ]

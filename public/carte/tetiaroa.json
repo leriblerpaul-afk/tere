@@ -1,4 +1,22 @@
 [
 {"id":"n1042050117","genre":"utile","sorte":"aerodrome","nom":"Tetiaroa Airport","lat":-17.016255,"lng":-149.589777},
+{"id":"o1d892e9c072a4eba","genre":"utile","sorte":"aerodrome","nom":"Aérodrome de Tetiaroa","lat":-17.015617,"lng":-149.588959,"site":"https://www.facebook.com/964953840207343"},
+{"id":"o1ec5386b04e64cb8","genre":"manger","sorte":"cafe","nom":"Beachcomer Cafe","lat":-17.023077,"lng":-149.596466,"site":"https://www.facebook.com/1393705390765813","adresse":"Onetahi, Arue"},
+{"id":"o38ee02fcccf24d1d","genre":"services","sorte":"association","nom":"Tetiaroa Society","lat":-17.011171,"lng":-149.588745,"tel":"+68940866349","site":"https://tetiaroasociety.org/","incertain":true},
+{"id":"o392cbc55d6dc4f4d","genre":"utile","sorte":"aerodrome","nom":"Tetiaroa Airport (TTI)","lat":-17.013302,"lng":-149.587006,"site":"https://www.facebook.com/675042929273256","adresse":"Arue Tahiti"},
+{"id":"o4bef87c5d56b440d","genre":"faire","sorte":"spa","nom":"Varua Polynesian Spa","lat":-17.020214,"lng":-149.596191,"adresse":"Arue Tahiti, Tetiaroa"},
+{"id":"o51f7965039804c56","genre":"manger","sorte":"bar","nom":"Te Manu Bar","lat":-17.022055,"lng":-149.595352,"adresse":"Arue Tahiti, Tetiaroa"},
+{"id":"o7080a2451b38440a","genre":"manger","sorte":"bar","nom":"Bob's Bar","lat":-17.02323,"lng":-149.596146,"site":"https://www.facebook.com/108916990014295","adresse":"Arue Tahiti"},
+{"id":"o8760a67d9ce0478d","genre":"dormir","sorte":"resort","nom":"The Brando","lat":-16.991768,"lng":-149.578552,"tel":"+68940866300","adresse":"Tetiaroa Private Island Arue, Faaa"},
+{"id":"oee92961ff20e4da5","genre":"dormir","sorte":"resort","nom":"The Brando","lat":-17.022705,"lng":-149.595856,"tel":"+68940866300","site":"http://www.thebrando.com/","adresse":"Tetiaroa, Arue"},
+{"id":"ofb77b343b76e4f33","genre":"manger","sorte":"restaurant","nom":"Les Mutinés","lat":-17.022961,"lng":-149.596146,"site":"https://www.facebook.com/155757122033886","cuisine":"french","adresse":"Arue Tahiti"},
+{"id":"w114215634","genre":"faire","sorte":"motu","nom":"Motu Tauvini","lat":-16.986583,"lng":-149.565416},
+{"id":"w114215636","genre":"faire","sorte":"motu","nom":"Motu Hiraanae","lat":-16.988077,"lng":-149.556275},
+{"id":"w22386691","genre":"faire","sorte":"motu","nom":"Reiono","lat":-17.046152,"lng":-149.54593},
+{"id":"w22387109","genre":"faire","sorte":"motu","nom":"Motu One","lat":-17.029109,"lng":-149.548916},
+{"id":"w22387135","genre":"faire","sorte":"motu","nom":"Motu Tahuna Rahi","lat":-17.04086,"lng":-149.545747},
+{"id":"w22387466","genre":"faire","sorte":"motu","nom":"Motu Ahurea","lat":-16.987265,"lng":-149.562931},
+{"id":"w22387667","genre":"faire","sorte":"motu","nom":"Motu ’ā’ie","lat":-17.008415,"lng":-149.535594},
+{"id":"w22387688","genre":"faire","sorte":"motu","nom":"Honuea","lat":-17.009061,"lng":-149.585386},
 {"id":"w743261849","genre":"faire","sorte":"beach","lat":-17.023239,"lng":-149.595282}
 ]

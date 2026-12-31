@@ -11,7 +11,7 @@ import { ile } from '@/content/iles';
 import { useData } from '@/data/DataProvider';
 import type { Item, ItemType } from '@/data/tables';
 import { useTrip } from '@/data/TripProvider';
-import { cuisineLabel, horairesLabel, ideeDuLieu, nomLieu, sorteLabel, TYPE_DU_GENRE, type Lieu } from '@/domain/explorer';
+import { cuisineLabel, horairesLabel, ideeDuLieu, nomLieu, sorteLabel, sourceLieu, TYPE_DU_GENRE, type Lieu } from '@/domain/explorer';
 import { TYPE_LABEL } from '@/domain/items';
 import { newId } from '@/lib/id';
 import { openAvis, openMaps } from '@/lib/maps';
@@ -71,10 +71,15 @@ export function FicheLieu({ lieu, island, garde, onFermer }: { lieu: Lieu; islan
         {ici ? null : (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
             {lieu.nom ? <Button title="Avis et photos Google" icon="search" kind="secondary" small onPress={() => openAvis(lieu.nom!, ile(island).nom)} /> : null}
-            <Button title="Y aller" icon="pin" kind="secondary" small onPress={() => openMaps({ lat: lieu.lat, lng: lieu.lng, label: nomLieu(lieu) })} />
+            <Button title="Y aller" icon="pin" kind="secondary" small onPress={() => openMaps(lieu.approx ? { lat: null, lng: null, label: `${nomLieu(lieu)}, ${ile(island).nom}, Polynésie française` } : { lat: lieu.lat, lng: lieu.lng, label: nomLieu(lieu) })} />
             {tel ? <Button title="Appeler" icon="phone" kind="secondary" small onPress={() => openUrl(`tel:${tel.replace(/[^\d+]/g, '')}`)} /> : null}
             {lieu.site ? <Button title="Voir le site" icon="link" kind="secondary" small onPress={() => openUrl(lieu.site!)} /> : null}
           </View>
+        )}
+        {ici ? null : (
+          <Text variant="caption" tone="muted">
+            {[lieu.approx ? 'Position approximative : cherche-le par son nom avant de partir.' : null, lieu.incertain ? 'Peu d’informations récentes : vérifie qu’il existe toujours.' : null, `Fiche : ${sourceLieu(lieu)}.`].filter(Boolean).join(' ')}
+          </Text>
         )}
         {garde ? null : (
           <>

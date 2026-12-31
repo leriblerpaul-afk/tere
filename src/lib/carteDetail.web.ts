@@ -1,4 +1,4 @@
-import { CARTE_DU, type Lieu } from '@/domain/explorer';
+import { CARTE_DU, LIEUX_DU, type Lieu } from '@/domain/explorer';
 
 export const CARTE_POSSIBLE = true;
 
@@ -7,7 +7,7 @@ export const CARTE_POSSIBLE = true;
  * une carte téléchargée reste sur le téléphone jusqu'à la prochaine récolte.
  */
 const RESERVE = 'carte-tere';
-const adresse = (fichier: string) => `/carte/${fichier}?v=${CARTE_DU}`;
+const adresse = (fichier: string) => `/carte/${fichier}?v=${fichier.endsWith('.json') ? LIEUX_DU : CARTE_DU}`;
 const ouvrir = () => (typeof caches === 'undefined' ? Promise.resolve(null) : caches.open(RESERVE).catch(() => null));
 
 async function lire(fichier: string): Promise<Response> {
@@ -15,9 +15,14 @@ async function lire(fichier: string): Promise<Response> {
   const url = adresse(fichier);
   const deja = await reserve?.match(url);
   if (deja) return deja;
-  const res = await fetch(url);
+  const res = await fetch(url).catch(() => null);
   // Un fichier absent est remplacé par la page d'accueil : ne pas la prendre pour une carte.
-  if (!res.ok || (res.headers.get('content-type') ?? '').includes('text/html')) throw new Error('Carte introuvable.');
+  if (!res?.ok || (res.headers.get('content-type') ?? '').includes('text/html')) {
+    // Sans réseau après une mise à jour : la version d'avant vaut mieux que rien.
+    const ancienne = await reserve?.match(url, { ignoreSearch: true });
+    if (ancienne) return ancienne;
+    throw new Error('Carte introuvable.');
+  }
   if (reserve) {
     await reserve.delete(url, { ignoreSearch: true });
     await reserve.put(url, res.clone()).catch(() => {});

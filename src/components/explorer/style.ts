@@ -9,8 +9,8 @@ export const COULEURS = {
   nuit: { mer: '#0A1C33', recif: '#164a5c', terre: '#21394f', foret: '#24443f', bati: '#34506a', eau: '#164a5c', route: '#67839b', bord: '#182c40', sentier: '#D9A766', texte: '#F6EFDF', halo: '#182c40', pastille: '#112743' },
 };
 export const COULEUR_GENRE: Record<'clair' | 'nuit', Record<Genre | 'garde', string>> = {
-  clair: { dormir: '#4A1F8A', manger: '#B3202C', faire: '#006D77', utile: '#48605F', garde: '#C92A36' },
-  nuit: { dormir: '#D6BFF5', manger: '#FF9A91', faire: '#5CC8C2', utile: '#B3C3D1', garde: '#FF8F84' },
+  clair: { dormir: '#4A1F8A', manger: '#B3202C', faire: '#006D77', achats: '#8A4B00', utile: '#48605F', services: '#5C5470', nature: '#3E6B2A', garde: '#C92A36' },
+  nuit: { dormir: '#D6BFF5', manger: '#FF9A91', faire: '#5CC8C2', achats: '#FFC078', utile: '#B3C3D1', services: '#C4BBD6', nature: '#A9D68C', garde: '#FF8F84' },
 };
 
 /** Récifs de la carte illustrée, dans le cadre de l'île : OpenStreetMap ne les met pas dans le fond de carte. */
@@ -69,7 +69,10 @@ const TRACES: Record<Genre | 'garde', string> = {
   dormir: 'M3 19V6M3 15h18v4M21 15v-2.5a3 3 0 0 0-3-3h-7V15M7 11.5a1.5 1.5 0 1 0 0-.1',
   manger: 'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3z',
   faire: 'M3.5 8h13v4a3.5 3.5 0 0 1-3.5 3.5c-1.5 0-2-1.5-3-1.5s-1.5 1.5-3 1.5A3.5 3.5 0 0 1 3.5 12zM20 3v11.5a4.5 4.5 0 0 1-4.5 4.5H13',
+  achats: 'M5 8h14l-1 12H6zM8.5 10V7a3.5 3.5 0 0 1 7 0v3',
   utile: 'M12 10.5v7M12 6v.1',
+  services: 'M4 20V9l8-5 8 5v11M9 20v-6h6v6',
+  nature: 'M2.5 19l6.5-11 4 6.5 2.5-3.5 6 8z',
   garde: 'M12 20s-7-4.4-9.2-9A4.8 4.8 0 0 1 12 6.6 4.8 4.8 0 0 1 21.2 11C19 15.6 12 20 12 20z',
 };
 export function pastilleSvg(genre: Genre | 'garde', sombre: boolean): string {

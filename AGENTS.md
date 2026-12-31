@@ -8,7 +8,7 @@ Tere : app Expo (SDK 58) en français pour deux personnes, Android et web app iP
 - Modifier ou supprimer un objet de Tandem dans Supabase. Tout ce qui est à nous commence par `tere`. `supabase/tests/run.sh` le vérifie.
 - Écrire un mot de tahitien sans source fiable citée. La ʻeta est `ʻ` (U+02BB), les macrons comptent.
 - Inventer un prix, un horaire, une note ou un avis. Sans source : « à vérifier ».
-- Ajouter un service payant, un compte Apple Developer, EAS Build, Google Places, ou aspirer un site d'avis.
+- Ajouter un service payant, un compte Apple Developer, EAS Build, Google Places, ou aspirer un site d'avis. Les lieux d'Explorer viennent de sources libres (`scripts/lieux.mjs`), et les favoris Google Maps du fichier Takeout de la personne.
 - Dessiner des motifs de tatouage ou des tiki.
 
 ## Comment c'est fait

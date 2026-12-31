@@ -4,6 +4,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import { startActivityAsync } from 'expo-intent-launcher';
 import * as Sharing from 'expo-sharing';
+import { strFromU8, unzipSync } from 'fflate';
 import { Platform } from 'react-native';
 
 import type { LocalFile } from '@/data/files';
@@ -161,4 +162,16 @@ export async function pickText(): Promise<string | null> {
   const r = await DocumentPicker.getDocumentAsync({ type: ['application/json', 'text/*', 'application/octet-stream'], copyToCacheDirectory: true });
   if (r.canceled || !r.assets[0]) return null;
   return new File(r.assets[0].uri).text();
+}
+
+/** Textes d'un export Google Takeout : le ZIP entier, ou un fichier CSV ou JSON qui en vient. */
+const textesDe = (octets: Uint8Array): string[] =>
+  octets[0] === 0x50 && octets[1] === 0x4b ? Object.values(unzipSync(octets, { filter: (f) => /\.(csv|json)$/i.test(f.name) && f.originalSize < 20_000_000 })).map((o) => strFromU8(o)) : [strFromU8(octets)];
+
+export async function pickTakeout(): Promise<string[]> {
+  const r = await DocumentPicker.getDocumentAsync({ type: ['application/zip', 'application/json', 'text/*', 'application/octet-stream'], copyToCacheDirectory: true, multiple: true });
+  if (r.canceled) return [];
+  const out: string[] = [];
+  for (const a of r.assets) out.push(...textesDe(await new File(a.uri).bytes()));
+  return out;
 }

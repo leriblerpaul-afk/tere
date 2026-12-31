@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import { copyFileSync, readFileSync } from 'node:fs';
 
+import { strToU8, zipSync } from 'fflate';
+
 import { APP, capture, choisirDate, chromium, FORMATS, ouvrir } from './outils.mjs';
 import { arreter, demarrer, PERSONNES, session, sql, vider } from './serveur.mjs';
 
@@ -1119,6 +1121,47 @@ const parcours = {
     return [a, p, claire, denis, icone, autre];
   },
 
+  async 'favoris Google Maps'(b) {
+    await semer();
+    const a = await ouvrir(b, alice);
+    const p = await ouvrir(b, bob, { format: 'petit', theme: 'dark' });
+    const etoile = (name, lng, lat) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lng, lat] }, properties: { google_maps_url: 'http://maps.google.com/?cid=' + Math.round(-lng * 1e6), location: { name, address: 'Exemple' } } });
+    const zip = Buffer.from(
+      zipSync({
+        'Takeout/Maps (vos adresses)/Adresses enregistrées.json': strToU8(JSON.stringify({ type: 'FeatureCollection', features: [etoile('Plage de Temae', -149.7605, -17.4985), etoile('Notre coin d’exemple', -149.8, -17.55), etoile('Musée du Louvre', 2.337, 48.861)] })),
+        'Takeout/Enregistré/Envies.csv': strToU8('Titre,Note,URL,Commentaire\nDécor d’exemple,à voir,"https://www.google.com/maps/search/-17.538848,-149.56729",\n'),
+      }),
+    );
+    const choisir = async (x) => {
+      const [f] = await Promise.all([x.waitForEvent('filechooser'), x.getByRole('button', { name: 'Choisir le fichier' }).click()]);
+      await f.setFiles({ name: 'takeout.zip', mimeType: 'application/zip', buffer: zip });
+      await x.getByText('1 favori hors de Polynésie').waitFor();
+    };
+    await a.getByRole('tab', { name: 'Idées' }).click();
+    await a.getByRole('button', { name: 'Favoris Google Maps' }).click();
+    await a.getByText('Google te laisse exporter').waitFor();
+    await capture(a, 'lot10-favoris');
+    await choisir(a);
+    await capture(a, 'lot10-favoris-choix');
+    await a.getByRole('checkbox', { name: 'Notre coin d’exemple' }).click();
+    await a.getByRole('button', { name: 'Ajouter 2 coups de cœur' }).click();
+    await a.getByText('2 coups de cœur ajoutés').waitFor();
+    await jusqua(async () => (await sql(`select 1 from tere_items i join tere_likes l on l.item_id = i.id where i.title in ('Plage de Temae', 'Décor d’exemple') and i.status = 'idee' and i.starts_at is null and i.lat is not null`)).length === 2, 'favoris devenus idées aimées');
+
+    // Bob importe le même fichier : son cœur rejoint celui d'Alice, sans doublon.
+    await p.getByRole('tab', { name: 'Idées' }).click();
+    await p.getByText('Notre coin d’exemple').or(p.getByText('Plage de Temae')).first().waitFor();
+    await p.getByRole('button', { name: 'Favoris Google Maps' }).click();
+    await choisir(p);
+    await p.getByText('Déjà dans vos idées').first().waitFor();
+    await capture(p, 'lot10-favoris-nuit');
+    await p.getByRole('button', { name: 'Ajouter 3 coups de cœur' }).click();
+    await p.getByText('3 coups de cœur ajoutés').waitFor();
+    await jusqua(async () => Number((await sql(`select count(*) n from tere_likes l join tere_items i on i.id = l.item_id where i.title = 'Plage de Temae'`))[0].n) === 2, 'double cœur');
+    assert.equal((await sql(`select 1 from tere_items where title = 'Plage de Temae'`)).length, 1);
+    return [a, p];
+  },
+
   async 'explorer une île'(b) {
     const { u } = await semer();
     const a = await ouvrir(b, alice);
@@ -1138,6 +1181,25 @@ const parcours = {
     await prete(a);
     await a.waitForTimeout(1500);
     await capture(a, 'lot9-tahiti');
+    await a.getByRole('radio', { name: 'Moʻorea' }).click();
+    await prete(a);
+
+    // Les magasins, et ce qui manquait à Hitiaʻa.
+    await a.getByRole('radio', { name: 'Tahiti' }).click();
+    await prete(a);
+    await a.getByRole('button', { name: 'Chercher' }).click();
+    await a.getByLabel('Chercher un lieu').fill('plage hitiaa');
+    await a.getByRole('button', { name: /Atioropaʻa/ }).click();
+    await a.waitForTimeout(900);
+    await capture(a, 'lot10-hitiaa');
+    await a.getByRole('button', { name: 'Fermer' }).click();
+    await a.getByRole('radio', { name: 'Magasins' }).click();
+    await a.getByRole('button', { name: 'Chercher' }).click();
+    await a.getByLabel('Chercher un lieu').fill('vetements');
+    await a.waitForTimeout(500);
+    await capture(a, 'lot10-magasins');
+    await a.getByLabel('Chercher un lieu').fill('');
+    await a.getByRole('button', { name: 'Carte' }).click();
     await a.getByRole('radio', { name: 'Moʻorea' }).click();
     await prete(a);
 

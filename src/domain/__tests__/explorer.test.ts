@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import detail from '@/content/carte/detail.json';
 import { ILES } from '@/content/iles';
 import type { Item, Stage } from '@/data/tables';
-import { cadreIle, chercherLieux, cuisineLabel, dejaGarde, horairesLabel, ideeDuLieu, ileDeDepart, ilesAExplorer, nomLieu, sorteLabel, type Lieu } from '@/domain/explorer';
+import { cadreIle, chercherLieux, cuisineLabel, dejaGarde, horairesLabel, ideeDuLieu, ileDeDepart, ilesAExplorer, nomLieu, sorteLabel, sourceLieu, type Lieu } from '@/domain/explorer';
 
 const lieu = (x: Partial<Lieu>): Lieu => ({ id: 'n1', genre: 'manger', sorte: 'restaurant', nom: 'Chez Exemple', lat: -17.5, lng: -149.8, ...x });
 
@@ -45,12 +45,26 @@ test('un lieu devient une idée située, reconnue ensuite', () => {
   expect(dejaGarde([ici as Item], { ...l, id: 'ici' })).toBeUndefined();
 });
 
+test('une position approximative ne va ni sur la carte ni dans l’itinéraire', () => {
+  expect(ideeDuLieu(lieu({ approx: true, adresse: 'Papeete' }), 'tahiti', 'repas', 'Chez Exemple')).toMatchObject({ lat: null, lng: null, place: 'Papeete' });
+});
+
+test('la source d’une fiche est nommée', () => {
+  expect(['n1', 'o1', 'q1', 'm-x'].map((id) => sourceLieu(lieu({ id })))).toEqual(['OpenStreetMap', 'Overture Maps', 'Wikidata', 'Tahiti Tourisme']);
+});
+
 test('les îles du voyage passent devant', () => {
   const etapes = [{ island: 'fakarava' }, { island: 'moorea' }, { island: 'fakarava' }, { island: 'inconnue' }] as Stage[];
   expect(ilesAExplorer(etapes).slice(0, 2).map((x) => x.id)).toEqual(['fakarava', 'moorea']);
   expect(ilesAExplorer(etapes)).toHaveLength(ILES.length);
   expect(ileDeDepart('inconnue', etapes)).toBe('fakarava');
   expect(ileDeDepart(undefined, [])).toBe('tahiti');
+});
+
+test('on trouve la plage de Hitiaʻa et les magasins de vêtements', () => {
+  const tahiti = JSON.parse(readFileSync('public/carte/tahiti.json', 'utf8')) as Lieu[];
+  expect(chercherLieux(tahiti, 'plage hitiaa', null).map(nomLieu)).toContain('Plage et parc d’Atioropaʻa');
+  expect(chercherLieux(tahiti, 'vetements', 'achats').length).toBeGreaterThan(50);
 });
 
 test('chaque île a son fond et ses lieux, sous la limite de Cloudflare (25 Mo par fichier)', () => {

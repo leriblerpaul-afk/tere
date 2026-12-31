@@ -9,7 +9,7 @@
     -17.474
    ],
    "octets": 5733592,
-   "lieux": 1379
+   "lieux": 6684
   },
   "moorea": {
    "cadre": [
@@ -19,7 +19,7 @@
     -17.456
    ],
    "octets": 1293160,
-   "lieux": 395
+   "lieux": 997
   },
   "huahine": {
    "cadre": [
@@ -29,7 +29,7 @@
     -16.668
    ],
    "octets": 496443,
-   "lieux": 149
+   "lieux": 311
   },
   "raiatea": {
    "cadre": [
@@ -39,7 +39,7 @@
     -16.634
    ],
    "octets": 1287688,
-   "lieux": 262
+   "lieux": 805
   },
   "tahaa": {
    "cadre": [
@@ -49,7 +49,7 @@
     -16.538
    ],
    "octets": 979073,
-   "lieux": 179
+   "lieux": 480
   },
   "borabora": {
    "cadre": [
@@ -59,7 +59,7 @@
     -16.421
    ],
    "octets": 648487,
-   "lieux": 237
+   "lieux": 518
   },
   "maupiti": {
    "cadre": [
@@ -69,7 +69,7 @@
     -16.4
    ],
    "octets": 285103,
-   "lieux": 85
+   "lieux": 138
   },
   "tetiaroa": {
    "cadre": [
@@ -79,7 +79,7 @@
     -16.968
    ],
    "octets": 187426,
-   "lieux": 2
+   "lieux": 20
   },
   "rangiroa": {
    "cadre": [
@@ -89,7 +89,7 @@
     -14.902
    ],
    "octets": 728793,
-   "lieux": 61
+   "lieux": 141
   },
   "tikehau": {
    "cadre": [
@@ -99,7 +99,7 @@
     -14.89
    ],
    "octets": 439765,
-   "lieux": 35
+   "lieux": 47
   },
   "fakarava": {
    "cadre": [
@@ -109,7 +109,7 @@
     -16.032
    ],
    "octets": 599544,
-   "lieux": 57
+   "lieux": 89
   },
   "mataiva": {
    "cadre": [
@@ -119,7 +119,7 @@
     -14.84
    ],
    "octets": 262565,
-   "lieux": 6
+   "lieux": 14
   },
   "ahe": {
    "cadre": [
@@ -129,7 +129,7 @@
     -14.409
    ],
    "octets": 456366,
-   "lieux": 5
+   "lieux": 20
   },
   "manihi": {
    "cadre": [
@@ -139,7 +139,7 @@
     -14.313
    ],
    "octets": 449520,
-   "lieux": 4
+   "lieux": 12
   },
   "toau": {
    "cadre": [
@@ -149,7 +149,7 @@
     -15.768
    ],
    "octets": 455252,
-   "lieux": 77
+   "lieux": 80
   },
   "nukuhiva": {
    "cadre": [
@@ -159,7 +159,7 @@
     -8.766
    ],
    "octets": 989373,
-   "lieux": 204
+   "lieux": 651
   },
   "uapou": {
    "cadre": [
@@ -169,7 +169,7 @@
     -9.32
    ],
    "octets": 465235,
-   "lieux": 54
+   "lieux": 131
   },
   "uahuka": {
    "cadre": [
@@ -179,7 +179,7 @@
     -8.85
    ],
    "octets": 358240,
-   "lieux": 34
+   "lieux": 132
   },
   "hivaoa": {
    "cadre": [
@@ -189,7 +189,7 @@
     -9.683
    ],
    "octets": 760737,
-   "lieux": 80
+   "lieux": 254
   },
   "tahuata": {
    "cadre": [
@@ -199,7 +199,7 @@
     -9.873
    ],
    "octets": 388508,
-   "lieux": 23
+   "lieux": 124
   },
   "fatuhiva": {
    "cadre": [
@@ -209,7 +209,7 @@
     -10.404
    ],
    "octets": 315578,
-   "lieux": 18
+   "lieux": 103
   },
   "rurutu": {
    "cadre": [
@@ -219,7 +219,7 @@
     -22.416
    ],
    "octets": 359773,
-   "lieux": 80
+   "lieux": 145
   },
   "tubuai": {
    "cadre": [
@@ -229,7 +229,7 @@
     -23.308
    ],
    "octets": 422858,
-   "lieux": 17
+   "lieux": 61
   },
   "rimatara": {
    "cadre": [
@@ -239,7 +239,7 @@
     -22.62
    ],
    "octets": 193647,
-   "lieux": 26
+   "lieux": 47
   },
   "raivavae": {
    "cadre": [
@@ -249,7 +249,7 @@
     -23.817
    ],
    "octets": 286740,
-   "lieux": 25
+   "lieux": 84
   },
   "mangareva": {
    "cadre": [
@@ -259,7 +259,8 @@
     -22.985
    ],
    "octets": 513804,
-   "lieux": 39
+   "lieux": 137
   }
- }
+ },
+ "lieux_le": "2026-12-31"
 }
