@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { SubScreen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { useData } from '@/data/DataProvider';
-import { bloquer, couperLien, nouveauLien, publier } from '@/data/proches';
+import { bloquer, couperLien, montrerProgramme, nouveauLien, publier } from '@/data/proches';
 import { useProches } from '@/data/useProches';
 import { useTrip } from '@/data/TripProvider';
 import { joursRacontes } from '@/domain/souvenirs';
@@ -29,7 +29,7 @@ export default function ProchesScreen() {
   const { data, erreur, relire } = useProches();
   const [travail, setTravail] = useState(false);
   const [copie, setCopie] = useState(false);
-  const jours = joursRacontes(journal, files.filter((f) => !f.private && !f.credit)).reverse();
+  const jours = joursRacontes(journal, files.filter((f) => !f.private), true).reverse();
   const montre = new Set(published.map((p) => p.day));
   const lien = data?.token ? lienProches(ORIGINE, data.token) : null;
   const nom = new Map(data?.proches.map((p) => [p.id, p.name]));
@@ -57,8 +57,8 @@ export default function ProchesScreen() {
   return (
     <SubScreen title="Nos proches">
       <View style={{ gap: spacing.sm }}>
-        <Text>Vos proches suivent le voyage avec un lien, sans compte. Ils peuvent l’installer comme une app, aimer et commenter.</Text>
-        <Text tone="muted">Ils voient les îles où vous êtes déjà passés et les journées que vous montrez. Jamais vos hébergements, vos activités, vos prix, vos documents ni la suite du voyage.</Text>
+        <Text>Vos proches suivent le voyage avec un lien, sans compte. Envoyez-le une seule fois : chaque journée que vous montrez s’y ajoute toute seule.</Text>
+        <Text tone="muted">Ils voient les journées que vous montrez, avec photos, vocaux et mots, et votre itinéraire prévu. Jamais vos adresses, prix, réservations, notes, idées ni documents.</Text>
       </View>
 
       <Section title="Le lien">
@@ -111,6 +111,22 @@ export default function ProchesScreen() {
         )}
       </Section>
 
+      {data?.token ? (
+        <Section title="L’itinéraire prévu">
+          {data.programme === null ? (
+            <Text tone="muted">Pour montrer l’itinéraire et les vocaux, il reste à relancer tere.sql dans Supabase.</Text>
+          ) : (
+            <SwitchRow
+              title="Montrer tout l’itinéraire"
+              subtitle={data.programme ? 'Îles, dates, hébergements, activités et trajets, par leur nom.' : 'Vos proches ne voient que les îles déjà atteintes.'}
+              value={data.programme}
+              last
+              onChange={(v) => void agir(() => montrerProgramme(data.token!, v))}
+            />
+          )}
+        </Section>
+      ) : null}
+
       <Section title="Journées montrées">
         {jours.length ? (
           <View>
@@ -118,7 +134,7 @@ export default function ProchesScreen() {
               <SwitchRow
                 key={j.day}
                 title={longDate(j.day).replace(/^./, (x) => x.toUpperCase())}
-                subtitle={[j.photos.length ? plural(j.photos.length, 'photo') : null, j.text ? 'vos mots' : null].filter(Boolean).join(', ')}
+                subtitle={[j.photos.length ? plural(j.photos.length, 'photo') : null, j.vocaux.length ? plural(j.vocaux.length, 'vocal', 'vocaux') : null, j.text ? 'vos mots' : null].filter(Boolean).join(', ')}
                 value={montre.has(j.day)}
                 last={i === jours.length - 1}
                 onChange={(v) => publier(store, trip.id, j.day, v).catch(showError)}

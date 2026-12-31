@@ -26,6 +26,8 @@ export interface Reaction {
 }
 export interface Proches {
   token: string | null;
+  /** L'itinéraire prévu est montré. Null tant que tere.sql n'a pas été relancé. */
+  programme: boolean | null;
   proches: Proche[];
   commentaires: Reaction[];
   jaime: { day: string; follower_id: string }[];
@@ -41,17 +43,19 @@ export async function lireProches(day?: string): Promise<Proches> {
   const commentaires = supabase.from('tere_follow_comments').select('id, day, text, created_at, follower_id, user_id');
   const jaime = supabase.from('tere_follow_likes').select('day, follower_id');
   const [l, p, c, j] = await Promise.all([
-    supabase.from('tere_follow_links').select('token'),
+    supabase.from('tere_follow_links').select('*'),
     supabase.from('tere_followers').select('id, name, blocked, created_at').order('created_at'),
     (day ? commentaires.eq('day', day) : commentaires).order('created_at', { ascending: false }).limit(200),
     day ? jaime.eq('day', day) : jaime,
   ]);
-  return { token: verifier(l as { data: { token: string }[]; error: null })[0]?.token ?? null, proches: verifier(p) as Proche[], commentaires: verifier(c) as Reaction[], jaime: verifier(j) as Proches['jaime'] };
+  const lien = verifier(l as { data: { token: string; programme?: boolean }[]; error: null })[0];
+  return { token: lien?.token ?? null, programme: lien?.programme ?? null, proches: verifier(p) as Proche[], commentaires: verifier(c) as Reaction[], jaime: verifier(j) as Proches['jaime'] };
 }
 
 /** Crée le lien ou le remplace ; l'ancien s'arrête aussitôt. */
 export const nouveauLien = async () => verifier(await supabase.rpc('tere_follow_renew')) as string;
 export const couperLien = async (token: string) => void verifier(await supabase.from('tere_follow_links').delete().eq('token', token));
+export const montrerProgramme = async (token: string, programme: boolean) => void verifier(await supabase.from('tere_follow_links').update({ programme }).eq('token', token));
 export const bloquer = async (id: string, blocked: boolean) => void verifier(await supabase.from('tere_followers').update({ blocked }).eq('id', id));
 export const supprimerCommentaire = async (id: string) => void verifier(await supabase.from('tere_follow_comments').delete().eq('id', id));
 export const repondre = async (couple: string, user: string, day: string, text: string) => void verifier(await supabase.from('tere_follow_comments').insert({ couple_id: couple, user_id: user, day, text }));

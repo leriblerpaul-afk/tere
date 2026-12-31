@@ -126,7 +126,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <ThemeProvider>
+        <ThemeProvider {...(proches ? { cle: 'suivre.theme', defaut: 'lagon' as const } : {})}>
           {proches ? (
             <PageProches />
           ) : (

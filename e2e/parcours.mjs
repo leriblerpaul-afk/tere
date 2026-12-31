@@ -958,7 +958,14 @@ const parcours = {
       await fichier(a, 'Ajouter des photos', { name: 'plage.jpg', mimeType: 'image/jpeg', buffer: image });
       await a.getByRole('button', { name: 'Photo 1 sur 2, agrandir' }).waitFor();
     }
-    await jusqua(async () => (await sql('select 1 from tere_files')).length === 4 && (await sql(`select 1 from tere_journal where text <> ''`)).length === 3, 'photos et mots envoyés', 15000);
+    // Un vocal ce jour-là, que les proches entendront.
+    await a.context().grantPermissions(['microphone'], { origin: APP });
+    await a.goto(`${APP}/jour/2026-05-07`);
+    await a.getByRole('button', { name: 'Enregistrer un vocal' }).click();
+    await a.getByText('0:02').waitFor({ timeout: 6000 });
+    await a.getByRole('button', { name: 'Terminer' }).click();
+    await a.getByRole('button', { name: /^Écouter Vocal/ }).waitFor();
+    await jusqua(async () => (await sql('select 1 from tere_files')).length === 5 && (await sql(`select 1 from tere_journal where text <> ''`)).length === 3, 'photos et mots envoyés', 15000);
 
     // Le lien, puis deux journées montrées sur trois.
     await a.goto(`${APP}/menu`);
@@ -972,9 +979,10 @@ const parcours = {
     const [{ token }] = await sql('select token from tere_follow_links');
 
     // Claire n'a ni compte ni app. On note tout ce que son téléphone reçoit.
-    const visiteur = async (theme, format, agent) => {
+    const visiteur = async (theme, format, agent, avant) => {
       const ctx = await b.newContext({ viewport: FORMATS[format], colorScheme: theme, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'fr-FR', timezoneId: 'Europe/Paris', reducedMotion: 'reduce', userAgent: agent });
       ctx.setDefaultTimeout(12000);
+      if (avant) await ctx.addInitScript(avant);
       const x = await ctx.newPage();
       await x.clock.setFixedTime(new Date(heure));
       x.erreurs = [];
@@ -985,7 +993,9 @@ const parcours = {
       x.on('response', async (r) => /rest\/v1/.test(r.url()) && (x.recu += await r.text().catch(() => '')));
       return x;
     };
-    const claire = await visiteur('light', 'iphone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1');
+    const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+    const photoVisible = (x) => () => x.evaluate(() => [...document.querySelectorAll('img')].some((i) => i.src.startsWith('blob:') && i.naturalWidth > 100));
+    const claire = await visiteur('light', 'iphone', IPHONE);
     await claire.goto(`${APP}/suivre/${token}`);
     await claire.getByText('Alice et Bob').waitFor();
     await claire.getByText('En ce moment, Moʻorea').waitFor();
@@ -1019,10 +1029,45 @@ const parcours = {
     await claire.reload();
     await claire.getByText('Et l’eau est à 28 degrés !').waitFor();
 
-    // La carte : seulement les îles déjà atteintes.
+    // Le vocal s'écoute.
+    await claire.getByRole('button', { name: /^Écouter Vocal/ }).click();
+    await claire.getByText('Lecture en cours').waitFor();
+
+    // iPhone : ajoutée à l'écran d'accueil, l'app garde l'adresse et reconnaît Claire, sans rien redemander.
+    const adresse = claire.url();
+    assert.match(adresse, /\?moi=/);
+    const icone = await visiteur('dark', 'iphone', IPHONE, () => Object.defineProperty(navigator, 'standalone', { value: true }));
+    await icone.goto(adresse);
+    await icone.getByRole('button', { name: 'Supprimer le commentaire de Claire' }).waitFor();
+    // La même adresse ouverte par quelqu'un d'autre ne le fait pas passer pour elle.
+    const autre = await visiteur('light', 'iphone', IPHONE);
+    await autre.goto(adresse);
+    await autre.getByText('On dirait une carte postale !').waitFor();
+    assert.equal(await autre.getByRole('button', { name: 'Supprimer le commentaire de Claire' }).count(), 0);
+    assert.doesNotMatch(autre.url(), /moi=/);
+
+    // Fenêtre sans réserve, et serveur qui refuse la clé dans « authorization » : les photos arrivent quand même.
+    const etroit = await visiteur('light', 'petit', undefined, () => delete window.caches && Object.defineProperty(window, 'caches', { get() { throw new Error('absente'); } }));
+    await etroit.route(/object\/authenticated/, (r) => (r.request().headers().authorization ? r.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*' }, body: '{}' }) : r.continue()));
+    await etroit.goto(`${APP}/suivre/${token}`);
+    await jusqua(photoVisible(etroit), 'photo sans réserve');
+    // Et si rien ne passe, la page le dit au lieu d'un carré gris.
+    await etroit.unroute(/object\/authenticated/);
+    await etroit.route(/object\/authenticated/, (r) => r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
+    await etroit.reload();
+    await etroit.getByText('Photo non reçue (code 400)').first().waitFor();
+    await capture(etroit, 'lot17-photo-absente');
+
+    // L'itinéraire prévu : toutes les îles, avec le nom de ce qui est prévu.
+    await claire.getByRole('radio', { name: 'Prévu' }).click();
+    await claire.getByRole('button', { name: /^Fakarava/ }).waitFor();
+    await claire.getByText('Ils dorment ici').first().waitFor();
+    await capture(claire, 'lot17-prevu');
+
+    // La carte : toutes les îles prévues.
     await claire.getByRole('radio', { name: 'Carte' }).click();
     await claire.getByRole('button', { name: 'Moʻorea', exact: true }).waitFor();
-    assert.equal(await claire.getByRole('button', { name: 'Fakarava', exact: true }).count(), 0, 'étape à venir visible');
+    await claire.getByRole('button', { name: 'Fakarava', exact: true }).waitFor();
     assert.equal(await claire.getByRole('button', { name: 'Explorer' }).count(), 0);
     await capture(claire, 'lot13-carte');
     await claire.getByRole('button', { name: 'Tahiti', exact: true }).click();
@@ -1030,7 +1075,7 @@ const parcours = {
 
     // Rien de privé n'est arrivé jusqu'à elle, même sans être affiché.
     assert.ok(claire.recu.includes('carte postale'));
-    for (const secret of ['PRIVEE', 'Fakarava', 'Pension', 'Tour du lagon', 'Baie de Cook', 'XPF', '14500', '2098', '2026-05-22', 'invite_code', 'exemple.test'])
+    for (const secret of ['PRIVEE', 'Baie de Cook', 'XPF', '14500', '2026-05-22', 'invite_code', 'exemple.test'])
       assert.ok(!claire.recu.includes(secret), `fuite : ${secret}`);
     assert.ok(claire.demandes.filter((x) => /rest\/v1/.test(x)).every((x) => /rpc\/tere_follow_/.test(x)), 'une table a été lue');
 
@@ -1040,13 +1085,27 @@ const parcours = {
     await denis.getByText('Alice et Bob').waitFor();
     assert.match(await denis.locator('link[rel=manifest]').getAttribute('href'), /suivre\.webmanifest/);
     await jusqua(() => denis.evaluate(() => [...document.querySelectorAll('img')].some((i) => i.src.startsWith('blob:') && i.naturalWidth > 100)), 'photo affichée la nuit');
-    await capture(denis, 'lot13-proches-nuit');
+    // Téléphone en mode nuit : la page des proches s'ouvre quand même en clair.
+    assert.equal(await denis.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(251, 246, 236)');
+    await capture(denis, 'lot13-proches-petit');
+    await denis.getByRole('button', { name: 'Passer en sombre' }).click();
+    await denis.getByRole('radio', { name: 'Prévu' }).click();
+    await capture(denis, 'lot17-prevu-nuit');
     await jusqua(() => denis.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.active), 'réserve hors ligne prête', 20000);
     await denis.context().setOffline(true);
     await denis.goto(`${APP}/suivre`); // l'icône de l'écran d'accueil
     await denis.getByText('Hors ligne, dernières nouvelles reçues').waitFor();
     await denis.getByText('On dirait une carte postale !').waitFor();
     await denis.context().setOffline(false);
+
+    // L'itinéraire se cache d'un geste.
+    await a.goto(`${APP}/proches`);
+    await a.getByRole('switch', { name: 'Montrer tout l’itinéraire' }).click();
+    await jusqua(async () => !(await sql('select programme from tere_follow_links'))[0].programme, 'itinéraire caché');
+    await capture(a, 'lot17-reglages');
+    await claire.reload();
+    await claire.getByText('2 journées racontées, 3 photos').waitFor();
+    assert.equal(await claire.getByRole('radio', { name: 'Prévu' }).count(), 0);
 
     // Une journée retirée disparaît, puis le lien coupé ferme tout.
     await a.getByRole('switch', { name: 'Jeudi 7 mai' }).click();
@@ -1058,7 +1117,7 @@ const parcours = {
     await a.getByRole('button', { name: 'Créer le lien' }).waitFor();
     await claire.reload();
     await claire.getByText('Ce lien ne marche plus').waitFor();
-    return [a, p, claire, denis];
+    return [a, p, claire, denis, icone, autre];
   },
 
   async 'explorer une île'(b) {

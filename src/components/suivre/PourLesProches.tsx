@@ -18,7 +18,7 @@ import { spacing } from '@/theme/themes';
 import { Commentaires } from './Commentaires';
 
 /** En bas de chaque journée : la montrer aux proches, et lire leurs réactions. */
-export function PourLesProches({ day, vide }: { day: string; vide: boolean }) {
+export function PourLesProches({ day, vide, enRoute = 0 }: { day: string; vide: boolean; /** Photos et vocaux pas encore envoyés. */ enRoute?: number }) {
   const { store } = useData();
   const { trip, published } = useTrip();
   const on = published.some((p) => p.day === day);
@@ -27,11 +27,16 @@ export function PourLesProches({ day, vide }: { day: string; vide: boolean }) {
     <Section title="Nos proches">
       <SwitchRow
         title="Montrer cette journée"
-        subtitle={on ? 'Vos proches voient ses photos et vos mots, et ce que vous y ajouterez.' : 'Pour l’instant, elle reste entre vous deux.'}
+        subtitle={on ? 'Vos proches voient ses photos, ses vocaux et vos mots, et ce que vous y ajouterez.' : 'Pour l’instant, elle reste entre vous deux.'}
         value={on}
         last
         onChange={(v) => publier(store, trip.id, day, v).catch(showError)}
       />
+      {on && enRoute ? (
+        <Text variant="caption" tone="muted">
+          {plural(enRoute, 'fichier')} encore sur ce téléphone. Vos proches {enRoute > 1 ? 'les' : 'le'} verront après l’envoi : garde l’app ouverte avec du réseau.
+        </Text>
+      ) : null}
       {on ? <Reactions day={day} /> : null}
     </Section>
   );
