@@ -3,7 +3,7 @@ name: Guide photos
 on:
   push:
     branches: [claude/project-thread-kjl4zq]
-    paths: [guide/pools.py, guide/pools.txt]
+    paths: [guide/pools.txt, guide/choix.json]
 permissions:
   contents: write
 jobs:
@@ -19,6 +19,26 @@ jobs:
       - run: pip install pillow && python3 guide/pools.py
         env:
           LOT: ${{ matrix.lot }}
+      - run: |
+          git add guide
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898332+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Guide : planches de photos candidates"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q && exit 0; sleep $((RANDOM % 8 + 2)); done
+          exit 1
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow && python3 guide/telecharger.py
+        env:
+          PART: ${{ matrix.part }}
       - run: |
           git add guide
           if git diff --cached --quiet; then exit 0; fi
