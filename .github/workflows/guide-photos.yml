@@ -1,0 +1,23 @@
+# Récolte de photos sous licence libre pour le guide des îles. Branche de travail, à ne pas fusionner.
+name: Guide photos
+on:
+  push:
+    branches: [claude/project-thread-kjl4zq]
+    paths: [guide/recolte.py, guide/lieux.json]
+permissions:
+  contents: write
+jobs:
+  recolte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow && python3 guide/recolte.py
+      - run: |
+          git add guide
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898332+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Guide : planches de photos candidates"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push
