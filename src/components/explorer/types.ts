@@ -4,6 +4,8 @@ import type { Item } from '@/data/tables';
 export interface CarteDetailProps {
   ile: string;
   lieux: Lieu[];
+  /** Aucun tri ni recherche en cours : la carte cache de loin ce qui est secondaire. */
+  tout: boolean;
   /** Éléments du voyage déjà situés sur cette île. */
   gardes: Item[];
   choix: Lieu | null;

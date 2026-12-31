@@ -24,6 +24,7 @@ export default function MenuScreen() {
     <SubScreen title="Tere" modal>
       <View>
         <Row icon="download" title="Importer depuis Claude" subtitle="Coller un voyage, des idées ou des tâches" onPress={() => router.replace('/importer')} />
+        <Row icon="heart" title="Importer mes favoris Google Maps" subtitle="En coups de cœur, sans clé ni compte" onPress={() => router.replace('/favoris')} />
         <CopierPourClaude />
         {ENTRIES.map((e, i) => (
           <Row key={e.href} icon={e.icon} title={e.title} subtitle={e.subtitle} last={i === ENTRIES.length - 1} onPress={() => router.replace(e.href as Href)} />

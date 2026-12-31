@@ -1,13 +1,8 @@
-# Récolte la carte détaillée et les lieux de l'écran « Explorer » (OpenStreetMap), puis les ajoute au dépôt.
+# Récolte le fond de carte de l'écran « Explorer » (OpenStreetMap), puis l'ajoute au dépôt. Les lieux : lieux.yml.
 # À relancer à la main (Run workflow) pour rafraîchir : l'app, elle, ne dépend d'aucun service de carte.
 name: Carte détaillée
 
 on:
-  push:
-    branches-ignore: [main]
-    paths:
-      - scripts/carte-detail.mjs
-      - .github/workflows/carte-detail.yml
   workflow_dispatch:
 
 permissions:
@@ -37,6 +32,6 @@ jobs:
           if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898332+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Carte détaillée et lieux OpenStreetMap"
+          git commit -m "Fond de carte OpenStreetMap"
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push

@@ -50,6 +50,7 @@ export default function IdeesScreen() {
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
             <Button title="Ajouter une idée" icon="plus" small onPress={() => newIdea(f.island)} />
             <Button title="Importer" icon="download" kind="secondary" small onPress={() => router.push('/importer')} />
+            <Button title="Favoris Google Maps" icon="heart" kind="secondary" small onPress={() => router.push('/favoris')} />
           </View>
           {islands.length > 1 ? <Chips label="Île" allowNone value={f.island} onChange={(island) => setF({ ...f, island })} options={islands.map((i) => ({ value: i, label: ile(i).nom }))} /> : null}
           {filters ? (
@@ -86,6 +87,7 @@ export default function IdeesScreen() {
               <>
                 <Button title="Ajouter une idée" icon="plus" onPress={() => newIdea(null)} />
                 <Button title="Importer depuis Claude" icon="download" kind="secondary" onPress={() => router.push('/importer')} />
+                <Button title="Favoris Google Maps" icon="heart" kind="secondary" onPress={() => router.push('/favoris')} />
               </>
             }
           />

@@ -1,6 +1,14 @@
 [
-{"id":"w1009389905","genre":"utile","sorte":"aerodrome","nom":"Manihi Airport","lat":-14.43459,"lng":-146.067462},
+{"id":"n4079423501","genre":"nature","sorte":"passe","nom":"Passe Tairapa","lat":-14.458562,"lng":-146.061036},
+{"id":"o360b9a3e5b9d4e1b","genre":"faire","sorte":"culte","nom":"The Church of Jesus Christ of Latter-day Saints","lat":-14.459409,"lng":-146.059082,"tel":"+68987707748","site":"https://local.churchofjesuschrist.org/fr/pf/pacific-islands/manihi-manihi/sdj-manihi-tuamotu?utm_source=bing&utm_medium=yext","adresse":"Sdj Manihi Tuamotu, Manihi - Manihi"},
+{"id":"q60387114","genre":"faire","sorte":"culte","nom":"ancienne église de Manihi","lat":-14.4595,"lng":-146.0591},
+{"id":"q68165056","genre":"faire","sorte":"culte","nom":"église Saint-Joachim de Manihi","lat":-14.4593,"lng":-146.0603},
+{"id":"r12085743","genre":"nature","sorte":"recif","nom":"Manihi","lat":-14.398081,"lng":-145.957339},
+{"id":"w1009389905","genre":"utile","sorte":"aerodrome","nom":"Manihi Airport","lat":-14.43459,"lng":-146.067462,"site":"https://www.facebook.com/124304477614098","adresse":"Manihi"},
 {"id":"w568796975","genre":"utile","sorte":"post_office","nom":"Bureau de poste (Opt)","lat":-14.459134,"lng":-146.058255},
-{"id":"w568802082","genre":"utile","sorte":"bakery","nom":"Snack - Boulangerie","lat":-14.45866,"lng":-146.059068},
-{"id":"w568807409","genre":"utile","sorte":"convenience","nom":"Snack Ravahei","lat":-14.460092,"lng":-146.0585}
+{"id":"w568798040","genre":"services","sorte":"mairie","nom":"Mairie de Manihi","lat":-14.459652,"lng":-146.058156},
+{"id":"w568798041","genre":"achats","sorte":"boutique","nom":"Libre service Jean-Marie","lat":-14.459965,"lng":-146.057996},
+{"id":"w568802082","genre":"achats","sorte":"bakery","nom":"Snack - Boulangerie","lat":-14.45866,"lng":-146.059068},
+{"id":"w568807409","genre":"achats","sorte":"convenience","nom":"Snack Ravahei","lat":-14.460092,"lng":-146.0585},
+{"id":"w568807422","genre":"services","sorte":"ecole","nom":"Ecole Maternelle et Primaire","lat":-14.460624,"lng":-146.058795}
 ]

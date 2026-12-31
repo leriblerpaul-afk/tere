@@ -1,0 +1,35 @@
+# Récolte les lieux de l'écran « Explorer » dans des sources libres, les réunit, puis les ajoute au dépôt.
+# À relancer à la main (Run workflow) pour rafraîchir, par exemple un mois avant le départ.
+name: Lieux d'Explorer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lieux-${{ github.ref }}
+
+jobs:
+  lieux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Installer DuckDB (lecture d'Overture Maps)
+        run: pip install --quiet --break-system-packages duckdb
+      - run: node scripts/lieux-recolte.mjs
+      - run: node scripts/lieux.mjs
+      - name: Ajouter au dépôt
+        run: |
+          git add public/carte src/content/carte/detail.json
+          if git diff --cached --quiet; then echo "Rien de nouveau"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898332+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Lieux d'Explorer"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push

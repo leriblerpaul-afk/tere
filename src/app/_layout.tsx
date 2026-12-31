@@ -79,6 +79,7 @@ function RootStack() {
           <Stack.Screen name="convertisseur" options={modal} />
           <Stack.Screen name="budget-vise" options={modal} />
           <Stack.Screen name="importer" options={modal} />
+          <Stack.Screen name="favoris" options={modal} />
           <Stack.Screen name="element/nouveau" options={modal} />
           <Stack.Screen name="element/[id]/index" />
           <Stack.Screen name="element/[id]/modifier" options={modal} />

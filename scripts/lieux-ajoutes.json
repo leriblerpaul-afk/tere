@@ -1,0 +1,62 @@
+[
+ {
+  "id": "m-atioropaa",
+  "nom": "Plage et parc d’Atioropaʻa",
+  "sorte": "beach",
+  "lat": -17.589346,
+  "lng": -149.308039,
+  "site": "https://www.service-public.pf/sdt/st-atioropaa/",
+  "adresse": "Hitiaʻa o te Ra",
+  "source": "https://tahititourisme.pf/en-pf/activities/points-of-interest/atioropaa-hitiaa-o-te-ra-en-en-pf-4035081/"
+ },
+ {
+  "id": "m-tiarei",
+  "nom": "Plage de Tiarei",
+  "sorte": "beach",
+  "lat": -17.537689,
+  "lng": -149.375745,
+  "site": "https://tahititourisme.pf/en-pf/activities/points-of-interest/plage-de-tiarei-hitiaa-o-te-ra-en-en-pf-5984516/",
+  "adresse": "Hitiaʻa o te Ra",
+  "source": "https://tahititourisme.pf/en-pf/activities/points-of-interest/plage-de-tiarei-hitiaa-o-te-ra-en-en-pf-5984516/"
+ },
+ {
+  "id": "m-tereia",
+  "nom": "Plage Tereia",
+  "sorte": "beach",
+  "lat": -16.451262,
+  "lng": -152.27374,
+  "site": "https://tahititourisme.pf/en-pf/activities/points-of-interest/tereia-beach-maupiti-en-en-pf-3340857/",
+  "adresse": "Maupiti",
+  "source": "https://tahititourisme.pf/en-pf/activities/points-of-interest/tereia-beach-maupiti-en-en-pf-3340857/"
+ },
+ {
+  "id": "m-taharaa",
+  "nom": "Plage de Taharaʻa",
+  "sorte": "beach",
+  "lat": -17.515507,
+  "lng": -149.504926,
+  "site": "https://tahititourisme.pf/en-pf/activities/points-of-interest/taharaa-beach-arue-en-en-pf-5984528/",
+  "adresse": "Arue",
+  "source": "https://tahititourisme.pf/en-pf/activities/points-of-interest/taharaa-beach-arue-en-en-pf-5984528/"
+ },
+ {
+  "id": "m-papenoo",
+  "nom": "Plage de Papenoo",
+  "sorte": "beach",
+  "lat": -17.51246,
+  "lng": -149.42436,
+  "site": "https://tahititourisme.pf/en-pf/activities/points-of-interest/plage-de-papenoo-papenoo-en-en-pf-3348855/",
+  "adresse": "Papenoo",
+  "source": "https://tahititourisme.pf/en-pf/activities/points-of-interest/plage-de-papenoo-papenoo-en-en-pf-3348855/"
+ },
+ {
+  "id": "m-fakaravapk9",
+  "nom": "Plage PK 9",
+  "sorte": "beach",
+  "lat": -16.060362,
+  "lng": -145.61816,
+  "site": "https://tahititourisme.pf/en-pf/activities/points-of-interest/plage-pk-9-fakarava-en-en-pf-3359236/",
+  "adresse": "Fakarava",
+  "source": "https://tahititourisme.pf/en-pf/activities/points-of-interest/plage-pk-9-fakarava-en-en-pf-3359236/"
+ }
+]

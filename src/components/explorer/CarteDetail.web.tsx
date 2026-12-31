@@ -1,11 +1,11 @@
-import type { GeoJSONSource, GeolocateControl, Map as Carte, MapMouseEvent, MapTouchEvent } from 'maplibre-gl';
+import type { ExpressionSpecification, GeoJSONSource, GeolocateControl, Map as Carte, MapMouseEvent, MapTouchEvent } from 'maplibre-gl';
 import { PMTiles, Protocol } from 'pmtiles';
 import { useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
 import { IconButton } from '@/components/ui/Button';
-import { cadreIle, nomLieu, type Genre } from '@/domain/explorer';
+import { cadreIle, discret, GENRES as TOUS, nomLieu, rang, type Genre } from '@/domain/explorer';
 import { Alert } from '@/lib/alert';
 import { fondDeCarte } from '@/lib/carteDetail';
 import { tick } from '@/lib/haptics';
@@ -47,7 +47,7 @@ function chargerMoteur(): Promise<MapLibre> {
   return moteur;
 }
 
-const GENRES: (Genre | 'garde')[] = ['dormir', 'manger', 'faire', 'utile', 'garde'];
+const GENRES: (Genre | 'garde')[] = [...TOUS.map((g) => g.value), 'garde'];
 async function ajouterPastilles(carte: Carte, sombre: boolean) {
   await Promise.all(
     GENRES.map(async (g) => {
@@ -61,9 +61,11 @@ async function ajouterPastilles(carte: Carte, sombre: boolean) {
 const VIDE = { type: 'FeatureCollection' as const, features: [] };
 const point = (lng: number, lat: number, properties: Record<string, unknown>) => ({ type: 'Feature' as const, properties, geometry: { type: 'Point' as const, coordinates: [lng, lat] } });
 const APPUI_LONG = 550;
+/** De loin, commerces et services laissent la place à ce qui sert au voyage. */
+const DE_LOIN: ['any', ...ExpressionSpecification[]] = ['any', ['!', ['get', 'discret']], ['>=', ['zoom'], 13]];
 
 /** Carte détaillée d'une île. Tout le fond est en mémoire : elle bouge sans réseau. */
-export function CarteDetail({ ile, lieux, gardes, choix, onLieu, onGarde, onVide, onPoser, onErreur }: CarteDetailProps) {
+export function CarteDetail({ ile, lieux, tout, gardes, choix, onLieu, onGarde, onVide, onPoser, onErreur }: CarteDetailProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   const sombre = theme.dark;
@@ -133,8 +135,8 @@ export function CarteDetail({ ile, lieux, gardes, choix, onLieu, onGarde, onVide
         la.addSource('choix', { type: 'geojson', data: VIDE });
         const noms = { 'text-font': ['TereTexte-Bold'], 'text-size': 13, 'text-anchor': 'top' as const, 'text-offset': [0, 1.35] as [number, number], 'text-max-width': 9, 'text-optional': true };
         const encre = { 'text-color': COULEURS[t].texte, 'text-halo-color': COULEURS[t].halo, 'text-halo-width': 1.6 };
-        la.addLayer({ id: 'points', type: 'circle', source: 'lieux', paint: { 'circle-color': ['match', ['get', 'genre'], 'dormir', COULEUR_GENRE[t].dormir, 'manger', COULEUR_GENRE[t].manger, 'faire', COULEUR_GENRE[t].faire, COULEUR_GENRE[t].utile], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2, 13, 4.5], 'circle-stroke-width': 1, 'circle-stroke-color': COULEURS[t].pastille } });
-        la.addLayer({ id: 'lieux', type: 'symbol', source: 'lieux', layout: { 'icon-image': ['get', 'genre'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.75, 15, 1], 'icon-padding': 1, 'symbol-sort-key': ['get', 'rang'], 'text-field': ['step', ['zoom'], '', 13, ['get', 'nom']], ...noms }, paint: encre });
+        la.addLayer({ id: 'points', type: 'circle', source: 'lieux', filter: DE_LOIN, paint: { 'circle-color': ['get', 'couleur'], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2, 13, 4.5], 'circle-stroke-width': 1, 'circle-stroke-color': COULEURS[t].pastille } });
+        la.addLayer({ id: 'lieux', type: 'symbol', source: 'lieux', filter: DE_LOIN, layout: { 'icon-image': ['get', 'genre'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.75, 15, 1], 'icon-padding': 1, 'symbol-sort-key': ['get', 'rang'], 'text-field': ['step', ['zoom'], '', 13, ['get', 'nom']], ...noms }, paint: encre });
         la.addLayer({ id: 'choix', type: 'circle', source: 'choix', paint: { 'circle-radius': 24, 'circle-color': c.sun, 'circle-opacity': 0.55, 'circle-stroke-color': c.sun, 'circle-stroke-width': 3 } }, 'lieux');
         la.addLayer({ id: 'gardes', type: 'symbol', source: 'gardes', layout: { 'icon-image': 'garde', 'icon-allow-overlap': true, 'icon-size': 1, 'text-field': ['step', ['zoom'], '', 12, ['get', 'nom']], ...noms }, paint: encre });
 
@@ -185,10 +187,10 @@ export function CarteDetail({ ile, lieux, gardes, choix, onLieu, onGarde, onVide
     const gardesOsm = new Set(gardes.map((g) => g.details?.osm));
     carte.current?.getSource<GeoJSONSource>('lieux')?.setData({
       type: 'FeatureCollection',
-      features: lieux.filter((l) => !gardesOsm.has(l.id)).map((l) => point(l.lng, l.lat, { id: l.id, genre: l.genre, nom: nomLieu(l), rang: l.sorte === 'peak' ? 3 : (l.nom ? 0 : 1) + (l.genre === 'utile' ? 1 : 0) })),
+      features: lieux.filter((l) => !l.approx && !gardesOsm.has(l.id)).map((l) => point(l.lng, l.lat, { id: l.id, genre: l.genre, couleur: COULEUR_GENRE[sombre ? 'nuit' : 'clair'][l.genre], nom: nomLieu(l), rang: rang(l), discret: tout && discret(l) })),
     });
     carte.current?.getSource<GeoJSONSource>('gardes')?.setData({ type: 'FeatureCollection', features: gardes.map((g) => point(g.lng!, g.lat!, { id: g.id, nom: g.title })) });
-  }, [prete, lieux, gardes]);
+  }, [prete, lieux, gardes, tout, sombre]);
 
   useEffect(() => {
     if (!prete || !carte.current) return;

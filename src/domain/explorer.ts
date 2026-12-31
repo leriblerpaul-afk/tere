@@ -1,10 +1,11 @@
 import detailCarte from '@/content/carte/detail.json';
+import sortes from '@/content/carte/sortes.json';
 import { ile, ILES } from '@/content/iles';
 import type { Item, ItemType, Stage } from '@/data/tables';
 
-/** Lieu relevé dans OpenStreetMap par scripts/carte-detail.mjs. */
+/** Lieu réuni par scripts/lieux.mjs (OpenStreetMap, Overture Maps, Wikidata, Tahiti Tourisme). */
 export interface Lieu {
-  /** Identifiant OpenStreetMap (« n123 »), ou « ici » pour un point posé à la main. */
+  /** « n123 », « w123 » ou « r123 » : OpenStreetMap ; « o… » : Overture ; « q… » : Wikidata ; « m-… » : relevé à la main ; « ici » : point posé sur la carte. */
   id: string;
   genre: Genre;
   sorte: string;
@@ -18,24 +19,25 @@ export interface Lieu {
   etoiles?: number;
   adresse?: string;
   altitude?: number;
+  /** Peu de signes que le lieu existe encore. */
+  incertain?: boolean;
+  /** Posé au milieu de la commune, faute de mieux : absent de la carte, présent dans la recherche. */
+  approx?: boolean;
 }
-export type Genre = 'dormir' | 'manger' | 'faire' | 'utile';
+export type Genre = 'dormir' | 'manger' | 'faire' | 'achats' | 'utile' | 'services' | 'nature';
 export const GENRES: { value: Genre; label: string }[] = [
   { value: 'dormir', label: 'Dormir' },
   { value: 'manger', label: 'Manger' },
   { value: 'faire', label: 'À faire' },
+  { value: 'achats', label: 'Magasins' },
   { value: 'utile', label: 'Pratique' },
+  { value: 'services', label: 'Services' },
+  { value: 'nature', label: 'Baies et vallées' },
 ];
-export const TYPE_DU_GENRE: Record<Genre, ItemType> = { dormir: 'hebergement', manger: 'repas', faire: 'activite', utile: 'note' };
+export const TYPE_DU_GENRE: Record<Genre, ItemType> = { dormir: 'hebergement', manger: 'repas', faire: 'activite', achats: 'activite', utile: 'note', services: 'note', nature: 'activite' };
 
-const SORTE: Record<string, string> = {
-  hotel: 'Hôtel', guest_house: 'Pension', hostel: 'Auberge', motel: 'Motel', apartment: 'Location', chalet: 'Bungalow', camp_site: 'Camping', resort: 'Hôtel',
-  restaurant: 'Restaurant', cafe: 'Café', fast_food: 'Snack ou roulotte', bar: 'Bar', pub: 'Bar', ice_cream: 'Glacier', food_court: 'Roulottes',
-  marketplace: 'Marché', dive_centre: 'Plongée', scuba_diving: 'Plongée', boat_rental: 'Location de bateau', viewpoint: 'Point de vue', attraction: 'À voir', museum: 'Musée', gallery: 'Galerie', aquarium: 'Aquarium', zoo: 'Animaux', theme_park: 'Parc de loisirs',
-  waterfall: 'Cascade', beach: 'Plage', peak: 'Sommet', cave_entrance: 'Grotte', spring: 'Source', archaeological_site: 'Site ancien', monument: 'Monument', memorial: 'Mémorial', ruins: 'Ruines', wreck: 'Épave', garden: 'Jardin', park: 'Parc', nature_reserve: 'Réserve naturelle', beach_resort: 'Plage aménagée', marina: 'Marina',
-  pharmacy: 'Pharmacie', atm: 'Distributeur', fuel: 'Station-service', drinking_water: 'Eau potable', toilets: 'Toilettes', hospital: 'Hôpital', clinic: 'Dispensaire ou clinique', doctors: 'Médecin', bank: 'Banque', post_office: 'Poste', police: 'Gendarmerie ou police', car_rental: 'Location de voiture', bicycle_rental: 'Location de vélo', ferry_terminal: 'Quai', supermarket: 'Supermarché', convenience: 'Magasin', bakery: 'Boulangerie', aerodrome: 'Aéroport',
-};
-export const sorteLabel = (l: Lieu) => SORTE[l.sorte] ?? 'Lieu';
+const SORTE = sortes as unknown as Record<string, [Genre, string]>;
+export const sorteLabel = (l: Lieu) => SORTE[l.sorte]?.[1] ?? 'Lieu';
 export const nomLieu = (l: Lieu) => l.nom ?? sorteLabel(l);
 
 const CUISINE: Record<string, string> = { pizza: 'pizza', italian_pizza: 'pizza', burger: 'burgers', french: 'cuisine française', regional: 'cuisine locale', local: 'cuisine locale', tahitian: 'cuisine tahitienne', polynesian: 'cuisine polynésienne', fish: 'poisson', seafood: 'fruits de mer', chinese: 'cuisine chinoise', sandwich: 'sandwichs', coffee_shop: 'café', asian: 'cuisine asiatique', barbecue: 'grillades', grill: 'grillades', steak_house: 'grillades', ice_cream: 'glaces', italian: 'cuisine italienne', crepe: 'crêpes', breakfast: 'petit déjeuner', chicken: 'poulet', american: 'cuisine américaine', cake: 'gâteaux', japanese: 'cuisine japonaise', sushi: 'sushis', salad: 'salades', international: 'cuisine du monde', juice: 'jus', smoothie: 'smoothies', vegetarian: 'végétarien', vietnamese: 'cuisine vietnamienne', dessert: 'desserts' };
@@ -73,14 +75,23 @@ export const simple = (t: string) =>
     .toLowerCase()
     .trim();
 
+/** Autres mots que l'on tape pour trouver une sorte de lieu. */
+const MOTS_EN_PLUS: Record<string, string> = { mode: 'habits boutique fringues', maillots: 'habits vetements', bijoux: 'perle bijouterie', supermarket: 'courses magasin', convenience: 'courses epicerie', fast_food: 'food truck', atm: 'argent retrait banque', bank: 'argent retrait distributeur', dive_centre: 'club', culte: 'eglise', coiffeur: 'coiffeur manucure', beach: 'baignade', mise_a_eau: 'rampe' };
+
 /** Lieux d'un genre, ou qui répondent à tous les mots cherchés. Avec un nom d'abord, les sommets à la fin. */
 export function chercherLieux(lieux: Lieu[], texte: string, genre: Genre | null): Lieu[] {
   const mots = simple(texte).split(/\s+/).filter(Boolean);
   return lieux
-    .filter((l) => (!genre || l.genre === genre) && mots.every((m) => simple(`${l.nom ?? ''} ${sorteLabel(l)} ${cuisineLabel(l)} ${l.adresse ?? ''}`).includes(m)))
+    .filter((l) => (!genre || l.genre === genre) && mots.every((m) => simple(`${l.nom ?? ''} ${sorteLabel(l)} ${cuisineLabel(l)} ${l.adresse ?? ''} ${MOTS_EN_PLUS[l.sorte] ?? ''}`).includes(m)))
     .sort((a, b) => rang(a) - rang(b) || nomLieu(a).localeCompare(nomLieu(b), 'fr'));
 }
-const rang = (l: Lieu) => (l.sorte === 'peak' ? 2 : l.nom ? 0 : 1);
+const RANG_GENRE: Record<Genre, number> = { faire: 0, dormir: 0, manger: 0, achats: 1, utile: 1, services: 2, nature: 2 };
+/** Ordre d'affichage : ce qui sert au voyage et qui est sûr d'abord. */
+export const rang = (l: Lieu) => RANG_GENRE[l.genre] + (l.sorte === 'peak' ? 2 : 0) + (l.nom ? 0 : 1) + (l.incertain || l.approx ? 1 : 0);
+/** Commerces, services et lieux-dits : montrés seulement de près quand tout est affiché. */
+export const discret = (l: Lieu) => RANG_GENRE[l.genre] > 0 && l.genre !== 'utile';
+/** D'où vient la fiche. */
+export const sourceLieu = (l: Lieu) => (/^[nwr]\d/.test(l.id) ? 'OpenStreetMap' : l.id.startsWith('q') ? 'Wikidata' : l.id.startsWith('m-') ? 'Tahiti Tourisme' : 'Overture Maps');
 
 /** L'élément du voyage créé depuis ce lieu, s'il existe déjà. */
 export const dejaGarde = (items: Item[], l: Lieu) => (l.id === 'ici' ? undefined : items.find((i) => i.details?.osm === l.id));
@@ -93,8 +104,9 @@ export function ideeDuLieu(l: Lieu, island: string, type: ItemType, titre: strin
     type,
     title: titre.trim().slice(0, 200) || nomLieu(l),
     status: 'idee',
-    lat: l.lat,
-    lng: l.lng,
+    // Une position approximative tromperait la carte et l'itinéraire : on garde seulement l'adresse.
+    lat: l.approx ? null : l.lat,
+    lng: l.approx ? null : l.lng,
     place: l.adresse ?? null,
     phone: l.tel?.split(';')[0].trim() ?? null,
     url: l.site ?? null,
@@ -105,6 +117,7 @@ export function ideeDuLieu(l: Lieu, island: string, type: ItemType, titre: strin
 
 type Cadre = [number, number, number, number];
 export const CARTE_DU = detailCarte.extrait_le;
+export const LIEUX_DU = detailCarte.lieux_le;
 const DETAIL = detailCarte.iles as unknown as Record<string, { cadre: Cadre; octets: number; lieux: number }>;
 export const aUneCarte = (id: string) => id in DETAIL;
 export const cadreIle = (id: string): Cadre => DETAIL[id].cadre;

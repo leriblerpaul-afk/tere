@@ -19,7 +19,7 @@ import { lieuxDe } from '@/lib/carteDetail';
 import { useColors } from '@/theme/ThemeProvider';
 import { spacing } from '@/theme/themes';
 
-const ICONE: Record<Genre, IconName> = { dormir: 'bed', manger: 'fork', faire: 'mask', utile: 'info' };
+const ICONE: Record<Genre, IconName> = { dormir: 'bed', manger: 'fork', faire: 'mask', achats: 'bag', utile: 'info', services: 'settings', nature: 'map' };
 
 /** Carte précise d'une île, avec ses lieux à garder dans le voyage. */
 export default function ExplorerScreen() {
@@ -80,7 +80,7 @@ export default function ExplorerScreen() {
         </View>
         <Chips label="Île" value={island} onChange={changerIle} options={options} />
         <Chips label="Montrer" allowNone value={genre} onChange={(g) => { setGenre(g); setChoix(null); }} options={GENRES} />
-        {liste ? <TextField value={texte} onChangeText={setTexte} accessibilityLabel="Chercher un lieu" placeholder="Nom, pizza, plage, distributeur…" autoCorrect={false} returnKeyType="search" /> : null}
+        {liste ? <TextField value={texte} onChangeText={setTexte} accessibilityLabel="Chercher un lieu" placeholder="Nom, pizza, plage, vêtements…" autoCorrect={false} returnKeyType="search" /> : null}
       </View>
       {erreur ? (
         <EmptyState
@@ -91,12 +91,11 @@ export default function ExplorerScreen() {
         />
       ) : (
         <View style={{ flex: 1 }}>
-          <CarteDetail key={`${island}${essai}`} ile={island} lieux={montres} gardes={gardes} choix={choix} onLieu={(id) => setChoix(lieux.find((l) => l.id === id) ?? null)} onGarde={(id) => router.push({ pathname: '/element/[id]', params: { id } })} onVide={() => setChoix(null)} onPoser={(lat, lng) => setChoix({ id: 'ici', genre: genre ?? 'faire', sorte: 'ici', lat, lng })} onErreur={() => setErreur(true)} />
-          <Pressable accessibilityRole="link" accessibilityLabel="© les contributeurs d’OpenStreetMap" onPress={() => openUrl('https://www.openstreetmap.org/copyright')} style={{ position: 'absolute', left: spacing.sm, bottom: 0, minHeight: 44, justifyContent: 'center' }}>
-            <Text variant="caption" style={{ color: c.text, backgroundColor: c.surface, borderRadius: 6, paddingHorizontal: 5, fontSize: 13, lineHeight: 18 }}>
-              © les contributeurs d’OpenStreetMap
-            </Text>
-          </Pressable>
+          <CarteDetail key={`${island}${essai}`} ile={island} lieux={montres} tout={!genre && !texte.trim()} gardes={gardes} choix={choix} onLieu={(id) => setChoix(lieux.find((l) => l.id === id) ?? null)} onGarde={(id) => router.push({ pathname: '/element/[id]', params: { id } })} onVide={() => setChoix(null)} onPoser={(lat, lng) => setChoix({ id: 'ici', genre: genre ?? 'faire', sorte: 'ici', lat, lng })} onErreur={() => setErreur(true)} />
+          <View style={{ position: 'absolute', left: spacing.sm, bottom: 0, flexDirection: 'row', gap: 4 }}>
+            <Credit titre="© OpenStreetMap" url="https://www.openstreetmap.org/copyright" />
+            <Credit titre="Overture Maps" url="https://docs.overturemaps.org/attribution/" />
+          </View>
           {choix ? <FicheLieu key={`${choix.id}${choix.lat}`} lieu={choix} island={island} garde={dejaGarde(items, choix)} onFermer={() => setChoix(null)} /> : null}
           {liste ? (
             <FlatList
@@ -111,7 +110,7 @@ export default function ExplorerScreen() {
                 <Row
                   icon={ICONE[l.genre]}
                   title={nomLieu(l)}
-                  subtitle={[l.nom ? sorteLabel(l) : null, cuisineLabel(l), dejaGarde(items, l) ? 'déjà gardé' : null].filter(Boolean).join(', ') || null}
+                  subtitle={[l.nom ? sorteLabel(l) : null, cuisineLabel(l), l.approx ? 'position approximative' : null, dejaGarde(items, l) ? 'déjà gardé' : null].filter(Boolean).join(', ') || null}
                   last={index === montres.length - 1}
                   onPress={() => {
                     setListe(false);
@@ -124,5 +123,16 @@ export default function ExplorerScreen() {
         </View>
       )}
     </View>
+  );
+}
+
+function Credit({ titre, url }: { titre: string; url: string }) {
+  const c = useColors();
+  return (
+    <Pressable accessibilityRole="link" accessibilityLabel={`${titre}, ouvre le navigateur`} onPress={() => openUrl(url)} style={{ minHeight: 44, minWidth: 44, justifyContent: 'center' }}>
+      <Text variant="caption" style={{ color: c.text, backgroundColor: c.surface, borderRadius: 6, paddingHorizontal: 5, fontSize: 13, lineHeight: 18 }}>
+        {titre}
+      </Text>
+    </Pressable>
   );
 }

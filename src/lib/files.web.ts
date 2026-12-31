@@ -1,5 +1,6 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
+import { strFromU8, unzipSync } from 'fflate';
 
 import type { LocalFile } from '@/data/files';
 
@@ -173,4 +174,18 @@ export async function pickText(): Promise<string | null> {
   const a = r.canceled ? null : r.assets[0];
   if (!a) return null;
   return a.file ? a.file.text() : (await fetch(a.uri)).text();
+}
+
+const TAKEOUT = ['application/zip', 'application/x-zip-compressed', 'application/json', 'text/csv', 'text/comma-separated-values', '.zip', '.csv', '.json'];
+
+/** Textes d'un export Google Takeout : le ZIP entier, ou un fichier CSV ou JSON qui en vient. */
+const textesDe = (octets: Uint8Array): string[] =>
+  octets[0] === 0x50 && octets[1] === 0x4b ? Object.values(unzipSync(octets, { filter: (f) => /\.(csv|json)$/i.test(f.name) && f.originalSize < 20_000_000 })).map((o) => strFromU8(o)) : [strFromU8(octets)];
+
+export async function pickTakeout(): Promise<string[]> {
+  const r = await DocumentPicker.getDocumentAsync({ type: TAKEOUT, base64: false, multiple: true });
+  if (r.canceled) return [];
+  const out: string[] = [];
+  for (const a of r.assets) out.push(...textesDe(new Uint8Array(await (a.file ?? (await (await fetch(a.uri)).blob())).arrayBuffer())));
+  return out;
 }
