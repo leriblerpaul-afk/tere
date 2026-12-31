@@ -3,20 +3,20 @@ name: Guide photos
 on:
   push:
     branches: [claude/project-thread-kjl4zq]
-    paths: [guide/recolte.py, guide/lieux.json]
+    paths: [guide/pools.py, guide/pools.txt]
 permissions:
   contents: write
 jobs:
   recolte:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         lot: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
-      - run: pip install pillow && python3 guide/recolte.py
+      - run: pip install pillow && python3 guide/pools.py
         env:
           LOT: ${{ matrix.lot }}
       - run: |

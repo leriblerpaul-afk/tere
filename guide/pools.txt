@@ -1,0 +1,24 @@
+maupiti|Maupiti;Maupiti@50|Maupiti
+huahine1|Huahine;Huahine@50|Huahine
+huahine2|Huahine@100;Huahine Fare;Huahine church OR temple;Huahine beach|Huahine island;Huahine lagoon
+raiatea1|Raiatea;Raiatea@50|Raiatea
+raiatea2|Uturoa;Faaroa Raiatea;Temehani;Raiatea lagoon|Raiatea French Polynesia
+tahaa|Taha'a;Tahaa island;Tahaa vanilla;Tahaa motu|Tahaa;Tahaa vanilla
+bora1|Bora Bora beach;Bora Bora Matira;Bora Bora lagoon|Matira beach Bora Bora;Bora Bora lagoon
+bora2|Bora Bora mountain;Bora Bora Otemanu;Bora Bora marae;Bora Bora petroglyph;Bora Bora road|Bora Bora mountain;Bora Bora marae
+bora3|Bora Bora aerial;Bora Bora turtle;Bora Bora ray;Bora Bora sunset;Bora Bora dance;Tupai heart|Bora Bora sunset;Bora Bora aerial
+moorea1|Moorea beach;Moorea Temae;Moorea motu;Moorea lagoon|Moorea beach;Moorea lagoon
+moorea2|Moorea waterfall;Moorea church;Moorea hike;Moorea panorama;Moorea Rotui|Moorea hike;Moorea waterfall
+moorea3|Moorea whale;Moorea turtle;Moorea juice Rotui;Moorea ferry;Moorea dance;Moorea scooter|Moorea whale;Moorea ferry
+papeete1|Papeete market;Marché de Papeete;Papeete street art;Papeete mural|Papeete market;Papeete graffiti
+papeete2|Papeete roulotte;Musée de Tahiti;Papeete panorama;Temple chinois Papeete;Papeete perle|Papeete roulottes;Papeete Tahiti
+tahiti1|Tahiti waterfall;Fautaua;Faarumai;Tahiti cascade|Tahiti waterfall;Faarumai
+tahiti2|Tahiti Iti;Teahupoo village;Tautira;Taravao;Vairao|Tahiti Iti;Teahupoo village
+tahiti3|Aorai Tahiti;Orohena;Tahiti mountain;Tahiti randonnée;Papenoo;Vaihiria lac|Tahiti mountain;Aorai
+tahiti4|Tahiti aerial;Tahiti plage;Tahiti black sand;Arue Tahiti;Punaauia|Tahiti beach;Tahiti aerial
+vaa|Hawaiki Nui Va'a;Va'a pirogue Polynésie;Outrigger canoe French Polynesia;Pirogue à voile Tahiti|outrigger canoe Tahiti;Hawaiki Nui
+danse|Heiva i Tahiti;Heiva danse;Danseuse tahitienne;Tahitian fire dance;Danse marquisienne|Heiva Tahiti dance;Tahiti fire dancer
+artisanat|Tressage Polynésie;Tapa Polynésie;Tatouage polynésien;Tifaifai;Tahitian pearl;Artisanat Tahiti|Tahiti weaving;Polynesian tattoo;Tahitian pearl
+gout|Ahima'a;Poisson cru tahitien;Fruits Tahiti marché;Vanilla tahitensis;Uru arbre à pain Tahiti;Taro Polynésie|poisson cru;Tahitian vanilla;Tahitian food
+mer|Manta ray French Polynesia;Humpback whale French Polynesia;Green turtle French Polynesia;Eagle ray French Polynesia;Rhinecanthus Moorea|manta ray Polynesia;humpback whale underwater Polynesia
+chants|Himene;Tahiti church singing;Église Tahiti;Temple protestant Tahiti;Marae cérémonie Polynésie|Tahiti church;Heiva marae
