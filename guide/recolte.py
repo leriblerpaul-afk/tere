@@ -4,7 +4,9 @@ from concurrent.futures import ThreadPoolExecutor
 from PIL import Image,ImageDraw
 UA={'User-Agent':'guide-photo-harvester/1.0 (non-commercial; github actions)'}
 def get(u,n=4):
+    t0=time.time()
     for i in range(n):
+        if time.time()-t0>45: return None
         try: return urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=40).read()
         except urllib.error.HTTPError as e:
             if e.code in(429,503): time.sleep(8*(i+1)); continue
@@ -28,7 +30,7 @@ def commons(params):
 def openverse(q):
     d=js('https://api.openverse.org/v1/images/?'+urllib.parse.urlencode(dict(q=q,page_size=14))); time.sleep(4)
     return [dict(src='o',titre=txt(r.get('title'))[:90],page=r.get('foreign_landing_url'),thumb=r.get('thumbnail'),full=r.get('url'),w=r.get('width'),h=r.get('height'),auteur=txt(r.get('creator'))[:90],lic='CC '+str(r.get('license')).upper()+' '+str(r.get('license_version')),desc='') for r in d.get('results',[]) if r.get('source')!='wikimedia']
-L=json.load(open('guide/lieux.json')); res={}
+N=int(os.environ['LOT']); L=json.load(open('guide/lieux.json'))[N::8]; res={}
 for n,p in enumerate(L):
     c=[];seen=set()
     def add(xs,k):
@@ -58,4 +60,4 @@ with ThreadPoolExecutor(3) as ex:
             else: x['ko']=1
             d.text((X+2,Y+152),f"{k} {x['titre']}"[:33].encode('latin1','replace').decode('latin1'),fill='black')
         S.save(f"guide/planches/{p['id']}.jpg",quality=72)
-json.dump(res,open('guide/candidats.json','w'),ensure_ascii=False)
+json.dump(res,open(f'guide/candidats-{N}.json','w'),ensure_ascii=False)
