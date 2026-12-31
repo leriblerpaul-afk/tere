@@ -17,7 +17,7 @@ import { deleteLocal } from '@/lib/files';
 import { DUREE_MAX, ecouter, enregistrer, VOCAL_POSSIBLE, type Lecture, type Prise } from '@/lib/vocal';
 import { useColors } from '@/theme/ThemeProvider';
 
-/** Le vocal du soir : une minute au plus, à deux, à réécouter plus tard. Reste entre vous, même si la journée est montrée aux proches. */
+/** Le vocal du soir : une minute au plus, à deux, à réécouter plus tard. Les proches l'entendent si la journée leur est montrée. */
 export function Vocaux({ day }: { day: string }) {
   const c = useColors();
   const { store } = useData();
@@ -98,7 +98,7 @@ export function Vocaux({ day }: { day: string }) {
       ) : null}
       {vocaux.length ? null : (
         <Text variant="caption" tone="muted">
-          Racontez la journée à deux, avant de dormir. Il reste entre vous.
+          Racontez la journée à deux, avant de dormir. Vos proches l’entendent seulement si vous leur montrez cette journée.
         </Text>
       )}
     </View>

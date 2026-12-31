@@ -276,8 +276,9 @@ grant execute on function public.tere_storage_usage() to authenticated;
 
 -- ---------------------------------------------------------------------
 -- 5. Les proches : un lien secret, sans compte. Ils ne lisent aucune table, seulement ce que
---    renvoient les fonctions ci-dessous : îles déjà atteintes, journées publiées, photos et mots.
---    Hébergements, activités, prix, documents et étapes à venir n'en sortent jamais.
+--    renvoient les fonctions ci-dessous : journées publiées (photos, vocaux, mots) et, si vous le
+--    voulez, l'itinéraire prévu. Adresses, téléphones, prix, réservations, notes, idées et documents
+--    n'en sortent jamais.
 -- ---------------------------------------------------------------------
 
 create table if not exists public.tere_follow_links (
@@ -285,6 +286,9 @@ create table if not exists public.tere_follow_links (
   token      text not null unique check (char_length(token) >= 32),
   created_at timestamptz not null default now()
 );
+
+-- L'itinéraire prévu se montre d'office ; un interrupteur le cache.
+alter table public.tere_follow_links add column if not exists programme boolean not null default true;
 
 create table if not exists public.tere_followers (
   id          uuid primary key default gen_random_uuid(),
@@ -333,6 +337,7 @@ begin
 end;
 $$;
 grant update (blocked) on public.tere_followers to authenticated;
+grant update (programme) on public.tere_follow_links to authenticated;
 -- Vos réponses : seulement en votre nom.
 grant insert (couple_id, day, user_id, text) on public.tere_follow_comments to authenticated;
 drop policy if exists "tere : en son nom" on public.tere_follow_comments;
@@ -405,6 +410,16 @@ begin
     'stages', coalesce((
       select jsonb_agg(jsonb_build_object('id', s.id, 'island', s.island, 'name', s.name, 'from', s.arrive_on, 'to', case when s.depart_on <= v_today then s.depart_on end) order by s.arrive_on, s.depart_on)
       from public.tere_stages s where s.couple_id = v_couple and s.trip_id = v_trip and s.deleted_at is null and s.arrive_on <= v_today), '[]'::jsonb),
+    -- L'itinéraire prévu, champ par champ : ce qu'on fait, où et quand. Rien d'autre de la fiche.
+    'program', case when (select programme from public.tere_follow_links where couple_id = v_couple) then jsonb_build_object(
+      'stages', coalesce((
+        select jsonb_agg(jsonb_build_object('id', s.id, 'island', s.island, 'name', s.name, 'from', s.arrive_on, 'to', s.depart_on) order by s.arrive_on, s.depart_on)
+        from public.tere_stages s where s.couple_id = v_couple and s.trip_id = v_trip and s.deleted_at is null), '[]'::jsonb),
+      'items', coalesce((
+        select jsonb_agg(jsonb_build_object('id', i.id, 'stage', i.stage_id, 'type', i.type, 'title', i.title, 'start', i.starts_at, 'end', i.ends_at, 'mode', i.details ->> 'mode') order by i.starts_at, i.title)
+        from public.tere_items i
+        where i.couple_id = v_couple and i.trip_id = v_trip and i.deleted_at is null and i.starts_at is not null and i.status <> 'idee' and i.type <> 'note'), '[]'::jsonb)
+    ) end,
     'days', coalesce((
       select jsonb_agg(jsonb_build_object(
         'day', d.day,
@@ -413,9 +428,13 @@ begin
           from public.tere_journal j join public.profiles p on p.id = j.user_id
           where j.couple_id = v_couple and j.trip_id = v_trip and j.day = d.day and j.deleted_at is null and btrim(j.text) <> ''), '[]'::jsonb),
         'photos', coalesce((
-          select jsonb_agg(jsonb_build_object('id', f.id, 'path', f.storage_path, 'w', f.width, 'h', f.height) order by f.sort_order, f.id)
+          select jsonb_agg(jsonb_build_object('id', f.id, 'path', f.storage_path, 'w', f.width, 'h', f.height, 'credit', f.credit) order by f.sort_order, f.id)
           from public.tere_files f
-          where f.couple_id = v_couple and f.trip_id = v_trip and f.owner_kind = 'day' and f.owner_id = d.day::text and f.kind = 'photo' and f.credit is null and f.deleted_at is null), '[]'::jsonb),
+          where f.couple_id = v_couple and f.trip_id = v_trip and f.owner_kind = 'day' and f.owner_id = d.day::text and f.kind = 'photo' and f.deleted_at is null), '[]'::jsonb),
+        'audio', coalesce((
+          select jsonb_agg(jsonb_build_object('id', f.id, 'path', f.storage_path, 'name', f.name) order by f.sort_order, f.id)
+          from public.tere_files f
+          where f.couple_id = v_couple and f.trip_id = v_trip and f.owner_kind = 'day' and f.owner_id = d.day::text and f.kind = 'document' and f.mime like 'audio/%' and f.deleted_at is null), '[]'::jsonb),
         'likes', (select count(*) from public.tere_follow_likes l join public.tere_followers w on w.id = l.follower_id where l.couple_id = v_couple and l.day = d.day and not w.blocked),
         'liked', exists (select 1 from public.tere_follow_likes l where l.follower_id = v_me.id and l.day = d.day),
         'comments', coalesce((
@@ -474,14 +493,14 @@ returns void language sql security definer set search_path = '' as $$
   where c.id = p_id and w.id = c.follower_id and w.couple_id = public.tere_follow_couple(p_token) and w.secret_hash = public.tere_follow_hash(p_secret);
 $$;
 
--- Une photo sort du stockage privé seulement si sa journée est publiée et qu'un lien existe.
+-- Une photo ou un vocal sort du stockage privé seulement si sa journée est publiée et qu'un lien existe.
 create or replace function public.tere_follow_photo(p_path text)
 returns boolean language sql stable security definer set search_path = '' as $$
   select exists (
     select 1 from public.tere_files f
     join public.tere_published d on d.couple_id = f.couple_id and d.trip_id = f.trip_id and d.day::text = f.owner_id and d.deleted_at is null
     join public.tere_follow_links l on l.couple_id = f.couple_id
-    where f.storage_path = p_path and f.owner_kind = 'day' and f.kind = 'photo' and f.credit is null and f.deleted_at is null);
+    where f.storage_path = p_path and f.owner_kind = 'day' and (f.kind = 'photo' or f.mime like 'audio/%') and f.deleted_at is null);
 $$;
 
 do $$
@@ -496,7 +515,7 @@ begin
 end;
 $$;
 
--- Télécharger une photo dont on connaît l'adresse, oui. Demander la liste des fichiers, non.
+-- Télécharger un fichier publié dont on connaît l'adresse, oui. Demander la liste des fichiers, non.
 drop policy if exists "tere : photos des proches" on storage.objects;
 do $$
 begin

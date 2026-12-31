@@ -19,6 +19,24 @@ const filDe = (token: string) => `suivre.fil.${token}`;
 export const lienGarde = (): string | null => Storage.getItemSync(LIEN);
 export const secretGarde = (token: string): string | null => Storage.getItemSync(secretDe(token));
 
+/**
+ * iPhone : l'icône de l'écran d'accueil a sa propre mémoire, mais elle garde l'adresse de la page.
+ * On y glisse donc de quoi reconnaître la personne. Seule l'app installée s'en sert : une adresse
+ * recopiée à quelqu'un d'autre dans son navigateur est ignorée puis nettoyée.
+ */
+export function reconnaitre(token: string): void {
+  if (typeof window === 'undefined' || !window.history || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+  const url = new URL(window.location.href);
+  const recu = url.searchParams.get('moi');
+  const installee = (navigator as { standalone?: boolean }).standalone === true;
+  if (installee && recu && !secretGarde(token)) garder(secretDe(token), recu);
+  const mien = secretGarde(token);
+  if (recu === mien) return;
+  if (mien) url.searchParams.set('moi', mien);
+  else url.searchParams.delete('moi');
+  window.history.replaceState(window.history.state, '', url);
+}
+
 function garder(cle: string, valeur: string) {
   try {
     Storage.setItemSync(cle, valeur);
@@ -53,6 +71,7 @@ export async function lireFil(token: string): Promise<FilProches | null> {
 
 export async function sePresenter(token: string, name: string): Promise<void> {
   garder(secretDe(token), await appeler<string>('tere_follow_join', { p_token: token, p_name: name }));
+  reconnaitre(token);
 }
 export const aimer = (token: string, day: string, on: boolean) => appeler('tere_follow_like', { p_token: token, p_secret: secretGarde(token), p_day: day, p_on: on });
 export const commenter = (token: string, day: string, text: string) => appeler('tere_follow_comment', { p_token: token, p_secret: secretGarde(token), p_day: day, p_text: text });

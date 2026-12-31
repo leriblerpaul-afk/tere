@@ -22,6 +22,9 @@
         var m = document.querySelector('link[rel=manifest]');
         if (/iPhone|iPad|iPod/.test(navigator.userAgent)) m.remove();
         else m.href = '/suivre.webmanifest';
+        // En clair d'office, quel que soit le réglage du téléphone.
+        document.documentElement.className = 'proches';
+        document.querySelectorAll('meta[name=theme-color]').forEach(function (t) { t.content = '#FBF6EC'; });
         document.querySelector('meta[name=apple-mobile-web-app-title]').content = 'Le voyage';
         document.querySelector('meta[name=description]').content = 'Suivez notre voyage en Polynésie, jour après jour.';
       }
@@ -38,6 +41,10 @@
         html,
         body {
           background-color: #0a1c33;
+        }
+        html.proches,
+        html.proches body {
+          background-color: #fbf6ec;
         }
       }
       body {

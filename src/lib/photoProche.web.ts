@@ -1,32 +1,47 @@
 import { SUPABASE_KEY, SUPABASE_URL } from './env';
 
-/** Photos publiées, gardées sur le téléphone du proche : chacune n'est téléchargée qu'une fois. */
+/** Photos et vocaux publiés, gardés sur le téléphone du proche : chacun n'est téléchargé qu'une fois. */
 const RESERVE = 'suivre-photos';
 const cle = (path: string) => `/suivre-photo/${path}`;
-const adresses = new Map<string, Promise<string | null>>();
+const adresses = new Map<string, Promise<string>>();
 
-async function lire(path: string): Promise<string | null> {
-  const reserve = await caches.open(RESERVE).catch(() => null);
-  let res = await reserve?.match(cle(path));
+/** La réserve n'est qu'un confort : absente (certaines fenêtres intégrées) ou muette (Safari), on s'en passe. */
+const sansBloquer = <T,>(f: () => Promise<T>): Promise<T | null> =>
+  Promise.race([Promise.resolve().then(f).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 1500))]);
+
+/** Certains projets Supabase refusent la nouvelle clé publique dans `authorization` : second essai avec `apikey` seul. */
+async function demander(path: string): Promise<Response> {
+  const url = `${SUPABASE_URL}/storage/v1/object/authenticated/tere/${path}`;
+  const res = await fetch(url, { headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${SUPABASE_KEY}` } });
+  if (res.ok) return res;
+  const autre = await fetch(url, { headers: { apikey: SUPABASE_KEY } }).catch(() => null);
+  return autre?.ok ? autre : res;
+}
+
+async function lire(path: string): Promise<string> {
+  const reserve = await sansBloquer(() => caches.open(RESERVE));
+  let res = reserve ? await sansBloquer(() => reserve.match(cle(path))) : null;
   if (!res) {
-    res = await fetch(`${SUPABASE_URL}/storage/v1/object/authenticated/tere/${path}`, { headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${SUPABASE_KEY}` } });
-    if (!res.ok) return null;
-    await reserve?.put(cle(path), res.clone()).catch(() => {});
+    res = await demander(path);
+    if (!res.ok) throw new Error(`code ${res.status}`);
+    const copie = res.clone();
+    if (reserve) void sansBloquer(() => reserve.put(cle(path), copie));
   }
   return URL.createObjectURL(await res.blob());
 }
 
-export function chargerPhoto(path: string): Promise<string | null> {
+/** Adresse locale du fichier. Lève une erreur sans réseau ou si le serveur refuse. */
+export function chargerPhoto(path: string): Promise<string> {
   const deja = adresses.get(path);
   if (deja) return deja;
-  const job = lire(path).catch(() => null);
+  const job = lire(path);
   adresses.set(path, job);
-  // Un échec (réseau) se retente à la prochaine demande.
-  void job.then((uri) => uri ?? adresses.delete(path));
+  // Un échec se retente à la prochaine demande.
+  job.catch(() => adresses.delete(path));
   return job;
 }
 
-/** Efface de ce téléphone les photos qui ne sont plus publiées. */
+/** Efface de ce téléphone les fichiers qui ne sont plus publiés. */
 export async function oublierPhotos(garder: string[]): Promise<void> {
   try {
     const reserve = await caches.open(RESERVE);

@@ -97,6 +97,10 @@ insert into public.tere_files (id, couple_id, trip_id, owner_kind, owner_id, kin
   ('80000000-0000-0000-0000-000000000003', :'espace', '10000000-0000-0000-0000-000000000001', 'day', '2028-05-06', 'photo', 'image/jpeg', :'espace' || '/privee.jpg'),
   ('80000000-0000-0000-0000-000000000004', :'espace', '10000000-0000-0000-0000-000000000001', 'day', '2028-05-05', 'document', 'application/pdf', :'espace' || '/billet.pdf'),
   ('80000000-0000-0000-0000-000000000005', :'espace', '10000000-0000-0000-0000-000000000001', 'day', '2028-05-05', 'document', 'audio/mp4', :'espace' || '/vocal.m4a');
+insert into public.tere_items (id, couple_id, trip_id, type, title, status, starts_at, place, phone, notes, booking_ref, price_minor, price_currency, price_basis, details) values
+  ('30000000-0000-0000-0000-000000000009', :'espace', '10000000-0000-0000-0000-000000000001', 'activite', 'Sortie prévue', 'reserve', '2028-05-07T08:00', 'ADRESSE SECRETE', 'TEL SECRET', 'NOTE SECRETE', 'REF SECRETE', 987654, 'XPF', 'total', '{"contact": "MAIL SECRET"}'),
+  ('30000000-0000-0000-0000-000000000010', :'espace', '10000000-0000-0000-0000-000000000001', 'activite', 'IDEE SECRETE', 'idee', '2028-05-07T08:00', null, null, null, null, null, null, null, null),
+  ('30000000-0000-0000-0000-000000000011', :'espace', '10000000-0000-0000-0000-000000000001', 'note', 'NOTE SECRETE', 'choisi', '2028-05-07T08:00', null, null, null, null, null, null, null, null);
 insert into storage.objects (bucket_id, name) select 'tere', :'espace' || n from unnest(array['/publiee.jpg', '/privee.jpg', '/billet.pdf', '/vocal.m4a']) n;
 
 set role authenticated;
@@ -117,9 +121,12 @@ select public.tere_follow_feed(:'lien') as fil \gset
 select pg_temp.attendu('une seule journée', jsonb_array_length((:'fil')::jsonb -> 'days'), 1);
 select pg_temp.attendu('les mots du jour', (:'fil')::jsonb #>> '{days,0,words,0,text}', 'Beau');
 select pg_temp.attendu('une seule photo', (:'fil')::jsonb #>> '{days,0,photos}' like '%publiee.jpg%' and jsonb_array_length((:'fil')::jsonb #> '{days,0,photos}') = 1, true);
-select pg_temp.attendu('étapes à venir cachées', (:'fil')::jsonb -> 'stages' -> 0 ->> 'name' = 'Étape passée' and jsonb_array_length((:'fil')::jsonb -> 'stages') = 1, true);
-select pg_temp.attendu('rien de privé', :'fil' ~ 'SECRET|PRIVEE|Kayak|Passeport|\.pdf|privee|2028-05-20|Moʻorea', false);
-select pg_temp.attendu('photo publiée seulement', (select string_agg(split_part(name, '/', 2), ',') from storage.objects), 'publiee.jpg'::text);
+select pg_temp.attendu('le vocal du jour', jsonb_array_length((:'fil')::jsonb #> '{days,0,audio}') = 1 and (:'fil')::jsonb #>> '{days,0,audio,0,path}' like '%vocal.m4a', true);
+select pg_temp.attendu('étapes déjà atteintes à part', (:'fil')::jsonb -> 'stages' -> 0 ->> 'name' = 'Étape passée' and jsonb_array_length((:'fil')::jsonb -> 'stages') = 1, true);
+select pg_temp.attendu('itinéraire prévu : le nom, pas la fiche', (:'fil')::jsonb #> '{program,items}', '[{"id": "30000000-0000-0000-0000-000000000009", "stage": null, "type": "activite", "title": "Sortie prévue", "start": "2028-05-07T08:00", "end": null, "mode": null}]'::jsonb);
+select pg_temp.attendu('toutes les îles prévues', jsonb_array_length((:'fil')::jsonb #> '{program,stages}') >= 2, true);
+select pg_temp.attendu('rien de privé', :'fil' ~ 'SECRET|PRIVEE|Kayak|Passeport|\.pdf|privee', false);
+select pg_temp.attendu('photo et vocal publiés seulement', (select string_agg(split_part(name, '/', 2), ',' order by name) from storage.objects), 'publiee.jpg,vocal.m4a'::text);
 set storage.operation = 'storage.object.list';
 select pg_temp.attendu('pas de liste des fichiers', (select count(*) from storage.objects), 0::bigint);
 set storage.operation = 'storage.object.get_authenticated';
@@ -152,6 +159,13 @@ select pg_temp.attendu('Ève ne voit ni lien ni proches', (select count(*) from 
 delete from public.tere_follow_comments;
 select pg_temp.refuse('Ève répond chez les autres', format($$insert into public.tere_follow_comments (couple_id, day, user_id, text) values (%L, '2028-05-05', auth.uid(), 'x')$$, :'espace'));
 
+-- Bob cache l'itinéraire, puis le remontre.
+set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
+update public.tere_follow_links set programme = false;
+select pg_temp.attendu('itinéraire caché', public.tere_follow_feed(:'lien') -> 'program', 'null'::jsonb);
+select pg_temp.refuse('choisir son lien par une mise à jour', $$update public.tere_follow_links set token = repeat('a', 40)$$);
+update public.tere_follow_links set programme = true;
+
 -- Bob répond, puis ferme les commentaires de Claire et coupe le lien.
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000b';
 insert into public.tere_follow_comments (couple_id, day, user_id, text) values (:'espace', '2028-05-05', auth.uid(), 'Merci !');
@@ -172,6 +186,6 @@ delete from public.tere_follow_links;
 reset role;
 set role anon;
 select pg_temp.attendu('lien coupé', public.tere_follow_feed(:'lien'), null::jsonb);
-select pg_temp.attendu('photos coupées avec le lien', (select count(*) from storage.objects), 0::bigint);
+select pg_temp.attendu('fichiers coupés avec le lien', (select count(*) from storage.objects), 0::bigint);
 reset role;
 \echo 'Toutes les vérifications de Tere sont passées.'

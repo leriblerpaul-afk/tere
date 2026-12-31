@@ -15,28 +15,28 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function stored(): ThemeChoice {
+function stored(cle: string, defaut: ThemeChoice): ThemeChoice {
   try {
-    const v = Storage.getItemSync(STORAGE_KEY);
-    return isThemeChoice(v) ? v : DEFAULT_CHOICE;
+    const v = Storage.getItemSync(cle);
+    return isThemeChoice(v) ? v : defaut;
   } catch {
-    return DEFAULT_CHOICE;
+    return defaut;
   }
 }
 
-/** Thème propre à ce téléphone : il ne touche pas au thème choisi dans Tandem. */
-export function ThemeProvider({ children }: { children: ReactNode }) {
+/** Thème propre à ce téléphone : il ne touche pas au thème choisi dans Tandem. La page des proches a sa clé, et s'ouvre en clair. */
+export function ThemeProvider({ children, cle = STORAGE_KEY, defaut = DEFAULT_CHOICE }: { children: ReactNode; cle?: string; defaut?: ThemeChoice }) {
   const system = useColorScheme();
-  const [choice, setState] = useState<ThemeChoice>(stored);
+  const [choice, setState] = useState<ThemeChoice>(() => stored(cle, defaut));
 
   const setChoice = useCallback((c: ThemeChoice) => {
     setState(c);
     try {
-      Storage.setItemSync(STORAGE_KEY, c);
+      Storage.setItemSync(cle, c);
     } catch {
       // stockage indisponible : le choix vaut pour la session
     }
-  }, []);
+  }, [cle]);
 
   const id = choice === 'auto' ? (system === 'dark' ? 'nuit' : 'lagon') : choice;
   const value = useMemo(() => ({ theme: THEMES[id], choice, setChoice }), [id, choice, setChoice]);

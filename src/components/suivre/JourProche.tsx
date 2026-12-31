@@ -16,9 +16,10 @@ import { radius, spacing } from '@/theme/themes';
 
 import { Commentaires } from './Commentaires';
 import { PhotoProche } from './PhotoProche';
+import { VocalProche } from './VocalProche';
 import { Visionneuse } from './Visionneuse';
 
-/** Une journée vue par un proche : photos, mots, j'aime et commentaires. */
+/** Une journée vue par un proche : photos, vocaux, mots, j'aime et commentaires. */
 export function JourProche({ jour, moi, token, relire }: { jour: JourPublie; moi: FilProches['me']; token: string; relire: () => Promise<void> }) {
   const c = useColors();
   const [grand, setGrand] = useState<number | null>(null);
@@ -27,7 +28,7 @@ export function JourProche({ jour, moi, token, relire }: { jour: JourPublie; moi
   const [prenom, setPrenom] = useState('');
   const [texte, setTexte] = useState('');
   const [envoi, setEnvoi] = useState(false);
-  const { photos } = jour;
+  const { photos, audio = [] } = jour;
   const suite = photos.slice(1, 4);
   const date = longDate(jour.day);
 
@@ -61,13 +62,13 @@ export function JourProche({ jour, moi, token, relire }: { jour: JourPublie; moi
       {photos.length ? (
         <View style={{ gap: spacing.xs }}>
           <Pressable accessibilityRole="button" accessibilityLabel={`Photo 1 sur ${photos.length}, ${date}, agrandir`} onPress={() => setGrand(0)}>
-            <PhotoProche path={photos[0].path} style={{ width: '100%', aspectRatio: (photos[0].w ?? 4) >= (photos[0].h ?? 3) ? 4 / 3 : 1, borderRadius: radius.lg }} />
+            <PhotoProche path={photos[0].path} credit={photos[0].credit} style={{ width: '100%', aspectRatio: (photos[0].w ?? 4) >= (photos[0].h ?? 3) ? 4 / 3 : 1, borderRadius: radius.lg }} />
           </Pressable>
           {suite.length ? (
             <View style={{ flexDirection: 'row', gap: spacing.xs }}>
               {suite.map((p, n) => (
                 <Pressable key={p.id} accessibilityRole="button" accessibilityLabel={`Photo ${n + 2} sur ${photos.length}, ${date}, agrandir`} onPress={() => setGrand(n + 1)} style={{ flex: 1 }}>
-                  <PhotoProche path={p.path} style={{ height: 104, borderRadius: radius.md }} />
+                  <PhotoProche path={p.path} credit={p.credit} style={{ height: 104, borderRadius: radius.md }} />
                   {n === 2 && photos.length > 4 ? (
                     <View style={{ position: 'absolute', right: 6, bottom: 6, borderRadius: radius.pill, backgroundColor: '#06121FCC', paddingHorizontal: 10, paddingVertical: 2 }}>
                       <Text variant="label" style={{ color: '#FBF6EC' }}>
@@ -89,6 +90,13 @@ export function JourProche({ jour, moi, token, relire }: { jour: JourPublie; moi
           <Text selectable>{w.text}</Text>
         </View>
       ))}
+      {audio.length ? (
+        <View>
+          {audio.map((v, n) => (
+            <VocalProche key={v.id} vocal={v} last={n === audio.length - 1} />
+          ))}
+        </View>
+      ) : null}
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Pressable
           accessibilityRole="switch"

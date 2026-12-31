@@ -21,7 +21,7 @@ export function Visionneuse({ photos, index, onIndex }: { photos: PhotoPubliee[]
         <View style={{ paddingHorizontal: spacing.sm, alignItems: 'flex-start' }}>
           <IconButton icon="close" label="Fermer la photo" color={blanc} onPress={() => onIndex(null)} />
         </View>
-        <PhotoProche key={p.id} path={p.path} contain label={`Photo ${index + 1} sur ${photos.length}`} style={{ width, height: height - insets.top - insets.bottom - 130 }} />
+        <PhotoProche key={p.id} path={p.path} credit={p.credit} contain label={`Photo ${index + 1} sur ${photos.length}`} style={{ width, height: height - insets.top - insets.bottom - 130 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.sm }}>
           <IconButton icon="chevron-left" label="Photo précédente" color={blanc} disabled={index === 0} onPress={() => onIndex(index - 1)} />
           <Text variant="caption" style={{ color: blanc }}>

@@ -102,11 +102,11 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 
 ## Les proches (29 décembre)
 
-- **Un lien secret, sans compte** : `/suivre/<jeton>`. Les proches n'ont accès à aucune table, seulement aux fonctions `tere_follow_*` de `tere.sql`, qui choisissent champ par champ ce qui sort. Hébergements, activités, prix, documents, lieu précis d'une étape et étapes à venir n'en font pas partie. `supabase/tests/rls-tere.sql` et le parcours « les proches » le vérifient.
+- **Un lien secret, sans compte** : `/suivre/<jeton>`. Les proches n'ont accès à aucune table, seulement aux fonctions `tere_follow_*` de `tere.sql`, qui choisissent champ par champ ce qui sort. Adresses, téléphones, prix, réservations, notes, idées et documents n'en font pas partie (l'itinéraire prévu, si : voir « Les proches voient tout »). `supabase/tests/rls-tere.sql` et le parcours « les proches » le vérifient.
 - **Chaque journée se montre à la main** (`tere_published`). Rien n'est publié d'office.
 - **Photos** : elles restent dans le stockage privé. Une règle laisse télécharger une photo de journée publiée tant qu'un lien existe, jamais lister les fichiers. Changer de lien ferme la page aux anciens, mais une photo encore publiée dont quelqu'un a gardé l'adresse exacte reste lisible ; retirer la journée ou couper le lien la ferme.
 - **Une photo n'est téléchargée qu'une fois par téléphone**, quand elle approche de l'écran : c'est ce qui protège les 5 Go mensuels communs avec Tandem.
-- **Installable comme une app à part** : manifeste `suivre.webmanifest` sur Android. Sur iPhone, pas de manifeste, sinon l'icône perdrait le lien. L'icône y a sa propre mémoire : le prénom est à redonner une fois.
+- **Installable comme une app à part** : manifeste `suivre.webmanifest` sur Android. Sur iPhone, pas de manifeste, sinon l'icône perdrait le lien. L'icône y a sa propre mémoire : l'adresse porte donc de quoi reconnaître la personne (`reconnaitre`).
 - **Mettre en ligne** : relancer `tere.sql` d'abord. Sans la table `tere_published`, la synchro s'arrêterait.
 
 ## Envie, billet, livre, rêves et chiffres (29 décembre)
@@ -122,7 +122,7 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 
 - **Un document audio rattaché à la journée** (`kind = 'document'`, `mime = audio/…`) : aucune table en plus, mais le bucket doit accepter l'audio, donc relancer `tere.sql`.
 - **Une minute au plus**, environ 350 Ko. Trente soirs font à peu près 10 Mo.
-- **Il reste entre vous** : les fonctions des proches ne sortent que les photos.
+- **Il suit sa journée** : les proches l'entendent si elle leur est montrée (changé le 31 décembre).
 
 ## Les astuces (30 décembre)
 
@@ -130,3 +130,11 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 - **Chaque astuce cite au moins une page lue le 30 décembre 2026.** Les règles (alcool, prix rouges, fourmi de feu, transport entre îles) viennent des services du pays. Les usages viennent surtout d'habitants et de voyageurs, et l'écran le dit.
 - **Nonos** : les guides mélangent deux espèces. Celui des plages pique au crépuscule et la nuit, celui des vallées de Nuku Hiva en plein jour. Les deux études sont citées.
 - **Îles hors du voyage** : leurs astuces sont derrière un bouton, jamais supprimées.
+
+## Les proches voient tout (31 décembre)
+
+- **Itinéraire prévu** : demandé par le propriétaire. `tere_follow_feed` renvoie `program` : les îles avec leurs dates, et pour chaque élément daté et choisi son nom, son type et ses heures. Rien d'autre de la fiche. Un interrupteur (`tere_follow_links.programme`) le cache. `stages` garde son sens d'avant, pour les pages déjà installées.
+- **Vocaux et photos libres** d'une journée montrée sortent aussi. L'auteur et la licence d'une photo libre restent affichés.
+- **Photos absentes** : retour du propriétaire, cause non confirmée (le vrai serveur n'est pas joignable depuis l'environnement de travail). La page se passe maintenant de la réserve du navigateur si elle manque ou ne répond pas, essaie une seconde façon de présenter la clé, et affiche « Photo non reçue (code) » au lieu d'un carré gris.
+- **En clair d'office**, avec un bouton pour passer en sombre. Réglage à part de celui de Tere.
+- **Même prénom sur iPhone** : l'adresse porte `?moi=`, lue seulement par l'app installée. Recopiée à quelqu'un d'autre, elle est ignorée et nettoyée.

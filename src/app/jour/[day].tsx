@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { PhotoStrip } from '@/components/PhotoStrip';
+import { PhotoStrip, useFilesOf } from '@/components/PhotoStrip';
 import { PourLesProches } from '@/components/suivre/PourLesProches';
 import { useSouvenirs } from '@/components/souvenirs/Souvenirs';
 import { Vocaux } from '@/components/souvenirs/Vocal';
@@ -15,6 +15,7 @@ import { useData } from '@/data/DataProvider';
 import { ecrire } from '@/data/journal';
 import { useTrip } from '@/data/TripProvider';
 import { stageOfDay } from '@/domain/items';
+import { estVocal } from '@/domain/souvenirs';
 import { addDays, de, longDate, shortDate } from '@/lib/dates';
 import { usePeople } from '@/providers/AuthProvider';
 import { spacing } from '@/theme/themes';
@@ -30,6 +31,7 @@ function Jour({ day }: { day: string }) {
   const { trip, stages } = useTrip();
   const { me, name } = usePeople();
   const { pages, photos } = useSouvenirs(day);
+  const vocaux = useFilesOf('day', day, 'document').filter(estVocal);
   const [text, setText] = useState(() => pages.find((p) => p.user_id === me)?.text ?? '');
   const stage = stageOfDay(stages, day);
   const go = (n: number) => router.setParams({ day: addDays(day, n) });
@@ -74,7 +76,7 @@ function Jour({ day }: { day: string }) {
       <Section title="Le vocal du soir">
         <Vocaux day={day} />
       </Section>
-      <PourLesProches day={day} vide={!photos.some((p) => !p.private && !p.credit) && !pages.length} />
+      <PourLesProches day={day} vide={!photos.length && !pages.length && !vocaux.length} enRoute={[...photos, ...vocaux].filter((f) => f.pending).length} />
     </SubScreen>
   );
 }

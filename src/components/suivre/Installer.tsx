@@ -28,7 +28,7 @@ export function Installer() {
         {mode === 'bouton'
           ? 'Installe-le comme une app : une icône, et leurs nouvelles en un geste.'
           : mode === 'iphone'
-            ? 'Dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Une icône apparaît, comme une app.'
+            ? 'Dans Safari, touche Partager, puis « Sur l’écran d’accueil ». Une icône apparaît, comme une app. Ton prénom et tes commentaires y restent.'
             : 'Dans le menu du navigateur, choisis « Ajouter à l’écran d’accueil ». Une icône apparaît, comme une app.'}
       </Text>
       <View style={{ flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' }}>
