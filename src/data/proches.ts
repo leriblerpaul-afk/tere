@@ -26,6 +26,8 @@ export interface Reaction {
 }
 export interface Proches {
   token: string | null;
+  /** Faux tant que la dernière version de tere.sql n'a pas été lancée. */
+  aJour: boolean;
   /** L'itinéraire prévu est montré. Null tant que tere.sql n'a pas été relancé. */
   programme: boolean | null;
   proches: Proche[];
@@ -42,14 +44,15 @@ const verifier = <T,>({ data, error }: { data: T | null; error: { message: strin
 export async function lireProches(day?: string): Promise<Proches> {
   const commentaires = supabase.from('tere_follow_comments').select('id, day, text, created_at, follower_id, user_id');
   const jaime = supabase.from('tere_follow_likes').select('day, follower_id');
-  const [l, p, c, j] = await Promise.all([
+  const [l, p, c, j, u] = await Promise.all([
     supabase.from('tere_follow_links').select('*'),
     supabase.from('tere_followers').select('id, name, blocked, created_at').order('created_at'),
     (day ? commentaires.eq('day', day) : commentaires).order('created_at', { ascending: false }).limit(200),
     day ? jaime.eq('day', day) : jaime,
+    supabase.from('tere_follow_urls').select('id').limit(1),
   ]);
   const lien = verifier(l as { data: { token: string; programme?: boolean }[]; error: null })[0];
-  return { token: lien?.token ?? null, programme: lien?.programme ?? null, proches: verifier(p) as Proche[], commentaires: verifier(c) as Reaction[], jaime: verifier(j) as Proches['jaime'] };
+  return { token: lien?.token ?? null, aJour: !u.error, programme: lien?.programme ?? null, proches: verifier(p) as Proche[], commentaires: verifier(c) as Reaction[], jaime: verifier(j) as Proches['jaime'] };
 }
 
 /** Crée le lien ou le remplace ; l'ancien s'arrête aussitôt. */

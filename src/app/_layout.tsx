@@ -8,6 +8,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { Attente } from '@/components/Attente';
 import { Ouverture } from '@/components/Ouverture';
+import { AdressesProches } from '@/components/suivre/AdressesProches';
 import { DataProvider } from '@/data/DataProvider';
 import { TripProvider, useTripData } from '@/data/TripProvider';
 import { AlertHost } from '@/lib/alert';
@@ -85,6 +86,7 @@ function RootStack() {
         <Stack.Screen name="auth/callback" />
       </Stack>
       {signedIn && hasCouple && trip ? <Ouverture /> : null}
+      {signedIn && hasCouple && trip ? <AdressesProches /> : null}
       <AlertHost />
     </>
   );

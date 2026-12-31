@@ -16,11 +16,14 @@ export interface PhotoPubliee {
   w: number | null;
   h: number | null;
   credit?: Credit | null;
+  /** Adresse signée. Null tant que le téléphone d'un voyageur ne l'a pas préparée. */
+  url?: string | null;
 }
 export interface VocalPublie {
   id: string;
   path: string;
   name: string;
+  url?: string | null;
 }
 export interface Prevu {
   id: string;

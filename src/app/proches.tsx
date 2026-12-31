@@ -113,9 +113,8 @@ export default function ProchesScreen() {
 
       {data?.token ? (
         <Section title="L’itinéraire prévu">
-          {data.programme === null ? (
-            <Text tone="muted">Pour montrer l’itinéraire et les vocaux, il reste à relancer tere.sql dans Supabase.</Text>
-          ) : (
+          {data.aJour ? null : <Text tone="muted">Pour que vos photos et vocaux arrivent chez vos proches, il reste à relancer tere.sql dans Supabase.</Text>}
+          {data.programme === null ? null : (
             <SwitchRow
               title="Montrer tout l’itinéraire"
               subtitle={data.programme ? 'Îles, dates, hébergements, activités et trajets, par leur nom.' : 'Vos proches ne voient que les îles déjà atteintes.'}
