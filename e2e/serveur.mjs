@@ -169,14 +169,14 @@ async function rest(req, url, user, body) {
 
 async function storage(req, url, user, body) {
   const p = decodeURIComponent(url.pathname.slice('/storage/v1/object/'.length));
-  if (p.startsWith('authenticated/tere/') && req.method === 'GET') {
-    const name = p.slice('authenticated/tere/'.length);
-    const { rows } = await as(user, async (c) => {
-      await c.query(`select set_config('storage.operation', 'storage.object.get_authenticated', true)`);
-      return c.query(`select 1 from storage.objects where bucket_id = 'tere' and name = $1`, [name]);
-    });
-    const f = files.get(name);
-    return rows.length && f ? [200, f.body, f.mime] : [400, { statusCode: '404', error: 'not_found', message: 'Object not found' }];
+  // Comme le vrai stockage de ce projet : sans compte, pas de lecture directe.
+  if (p.startsWith('authenticated/tere/') && req.method === 'GET') return [400, { statusCode: '403', error: 'Unauthorized', message: 'Invalid Compact JWS' }];
+  // Plusieurs adresses d'un coup : une ligne par fichier, avec son erreur s'il n'est pas lisible.
+  if (p === 'sign/tere' && req.method === 'POST') {
+    const { paths } = JSON.parse(body);
+    const { rows } = await as(user, (c) => c.query(`select name from storage.objects where bucket_id = 'tere' and name = any($1)`, [paths]));
+    const ok = new Set(rows.map((r) => r.name));
+    return [200, paths.map((path) => (ok.has(path) ? { path, error: null, signedURL: `/object/sign/tere/${path}?token=ok` } : { path, error: 'Either the object does not exist or you do not have access to it', signedURL: null }))];
   }
   if (p.startsWith('sign/') && req.method === 'POST') {
     const name = p.slice('sign/tere/'.length);
@@ -295,7 +295,7 @@ export async function demarrer() {
 
 /** Remet le voyage à zéro entre deux parcours. */
 export async function vider() {
-  for (const t of ['trips', 'stages', 'items', 'expenses', 'tasks', 'likes', 'journal', 'published', 'files', 'follow_links', 'followers', 'follow_likes', 'follow_comments']) await pool.query(`truncate public.tere_${t} cascade`);
+  for (const t of ['trips', 'stages', 'items', 'expenses', 'tasks', 'likes', 'journal', 'published', 'files', 'follow_links', 'followers', 'follow_likes', 'follow_comments', 'follow_urls']) await pool.query(`truncate public.tere_${t} cascade`);
   // Le calendrier de Tandem (faux, local) aussi : une échéance retirée par un parcours ne reviendrait pas dans le suivant.
   await pool.query('truncate public.events cascade');
   await pool.query(`delete from storage.objects where bucket_id = 'tere'`);

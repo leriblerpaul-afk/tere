@@ -106,11 +106,19 @@ insert into storage.objects (bucket_id, name) select 'tere', :'espace' || n from
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 insert into public.tere_published (id, couple_id, trip_id, day) values ('a0000000-0000-0000-0000-000000000001', :'espace', '10000000-0000-0000-0000-000000000001', '2028-05-05');
+insert into public.tere_follow_urls (id, couple_id, url) values
+  ('80000000-0000-0000-0000-000000000002', :'espace', '/object/sign/tere/x?token=publiee'),
+  ('80000000-0000-0000-0000-000000000003', :'espace', '/object/sign/tere/x?token=PRIVEE'),
+  ('80000000-0000-0000-0000-000000000005', :'espace', '/object/sign/tere/x?token=PERIMEE-PRIVEE');
+select pg_temp.refuse('adresse vers un autre site', format($$insert into public.tere_follow_urls (id, couple_id, url, expires_at) values (gen_random_uuid(), %L, 'https://ailleurs.test/x', now())$$, :'espace'));
 select public.tere_follow_renew() as ancien \gset
 select public.tere_follow_renew() as lien \gset
 select pg_temp.refuse('choisir soi-même le lien', $$insert into public.tere_follow_links (couple_id, token) values (gen_random_uuid(), repeat('a', 40))$$);
 
 reset role;
+set session_replication_role = replica;
+update public.tere_follow_urls set expires_at = now() - interval '1 day' where url like '%PERIMEE%';
+set session_replication_role = origin;
 set role anon;
 set request.jwt.claim.sub = '';
 set storage.operation = 'storage.object.get_authenticated';
@@ -126,10 +134,10 @@ select pg_temp.attendu('étapes déjà atteintes à part', (:'fil')::jsonb -> 's
 select pg_temp.attendu('itinéraire prévu : le nom, pas la fiche', (:'fil')::jsonb #> '{program,items}', '[{"id": "30000000-0000-0000-0000-000000000009", "stage": null, "type": "activite", "title": "Sortie prévue", "start": "2028-05-07T08:00", "end": null, "mode": null}]'::jsonb);
 select pg_temp.attendu('toutes les îles prévues', jsonb_array_length((:'fil')::jsonb #> '{program,stages}') >= 2, true);
 select pg_temp.attendu('rien de privé', :'fil' ~ 'SECRET|PRIVEE|Kayak|Passeport|\.pdf|privee', false);
-select pg_temp.attendu('photo et vocal publiés seulement', (select string_agg(split_part(name, '/', 2), ',' order by name) from storage.objects), 'publiee.jpg,vocal.m4a'::text);
-set storage.operation = 'storage.object.list';
-select pg_temp.attendu('pas de liste des fichiers', (select count(*) from storage.objects), 0::bigint);
-set storage.operation = 'storage.object.get_authenticated';
+select pg_temp.attendu('adresse de la photo publiée', (:'fil')::jsonb #>> '{days,0,photos,0,url}', '/object/sign/tere/x?token=publiee'::text);
+select pg_temp.attendu('adresse périmée cachée', (:'fil')::jsonb #>> '{days,0,audio,0,url}', null::text);
+select pg_temp.refuse('anonyme lit les adresses', $$select * from public.tere_follow_urls$$);
+select pg_temp.attendu('aucun fichier en direct', (select count(*) from storage.objects), 0::bigint);
 select pg_temp.refuse('anonyme lit les liens', $$select * from public.tere_follow_links$$);
 select pg_temp.refuse('anonyme lit les proches', $$select * from public.tere_followers$$);
 select pg_temp.refuse('anonyme lit les journées publiées', $$select * from public.tere_published$$);
@@ -155,8 +163,9 @@ select pg_temp.attendu('Denis n’efface pas le commentaire de Claire', jsonb_ar
 reset role;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000e';
-select pg_temp.attendu('Ève ne voit ni lien ni proches', (select count(*) from public.tere_follow_links) + (select count(*) from public.tere_followers) + (select count(*) from public.tere_follow_comments), 0::bigint);
+select pg_temp.attendu('Ève ne voit ni lien ni proches', (select count(*) from public.tere_follow_links) + (select count(*) from public.tere_followers) + (select count(*) from public.tere_follow_comments) + (select count(*) from public.tere_follow_urls), 0::bigint);
 delete from public.tere_follow_comments;
+select pg_temp.refuse('Ève pose une adresse chez les autres', format($$insert into public.tere_follow_urls (id, couple_id, url, expires_at) values (gen_random_uuid(), %L, '/object/sign/tere/x', now())$$, :'espace'));
 select pg_temp.refuse('Ève répond chez les autres', format($$insert into public.tere_follow_comments (couple_id, day, user_id, text) values (%L, '2028-05-05', auth.uid(), 'x')$$, :'espace'));
 
 -- Bob cache l'itinéraire, puis le remontre.
@@ -178,7 +187,6 @@ update public.tere_published set deleted_at = now();
 select pg_temp.attendu('journée retirée', jsonb_array_length(public.tere_follow_feed(:'lien') -> 'days'), 0);
 reset role;
 set role anon;
-select pg_temp.attendu('photo retirée avec sa journée', (select count(*) from storage.objects), 0::bigint);
 reset role;
 update public.tere_published set deleted_at = null;
 set role authenticated;

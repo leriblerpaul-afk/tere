@@ -995,6 +995,7 @@ const parcours = {
     };
     const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
     const photoVisible = (x) => () => x.evaluate(() => [...document.querySelectorAll('img')].some((i) => i.src.startsWith('blob:') && i.naturalWidth > 100));
+    await jusqua(async () => (await sql('select 1 from tere_follow_urls')).length === 4, 'adresses des fichiers montrés, et d’eux seuls');
     const claire = await visiteur('light', 'iphone', IPHONE);
     await claire.goto(`${APP}/suivre/${token}`);
     await claire.getByText('Alice et Bob').waitFor();
@@ -1046,16 +1047,14 @@ const parcours = {
     assert.equal(await autre.getByRole('button', { name: 'Supprimer le commentaire de Claire' }).count(), 0);
     assert.doesNotMatch(autre.url(), /moi=/);
 
-    // Fenêtre sans réserve, et serveur qui refuse la clé dans « authorization » : les photos arrivent quand même.
+    // Fenêtre sans réserve : les photos arrivent quand même.
     const etroit = await visiteur('light', 'petit', undefined, () => delete window.caches && Object.defineProperty(window, 'caches', { get() { throw new Error('absente'); } }));
-    await etroit.route(/object\/authenticated/, (r) => (r.request().headers().authorization ? r.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*' }, body: '{}' }) : r.continue()));
     await etroit.goto(`${APP}/suivre/${token}`);
     await jusqua(photoVisible(etroit), 'photo sans réserve');
-    // Et si rien ne passe, la page le dit au lieu d'un carré gris.
-    await etroit.unroute(/object\/authenticated/);
-    await etroit.route(/object\/authenticated/, (r) => r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
+    // Et si le serveur refuse, la page le dit au lieu d'un carré gris.
+    await etroit.route(/object\/sign/, (r) => r.fulfill({ status: 400, headers: { 'access-control-allow-origin': '*' }, body: '{}' }));
     await etroit.reload();
-    await etroit.getByText('Photo non reçue (code 400)').first().waitFor();
+    await etroit.getByText('Le serveur refuse (code 400).').first().waitFor();
     await capture(etroit, 'lot17-photo-absente');
 
     // L'itinéraire prévu : toutes les îles, avec le nom de ce qui est prévu.

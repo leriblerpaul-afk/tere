@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { showError } from '@/components/PhotoStrip';
 import { Row } from '@/components/ui/Bits';
 import type { VocalPublie } from '@/domain/suivre';
-import { chargerPhoto, visible } from '@/lib/photoProche';
+import { chargerPhoto, souciDe, visible } from '@/lib/photoProche';
 import { ecouter, type Lecture } from '@/lib/vocal';
 
 /** Un vocal publié. Chargé à l'approche de l'écran : iPhone ne lit un son que s'il est prêt au moment du toucher. */
@@ -12,7 +12,7 @@ export function VocalProche({ vocal, last }: { vocal: VocalPublie; last: boolean
   const cadre = useRef<ComponentRef<typeof View>>(null);
   const lecture = useRef<Lecture | null>(null);
   const [joue, setJoue] = useState(false);
-  useEffect(() => visible(cadre.current, () => void chargerPhoto(vocal.path).catch(() => {})), [vocal.path]);
+  useEffect(() => visible(cadre.current, () => void chargerPhoto(vocal.path, vocal.url).catch(() => {})), [vocal.path, vocal.url]);
   useEffect(() => () => lecture.current?.arreter(), []);
   const jouer = async () => {
     if (joue) {
@@ -22,9 +22,9 @@ export function VocalProche({ vocal, last }: { vocal: VocalPublie; last: boolean
     }
     let uri: string;
     try {
-      uri = await chargerPhoto(vocal.path);
+      uri = await chargerPhoto(vocal.path, vocal.url);
     } catch (e) {
-      return showError(`Le vocal n’est pas arrivé (${/^code/.test((e as Error).message) ? (e as Error).message : 'réseau'}). Réessaie dans un instant.`);
+      return showError(`Le vocal n’est pas arrivé. ${souciDe(e).replace('Elle', 'Il')}`);
     }
     try {
       setJoue(true);

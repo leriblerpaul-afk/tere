@@ -104,7 +104,7 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 
 - **Un lien secret, sans compte** : `/suivre/<jeton>`. Les proches n'ont accès à aucune table, seulement aux fonctions `tere_follow_*` de `tere.sql`, qui choisissent champ par champ ce qui sort. Adresses, téléphones, prix, réservations, notes, idées et documents n'en font pas partie (l'itinéraire prévu, si : voir « Les proches voient tout »). `supabase/tests/rls-tere.sql` et le parcours « les proches » le vérifient.
 - **Chaque journée se montre à la main** (`tere_published`). Rien n'est publié d'office.
-- **Photos** : elles restent dans le stockage privé. Une règle laisse télécharger une photo de journée publiée tant qu'un lien existe, jamais lister les fichiers. Changer de lien ferme la page aux anciens, mais une photo encore publiée dont quelqu'un a gardé l'adresse exacte reste lisible ; retirer la journée ou couper le lien la ferme.
+- **Photos** : elles restent dans le stockage privé. Les proches les reçoivent par adresses signées, voir « Les proches voient tout ».
 - **Une photo n'est téléchargée qu'une fois par téléphone**, quand elle approche de l'écran : c'est ce qui protège les 5 Go mensuels communs avec Tandem.
 - **Installable comme une app à part** : manifeste `suivre.webmanifest` sur Android. Sur iPhone, pas de manifeste, sinon l'icône perdrait le lien. L'icône y a sa propre mémoire : l'adresse porte donc de quoi reconnaître la personne (`reconnaitre`).
 - **Mettre en ligne** : relancer `tere.sql` d'abord. Sans la table `tere_published`, la synchro s'arrêterait.
@@ -135,6 +135,6 @@ Ce qui n'était pas précisé dans la demande, et pourquoi c'est ainsi.
 
 - **Itinéraire prévu** : demandé par le propriétaire. `tere_follow_feed` renvoie `program` : les îles avec leurs dates, et pour chaque élément daté et choisi son nom, son type et ses heures. Rien d'autre de la fiche. Un interrupteur (`tere_follow_links.programme`) le cache. `stages` garde son sens d'avant, pour les pages déjà installées.
 - **Vocaux et photos libres** d'une journée montrée sortent aussi. L'auteur et la licence d'une photo libre restent affichés.
-- **Photos absentes** : retour du propriétaire, cause non confirmée (le vrai serveur n'est pas joignable depuis l'environnement de travail). La page se passe maintenant de la réserve du navigateur si elle manque ou ne répond pas, essaie une seconde façon de présenter la clé, et affiche « Photo non reçue (code) » au lieu d'un carré gris.
+- **Photos et vocaux par adresses signées** : le vrai stockage répondait 400 à un visiteur sans compte. La règle qui devait l'y autoriser est retirée. Les téléphones des voyageurs signent une adresse pour chaque fichier publié (`AdressesProches`, table `tere_follow_urls`, 90 jours, renouvelée quand il en reste moins de 60) et `tere_follow_feed` la donne tant que la journée est montrée. Contrepartie : une adresse déjà reçue reste valable jusqu'à sa date, même si la journée est retirée. Une photo qui n'arrive pas dit pourquoi au lieu d'un carré gris.
 - **En clair d'office**, avec un bouton pour passer en sombre. Réglage à part de celui de Tere.
 - **Même prénom sur iPhone** : l'adresse porte `?moi=`, lue seulement par l'app installée. Recopiée à quelqu'un d'autre, elle est ignorée et nettoyée.

@@ -1,4 +1,4 @@
-import { SUPABASE_KEY, SUPABASE_URL } from './env';
+import { SUPABASE_URL } from './env';
 
 /** Photos et vocaux publiés, gardés sur le téléphone du proche : chacun n'est téléchargé qu'une fois. */
 const RESERVE = 'suivre-photos';
@@ -9,20 +9,12 @@ const adresses = new Map<string, Promise<string>>();
 const sansBloquer = <T,>(f: () => Promise<T>): Promise<T | null> =>
   Promise.race([Promise.resolve().then(f).catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), 1500))]);
 
-/** Certains projets Supabase refusent la nouvelle clé publique dans `authorization` : second essai avec `apikey` seul. */
-async function demander(path: string): Promise<Response> {
-  const url = `${SUPABASE_URL}/storage/v1/object/authenticated/tere/${path}`;
-  const res = await fetch(url, { headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${SUPABASE_KEY}` } });
-  if (res.ok) return res;
-  const autre = await fetch(url, { headers: { apikey: SUPABASE_KEY } }).catch(() => null);
-  return autre?.ok ? autre : res;
-}
-
-async function lire(path: string): Promise<string> {
+async function lire(path: string, url: string | null | undefined): Promise<string> {
   const reserve = await sansBloquer(() => caches.open(RESERVE));
   let res = reserve ? await sansBloquer(() => reserve.match(cle(path))) : null;
   if (!res) {
-    res = await demander(path);
+    if (!url) throw new Error('en route');
+    res = await fetch(`${SUPABASE_URL}/storage/v1${url}`);
     if (!res.ok) throw new Error(`code ${res.status}`);
     const copie = res.clone();
     if (reserve) void sansBloquer(() => reserve.put(cle(path), copie));
@@ -30,11 +22,14 @@ async function lire(path: string): Promise<string> {
   return URL.createObjectURL(await res.blob());
 }
 
-/** Adresse locale du fichier. Lève une erreur sans réseau ou si le serveur refuse. */
-export function chargerPhoto(path: string): Promise<string> {
+/**
+ * Adresse locale du fichier. `url` : adresse signée, préparée par les voyageurs.
+ * Lève « en route » si elle n'est pas prête, « code … » si le serveur refuse, autre chose sans réseau.
+ */
+export function chargerPhoto(path: string, url: string | null | undefined): Promise<string> {
   const deja = adresses.get(path);
   if (deja) return deja;
-  const job = lire(path);
+  const job = lire(path, url);
   adresses.set(path, job);
   // Un échec se retente à la prochaine demande.
   job.catch(() => adresses.delete(path));
@@ -67,3 +62,10 @@ export function visible(el: unknown, vu: () => void): () => void {
   o.observe(el);
   return () => o.disconnect();
 }
+
+/** Ce qu'on dit au proche quand un fichier n'arrive pas. */
+export const souciDe = (e: unknown): string => {
+  const m = (e as Error)?.message ?? '';
+  if (m === 'en route') return 'Elle est en route. Reviens dans un moment.';
+  return /^code/.test(m) ? `Le serveur refuse (${m}).` : 'Pas de réseau.';
+};
